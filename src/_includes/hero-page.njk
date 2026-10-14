@@ -1,0 +1,14 @@
+{#- Photo hero for sub-pages (plan Phase 2, S16). Builds on .hero-photo and
+    does not change it. Expects `hero` = { image, alt, label, h1, lede, mobile }
+    set in the calling template; mobile = "stacked" (photo block on top, text
+    below on ink) or "overlay" (photo behind the text, gradient from below). -#}
+<section class="hero-photo hero-page hero-page--{{ hero.mobile or 'stacked' }}">
+  {% image hero.image, hero.alt, "100vw", "hero-photo-bg", "eager" %}
+  <div class="wrap">
+    <p class="label">{{ hero.label }}</p>
+    <h1>{{ hero.h1 }}</h1>
+    {%- if hero.lede %}
+    <p class="lede">{{ hero.lede }}</p>
+    {%- endif %}
+  </div>
+</section>

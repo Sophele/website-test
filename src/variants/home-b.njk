@@ -1,0 +1,94 @@
+---
+layout: layouts/base.njk
+title: Home (variant B)
+permalink: /variants/home-b/
+eleventyExcludeFromCollections: true
+---
+{#- Design variant B for sighting 4 (plan Phase 2, S16). Not linked anywhere.
+    Photo hero as in reference/index-b.html, album band below, then the
+    current Home from the tour strip on. Removed by git mv after S24. -#}
+{% from "macros.njk" import videoCard, pressCard %}
+
+<section class="hero-photo hero-home-b">
+  {% image "/assets/img/photos/03-alford-blackham.jpg", "Sari Schorr on stage at Alford Rock & Blues. Photo: Rob Blackham", "100vw", "hero-photo-bg", "eager" %}
+  <div class="wrap">
+    <img class="hero-photo-wordmark" src="/assets/img/logo-white.png" alt="Sari Schorr" width="650" height="225">
+    <p class="label">New album</p>
+    <h1>Running Wild</h1>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
+      <a class="btn btn-outline-light" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
+      <a class="btn btn-outline-light" href="/music/">Explore the album</a>
+    </div>
+  </div>
+</section>
+
+<section class="band album-band" id="album">
+  <div class="wrap">
+    <div class="hero-album-grid">
+      {% image "/assets/img/cover.jpg", "Sari Schorr, Running Wild, album cover", "(max-width: 860px) 320px, 420px" %}
+      <div>
+        <p class="label">New album</p>
+        <h2 class="album-band-title">Running Wild</h2>
+        <p class="hero-meta">Out now in Europe &nbsp;&middot;&nbsp; 30 October 2026 in the USA</p>
+        <p class="hero-credit">Provogue Records / Artone Label Group</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
+          <a class="btn btn-outline" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">On tour</p>
+      <h2 class="section-title">Running Wild European Tour 2026</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="tour-strip-list" id="tourStrip">
+      <div class="tour-loading">Loading tour dates&hellip;</div>
+    </div>
+    <div class="btn-row mt-5">
+      <a class="btn btn-outline" href="/tour/">All tour dates</a>
+    </div>
+  </div>
+</section>
+
+<section class="band band-dark band-tight">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">Official video</p>
+      <h2 class="section-title">Cool Hand Rider</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="video-feature">
+      {{ videoCard("9mBCZkYWZFQ", "Cool Hand Rider", "Official video, from Running Wild") }}
+    </div>
+    <div class="btn-row mt-5">
+      <a class="btn btn-outline-light" href="/videos/">More videos</a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">Running Wild</p>
+      <h2 class="section-title">Latest press</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-3">
+      {{ pressCard("Metal Planet Music", "", "Album Review", "Album Review: Sari Schorr — Running Wild", "A detailed review highlighting the stronger songwriting, musical range and emotional depth of the new album.", "https://metalplanetmusic.com/2026/09/album-review-sari-schorr-running-wild/", "Read article") }}
+      {{ pressCard("Jace Media Music", "11 Sep 2026", "", "Running Wild: Another Year, Another Level", "A personal and powerful review of an album described as authentic, forward-moving and deeply connected to Sari's artistic growth.", "https://jacemediamusic.com/2026/09/11/sari-schorr-running-wild-another-year-another-level/", "Read article") }}
+      {{ pressCard("SonicAbuse", "11 Sep 2026", "", "Sari Schorr Shares Details of Running Wild", "Album news covering the new record, “Mr. In The Middle” video and the European tour beginning in September.", "https://sonicabuse.com/sari-schorr-shares-details-of-running-wild/", "Read article") }}
+    </div>
+    <div class="btn-row mt-5">
+      <a class="btn btn-outline" href="/press/">All press</a>
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

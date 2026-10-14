@@ -1133,3 +1133,80 @@ p { margin: 0 0 var(--s4); }
 .prose a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
 .prose blockquote { margin-inline: 0; padding-left: var(--s4); border-left: 2px solid var(--line); }
 .prose img { max-width: 100%; }
+
+/* Home variant B (S16): photo hero + album band. Mobile: photo as its own
+   block on top (4:3), text below on ink, no gradient over the photo. */
+.album-band .hero-album-grid img { box-shadow: none; }
+.album-band-title {
+  font-size: clamp(30px, 4.4vw, 48px);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: var(--s4);
+}
+.album-band .hero-meta { color: var(--text); }
+.album-band .hero-credit { color: var(--muted); }
+
+@media (max-width: 700px) {
+  .hero-home-b,
+  .hero-page--stacked {
+    display: block;
+    min-height: 0;
+  }
+  .hero-home-b img.hero-photo-bg,
+  .hero-page--stacked img.hero-photo-bg {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-position: 64% 0;
+  }
+  .hero-home-b::after,
+  .hero-page--stacked::after { display: none; }
+  .hero-home-b .wrap,
+  .hero-page--stacked .wrap { padding-block: var(--s6) var(--s7); }
+}
+
+/* Photo hero for sub-pages (S16). Desktop: 21:9, gradient only from below,
+   text bottom left. */
+.hero-page {
+  min-height: 0;
+  aspect-ratio: 21 / 9;
+}
+.hero-page img.hero-photo-bg { object-position: 50% 40%; }
+.hero-page::after {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 21, 25, 0) 0%,
+    rgba(15, 21, 25, 0) 45%,
+    rgba(15, 21, 25, .65) 72%,
+    rgba(15, 21, 25, .94) 100%
+  );
+}
+.hero-page .wrap { padding-block: var(--s7) var(--s6); }
+.hero-page h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  margin-bottom: var(--s3);
+}
+.hero-page .lede { color: var(--text-on-ink); margin: 0; max-width: 60ch; }
+
+@media (max-width: 900px) {
+  .hero-page { aspect-ratio: auto; min-height: 420px; }
+}
+
+/* Mobile overlay (solution of 24.09.2026 for the live site): photo behind the
+   text, anchored at the top, gradient from below. */
+@media (max-width: 700px) {
+  .hero-page--overlay { min-height: 560px; }
+  .hero-page--overlay img.hero-photo-bg { object-position: 58% 0; }
+  .hero-page--overlay::after {
+    background: linear-gradient(
+      180deg,
+      rgba(5, 10, 13, 0) 0%,
+      rgba(5, 10, 13, 0) 38%,
+      rgba(5, 10, 13, .6) 62%,
+      rgba(5, 10, 13, .92) 100%
+    );
+  }
+  .hero-page--overlay .wrap { padding-block: 40px 34px; }
+}

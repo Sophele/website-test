@@ -1,5 +1,5 @@
-NEXT: S16 (design variants)
-LAST COMMIT: 0cf2be7 (S14); this commit = S15
+NEXT: S17 (videos collection); design sighting 4 open, blocks only S24
+LAST COMMIT: 3625773 (S15); this commit = S16
 BRANCH: feat/sammlungen
 DESIGN DECISION: pending
 
@@ -193,6 +193,101 @@ Deviations and plan errors:
 - Music "Latest music" still has the Running Wild link card with the original `cover.jpg` (lazy). Kept so the plan's count of 5 holds; S17 replaces that card with the video card.
 - `scripts/shots.mjs` got `--pages`/`--out` already in S15 (plan: S16), because S15 shoots only home and music. Added `--widths` and merging of `measure.json` so a partial run does not wipe the other pages' rows.
 - npm prints an `allow-scripts` warning for `fsevents` (optional macOS dependency, install script not run); sharp needs no install script (prebuilt binary, versions above).
+
+## S16 Design variants rendered (sighting 4)
+
+Previous commit: 3625773 `S15: eleventy-img pipeline, covers as webp 400/800/1600`
+Commit: `S16: design variants rendered (home B, page hero stacked and overlay)`
+
+Files: `src/variants/home-b.njk`, `src/variants/tour-hero.njk`, `src/variants/tour-hero-overlay.njk` (new; `eleventyExcludeFromCollections: true`, `permalink: /variants/<name>/`, not in `nav.json`), `src/_includes/hero-page.njk` (new), `src/_data/settings.json` (+ `tourLede`), `src/assets/css/site.css` (Phase 2 block: `.hero-home-b`, `.album-band`, `.hero-page`, `--stacked`, `--overlay`; `.hero-photo` itself unchanged), `docs/shots/variants/` (9 jpg + measure.json).
+
+Photos:
+- Home B hero: `03-alford-blackham.jpg` (Rob Blackham, Alford Rock & Blues), `object-position: 64% 26%` from the mock-up (inherited from `.hero-photo-bg`), `sizes "100vw"`, `loading="eager"`. Mobile under 700 px: photo as a 4:3 block on top (`object-position: 64% 0`), text below on `--ink`, no gradient.
+- Album band `#album` below it: `cover.jpg` through the pipeline, texts on live state ("Out now in Europe · 30 October 2026 in the USA", Stream the album / Buy now). The inline styles of `reference/index-b.html` became classes.
+- Tour hero (both variants): `01-weyfest-sorenti.jpg` (Gerald Sorenti, Weyfest, whole band and lights), label "On the road", H1 "Tour", lede `settings.tourLede`. Desktop 21:9, `object-position: 50% 40%`, gradient only from below (transparent to 45%), text bottom left. Under 900 px the 21:9 box would get too short for label, H1 and lede, so it becomes `min-height: 420px`. Mobile under 700 px: `tour-hero` stacked like Home B; `tour-hero-overlay` keeps the photo behind the text (`min-height: 560px`, anchored at the top, `object-position: 58% 0`), gradient from below with the stops of `mobile-hero-2026-09-24/home.css` (0 to 38% clear, .6 at 62%, .92 at 100%), padding 40/34 px as there.
+
+Proposed photo assignment for the rollout (plan section 8, Sophie may swap): Tour `01-weyfest-sorenti` (Sorenti), Videos `05-hookrock-broeckx` (Alain Broeckx, face close; photographer watermark bottom right, under the gradient), Press `06-montbeliard-petit-a` (Michel Petit, hair in motion), Bio `09-montbeliard-petit-b` (Michel Petit, full figure, laughing), Contact `04-grollo-hofsteenge-b` (Hofsteenge, band with audience). The portrait photos 07 Cooper, 08 Gauthier, 10 Nielsen do not fit 21:9 and stay on the photos page. Only 01 and 03 are rendered in S16.
+
+Verify (executed):
+
+```
+$ npm run shots -- --pages /variants/home-b/,/variants/tour-hero/,/variants/tour-hero-overlay/ --out docs/shots/variants --widths 1440,780,390
+measured 2026-10-14T14:43:36.244Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| variants-home-b | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| variants-home-b | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| variants-home-b | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| variants-tour-hero | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero-overlay | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero-overlay | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero-overlay | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.14 seconds (v3.1.6)
+$ ls docs/shots/variants/*.jpg | wc -l
+       9
+$ ls docs/shots/variants/
+measure.json
+variants-home-b_1440.jpg
+variants-home-b_390.jpg
+variants-home-b_780.jpg
+variants-tour-hero-overlay_1440.jpg
+variants-tour-hero-overlay_390.jpg
+variants-tour-hero-overlay_780.jpg
+variants-tour-hero_1440.jpg
+variants-tour-hero_390.jpg
+variants-tour-hero_780.jpg
+$ node -e '<rows in docs/shots/variants/measure.json where scrollWidth != viewport>'
+rows 9 scrollWidth != viewport 0 notes 0
+$ grep -c 'srcset=' _site/variants/home-b/index.html _site/variants/tour-hero/index.html _site/variants/tour-hero-overlay/index.html
+_site/variants/tour-hero-overlay/index.html:1
+_site/variants/home-b/index.html:2
+_site/variants/tour-hero/index.html:1
+$ grep -c '/variants/' _site/index.html _site/tour/index.html
+_site/index.html:0
+_site/tour/index.html:0
+$ grep -rl '/variants/' _site --include='*.html' | grep -v '^_site/variants/' | wc -l
+       0
+$ grep -c 'variants' src/_data/nav.json
+0
+$ grep -o 'hero-page--[a-z]*' _site/variants/tour-hero/index.html _site/variants/tour-hero-overlay/index.html
+_site/variants/tour-hero-overlay/index.html:hero-page--overlay
+_site/variants/tour-hero/index.html:hero-page--stacked
+$ ls _site/assets/img/opt/*.webp | wc -l
+      17
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+(The table above is the script's printed table, regenerated from `measure.json` with the same format. The cross-link check first ran without quotes around `*.html` and zsh refused the glob; the quoted re-run is what is pasted.)
+
+`_site` page count is now 12 (9 pages + 3 variants). WebP count 17 = 11 (S15) + 3 (photo 03) + 3 (photo 01).
+
+Comparison for sighting 4, same content state: variant A = `docs/shots/home_1440.jpg`, `home_390.jpg` (shot in S15 after the pipeline); variant B = `docs/shots/variants/variants-home-b_1440.jpg`, `_390.jpg`.
+
+Looked at (top of page, executed by viewing the images): `variants-home-b_1440`, `variants-home-b_780`, `variants-home-b_390`, `variants-tour-hero_1440`, `variants-tour-hero_780`, `variants-tour-hero_390`, `variants-tour-hero-overlay_390`.
+- home-b 1440 and 780: face, mic and hand fully in frame, top right; wordmark, label, H1 and buttons sit bottom left over the bass headstock and drums, not over the face. Nothing cut, no overflow.
+- home-b 390: stacked; photo block 4:3 shows the whole scene (face in the upper right third, smallish because the full 5:4 photo is shown); text below on ink, buttons wrap to two rows. No text over the photo.
+- tour-hero 1440: whole band, all four faces and the lights visible; "On the road / Tour / lede" over the guitar bodies, below all faces. 780: same, text over the guitars and the lower bodies, faces free.
+- tour-hero 390 (stacked): band in a 4:3 block; the keyboarder on the right edge is cut at about half (the photo is 3:2, block 4:3). Faces of the other three free.
+- tour-hero-overlay 390: Sari centred, face in the upper half, guitarist cut at the left edge; the text block sits over her legs and the stage, not over a face; text readable on the gradient.
+- Home B shows "Running Wild" twice in a row (hero H1, then the album band H2), as in `index-b.html`. A content point for the sighting, not a rendering error.
+
+Deviations and plan errors:
+- Plan is inconsistent on the widths of `tour-hero-overlay`: section 8 says 1440 and 390, the S16 verify expects 9 files (3 x 3). All three pages were shot at 1440, 780 and 390 (9 files), which satisfies both.
+- `scripts/shots.mjs` options were added in S15 already (see there); here only used.
+- Variant pages copy the rest of Home (from the tour strip) and of Tour verbatim instead of including them, so the variant files do not change the live templates; they go to `reference/variants/` after S24.
+- `hero-page.njk` reads its values from a `hero` object set in the calling template (`{% set hero = {...} %}{% include %}`), because an include cannot take parameters and a macro cannot call the async image shortcode.
+- Breakpoint 900 px for the 21:9 box (`min-height: 420px` below it) is my addition; at 780 the 21:9 box would be 334 px high, too short for label, H1 and two lines of lede.
+
+**Sighting 4 for Sophie (blocks only S24):** three questions, answer to the CoS, who writes it into `DESIGN DECISION:` in the header.
+1. Home: A (cover, `docs/shots/home_1440.jpg` / `home_390.jpg`) or B (photo, `docs/shots/variants/variants-home-b_1440.jpg` / `_390.jpg`)?
+2. Photo heroes on Tour, Videos, Press, Bio, Contact with the assignment above: yes for all, only some, or none? (Swaps of single photos welcome.)
+3. Mobile: stacked (`variants-tour-hero_390.jpg`) or overlay from below (`variants-tour-hero-overlay_390.jpg`)?
+Without an answer until S24: default A, no heroes, variants stay built and unlinked.
 
 ---
 
