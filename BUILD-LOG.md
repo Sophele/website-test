@@ -1,5 +1,5 @@
-NEXT: S6 (Home with live content), ONLY after Sophie's "ja" on sighting 1
-LAST COMMIT: 07b7596 (S4: base layout, header, footer, nav and site data); this commit = S5
+NEXT: S7 (Music and Tour)
+LAST COMMIT: a2a6f2c (S5: playwright screenshot script, first home renders at four widths); this commit = S6
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -194,3 +194,65 @@ Deviations:
 Needs live sighting: hamburger menu open/close at 390 px (screenshots show only the closed state).
 
 **Sighting 1 for Sophie:** `docs/shots/home_1440.jpg` and `home_390.jpg` on branch `feat/geruest`. Question: keep the nav as HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT (Bio and Stores in footer "Elsewhere")? Change via `src/_data/nav.json`. Everything else is mock-up state until S6.
+
+---
+
+## S6 Home with live content
+
+Previous commit: a2a6f2c `S5: playwright screenshot script, first home renders at four widths`
+Commit: `S6: home with live content (Running Wild out now, Cool Hand Rider, three reviews)`
+
+Live freeze (executed 2026-10-14 ~12:53 local): `curl -sL -A "Mozilla/5.0" https://www.sarischorr.com<path>` piped through the plan's `sed` (data:image URIs to `DATA-URI-STRIPPED`), into `reference/live-2026-10-14/`:
+
+```
+contact.html  433049
+epk.html      159929
+home.html     207403   (1 data: URI stripped)
+music.html    261304
+news.html     377202
+press.html    150118
+videos.html   151454
+```
+
+Home content (all from `reference/live-2026-10-14/home.html`): hero buttons Stream (`lnk.to/sarischorr`), Buy (`mascotlabelgroup.com/collections/sari-schorr`), Explore (`/music/`); video `9mBCZkYWZFQ` as click-to-play card; three press cards with titles, teasers and URLs verbatim from live (Metal Planet Music "Album Review", Jace Media Music 11 Sep 2026, SonicAbuse 11 Sep 2026).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 1 file in 0.04 seconds (v3.1.6)
+$ grep -c 'data-video="9mBCZkYWZFQ"' _site/index.html
+1
+$ grep -c 'youtube-nocookie.com/embed' _site/index.html
+0
+$ grep -c 'Out now' _site/index.html
+1
+$ grep -c -i 'sonicabuse' _site/index.html
+2
+$ grep -c 'Mr.InTheMiddle' _site/index.html
+0
+$ npm run shots
+measured 2026-10-14T10:54:28.547Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+
+Not built yet: /music/, /tour/, /videos/, /photos/, /press/, /news/, /contact/, /bio/
+```
+
+Visual check (agent looked at home_1440.jpg and home_390.jpg): no overflow, no overlapping text. Hero buttons wrap to two rows at 390 px, cleanly. Video card shows the YouTube thumbnail with the play badge (the S5 empty dark box is gone). Press cards align at 1440; the Metal Planet card is taller because it is the only one with a chip.
+
+Deviations:
+- Freeze also includes `/news` (`news.html`), not in the plan's list of six; S9 needs it for the archive slugs. `/` is saved as `home.html`.
+- `contact.html` is 433 KB with zero data: URIs; size comes from Squarespace scripts/CSS, not an embedded image (the analysis' guess "probably an embedded image" is not confirmed by this file).
+- `pressCard(source, date, kind, title, teaser, url, label)` has no image (as S10 specifies); chip only where live shows a kind, date only where live shows one. Live home shows a kind only for Metal Planet ("Album Review") and a date only for Jace and SonicAbuse, so the three cards are not uniform. Not filled in from the press page to keep Home verbatim.
+- Hero meta uses the plan's wording "Out now in Europe · 30 October 2026 in the USA" (live: "OUT NOW IN EUROPE | 30 OCT IN THE USA"). The live hero lede ("A bold new chapter ...") and the live video teaser paragraph are not used (plan does not list them).
+- Mock-up "Classic Rock Magazine" quote band on Home dropped: not in the plan's Home order (hero, tour strip, video, press, newsletter).
+- Two additions-block rules added early: `.video-frame img { width:100%; height:100%; object-fit:cover }` (plan: S8; needed now because the macro has no inline style) and `.video-feature { max-width: 860px }` (NOT in the plan's list; replaces the mock-up's inline `style="max-width:860px;"` so Home has no inline style).
+- Press card title "Album Review: Sari Schorr — Running Wild" keeps the em dash verbatim from the live title.
+
+Needs live sighting: click-to-play on the Home card (opens the iframe in place). Hamburger menu at 390 px.

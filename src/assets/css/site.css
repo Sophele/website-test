@@ -1113,3 +1113,5 @@ p { margin: 0 0 var(--s4); }
 
 /* ---- Eleventy build additions (S3 ff.) ---- */
 .newsletter .lede { margin-inline: auto; }
+.video-frame img { width: 100%; height: 100%; object-fit: cover; }
+.video-feature { max-width: 860px; }

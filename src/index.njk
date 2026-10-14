@@ -2,6 +2,7 @@
 layout: layouts/base.njk
 title: Home
 ---
+{% from "macros.njk" import videoCard, pressCard %}
 
 <section class="hero-album">
   <div class="wrap">
@@ -10,11 +11,12 @@ title: Home
       <div>
         <p class="label">New album</p>
         <h1>Running Wild</h1>
-        <p class="hero-meta">Out 9 October 2026 (EU) &nbsp;&middot;&nbsp; 30 October 2026 (US)</p>
+        <p class="hero-meta">Out now in Europe &nbsp;&middot;&nbsp; 30 October 2026 in the USA</p>
         <p class="hero-credit">Provogue Records / Artone Label Group</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Pre-order / Pre-save</a>
-          <a class="btn btn-outline-light" href="https://lnk.to/Mr.InTheMiddle" target="_blank" rel="noopener">Listen</a>
+          <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
+          <a class="btn btn-outline-light" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
+          <a class="btn btn-outline-light" href="/music/">Explore the album</a>
         </div>
       </div>
     </div>
@@ -40,32 +42,35 @@ title: Home
 <section class="band band-dark band-tight">
   <div class="wrap">
     <div class="section-head">
-      <p class="label">Latest video</p>
-      <h2 class="section-title">Mr. In The Middle</h2>
+      <p class="label">Official video</p>
+      <h2 class="section-title">Cool Hand Rider</h2>
       <div class="rule"></div>
     </div>
-    <div class="video-frame" style="max-width:860px;">
-      <iframe src="https://www.youtube-nocookie.com/embed/mx_EO6SQFTA?rel=0"
-        title="Sari Schorr, Mr. In The Middle, official video"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
-        allowfullscreen loading="lazy"></iframe>
+    <div class="video-feature">
+      {{ videoCard("9mBCZkYWZFQ", "Cool Hand Rider", "Official video, from Running Wild") }}
     </div>
-    <p class="media-meta" style="margin-top:var(--s4);">Official video, first single from Running Wild</p>
     <div class="btn-row mt-5">
       <a class="btn btn-outline-light" href="/videos/">More videos</a>
     </div>
   </div>
 </section>
 
-<section class="quote">
+<section class="band">
   <div class="wrap">
-    <blockquote>
-      &ldquo;Schorr can sing &rsquo;em. All husk and muscle, the operatically trained
-      New Yorker makes you believe every stormy line.&rdquo;
-    </blockquote>
-    <cite>Classic Rock Magazine</cite>
+    <div class="section-head">
+      <p class="label">Running Wild</p>
+      <h2 class="section-title">Latest press</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-3">
+      {{ pressCard("Metal Planet Music", "", "Album Review", "Album Review: Sari Schorr — Running Wild", "A detailed review highlighting the stronger songwriting, musical range and emotional depth of the new album.", "https://metalplanetmusic.com/2026/09/album-review-sari-schorr-running-wild/", "Read article") }}
+      {{ pressCard("Jace Media Music", "11 Sep 2026", "", "Running Wild: Another Year, Another Level", "A personal and powerful review of an album described as authentic, forward-moving and deeply connected to Sari's artistic growth.", "https://jacemediamusic.com/2026/09/11/sari-schorr-running-wild-another-year-another-level/", "Read article") }}
+      {{ pressCard("SonicAbuse", "11 Sep 2026", "", "Sari Schorr Shares Details of Running Wild", "Album news covering the new record, “Mr. In The Middle” video and the European tour beginning in September.", "https://sonicabuse.com/sari-schorr-shares-details-of-running-wild/", "Read article") }}
+    </div>
+    <div class="btn-row mt-5">
+      <a class="btn btn-outline" href="/press/">All press</a>
+    </div>
   </div>
 </section>
 
 {% include "newsletter.njk" %}
-
