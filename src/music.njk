@@ -1,0 +1,110 @@
+---
+layout: layouts/base.njk
+title: Music
+description: Running Wild, the new album by Sari Schorr, plus track listing, latest videos and back catalogue.
+---
+{% from "macros.njk" import videoCard, albumCard %}
+
+<section class="hero-album">
+  <div class="wrap">
+    <div class="hero-album-grid">
+      <img src="/assets/img/cover.jpg" alt="Sari Schorr, Running Wild, album cover" width="1600" height="1600">
+      <div>
+        <p class="label">New album</p>
+        <h1>Running Wild</h1>
+        <p class="hero-meta">Out now in Europe &nbsp;&middot;&nbsp; 30 October 2026 in the USA</p>
+        <p class="hero-credit">Provogue Records / Artone Label Group</p>
+        <p class="lede" style="color:var(--text-on-ink);max-width:56ch;">
+          Running Wild is Sari Schorr at her most fearless and fully realized.
+          Blending classic rock, soul and cinematic storytelling, the album explores
+          desire, resilience, freedom and transformation with raw emotion, powerful
+          vocals and a bold, timeless sound.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
+          <a class="btn btn-outline-light" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
+        </div>
+        <div class="platforms">
+          <a class="platform" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Spotify</a>
+          <a class="platform" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Apple Music</a>
+          <a class="platform" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Amazon Music</a>
+          <a class="platform" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">YouTube</a>
+          <a class="platform" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Deezer</a>
+          <a class="platform" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">TIDAL</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="music-cols">
+
+      <section>
+        <div class="section-head">
+          <h2 class="section-title">Track listing</h2>
+          <div class="rule"></div>
+        </div>
+        <ol class="tracklist">
+        {%- for track in ["Mr. In The Middle", "Running Wild", "Monday Morning", "Man On Fire", "Cool Hand Rider", "Elevate", "Call It Freedom", "Better Day", "Afterglow", "Finding My Way"] %}
+        <li><span class="track-num">{{ loop.index }}</span><span>{{ track }}</span></li>
+        {%- endfor %}
+        </ol>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2 class="section-title">Latest music</h2>
+          <div class="rule"></div>
+        </div>
+        <div class="grid grid-2">
+
+          {{ videoCard("mx_EO6SQFTA", "Mr. In The Middle", "Official music video") }}
+
+          <a class="media-card" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">
+            <div class="media-thumb">
+              <img src="/assets/img/cover.jpg" alt="Running Wild, title track" loading="lazy">
+            </div>
+            <div class="media-title">Running Wild</div>
+            <div class="media-meta">Title track</div>
+          </a>
+
+          {{ videoCard("9mBCZkYWZFQ", "Cool Hand Rider", "Official music video") }}
+
+        </div>
+        <p class="media-meta" style="margin-top:var(--s5);">
+          <a class="news-more" href="/videos/">Watch more videos</a>
+        </p>
+      </section>
+
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap">
+    <blockquote>
+      &ldquo;Schorr can sing &rsquo;em. All husk and muscle, the operatically trained
+      New Yorker makes you believe every stormy line.&rdquo;
+    </blockquote>
+    <cite>Classic Rock Magazine</cite>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title">Back catalogue</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-4">
+      {{ albumCard("/assets/img/cover-joyful-sky.jpg", "Sari Schorr, Joyful Sky, album cover", "Joyful Sky", "2023, Robin Trower featuring Sari Schorr", "https://www.mascotlabelgroup.com/collections/robin-trower") }}
+      {{ albumCard("/assets/img/cover-live-in-europe.jpg", "Sari Schorr, Live in Europe, album cover", "Live in Europe", "2020", "https://smarturl.it/SariLive") }}
+      {{ albumCard("/assets/img/cover-never-say-never.jpg", "Sari Schorr, Never Say Never, album cover", "Never Say Never", "2018", "https://smarturl.it/SariSchorr") }}
+      {{ albumCard("/assets/img/cover-force-of-nature.jpg", "Sari Schorr, A Force of Nature, album cover", "A Force of Nature", "2016", "https://smarturl.it/ssafon") }}
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

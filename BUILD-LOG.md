@@ -1,5 +1,5 @@
-NEXT: S7 (Music and Tour)
-LAST COMMIT: a2a6f2c (S5: playwright screenshot script, first home renders at four widths); this commit = S6
+NEXT: S8 (Videos and Photos)
+LAST COMMIT: ef2354d (S6: home with live content); this commit = S7
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -256,3 +256,59 @@ Deviations:
 - Press card title "Album Review: Sari Schorr — Running Wild" keeps the em dash verbatim from the live title.
 
 Needs live sighting: click-to-play on the Home card (opens the iframe in place). Hamburger menu at 390 px.
+
+---
+
+## S7 Music and Tour
+
+Previous commit: ef2354d `S6: home with live content (Running Wild out now, Cool Hand Rider, three reviews)`
+Commit: `S7: music and tour pages`
+
+Files: `src/music.njk`, `src/tour.njk`, `src/_includes/tour-table.njk`, `albumCard` macro in `macros.njk`.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 3 files in 0.04 seconds (v3.1.6)
+$ grep -c 'class="track-num"' _site/music/index.html
+10
+$ grep -c 'album-card' _site/music/index.html
+4
+$ grep -c 'data-video' _site/music/index.html
+2
+$ grep -c 'id="tourRows"' _site/tour/index.html
+1
+$ npm run shots
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+
+Not built yet: /videos/, /photos/, /press/, /news/, /contact/, /bio/
+```
+
+First tour row (tour page, verbatim): `14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS`. The mock-up log of 14.09. had `29 SEPT 2026 | LONDON | The Lexington | UK | TICKETS`; a later first date today is expected.
+
+Visual check (agent looked at music_1440.jpg and tour_390.jpg): no overflow or overlap. Music "Latest music" is a 2-column grid with three cards, so Cool Hand Rider sits alone in row two (left). Tour at 390 px: next-show card, then the full list, flags render.
+
+Deviations:
+- Hero blurb uses the live text verbatim ("... fully realized. Blending classic rock, soul and cinematic storytelling, the album explores desire, resilience, freedom and transformation with raw emotion, powerful vocals and a bold, timeless sound."), not the mock-up's shorter "fully realised" version (live wins).
+- Hero meta same wording as Home ("Out now in Europe · 30 October 2026 in the USA"); live Music says "OUT NOW in Europe • October 30 USA".
+- Video card meta "Official music video" (live wording) instead of mock-up "Official video".
+- Running Wild card stays a link card to `lnk.to/sarischorr` with the cover, as the plan's verify (`data-video` = 2) implies. FLAG: live Music shows Running Wild as a third video card (`-dyri3e_Uis`, "Official Music Video"). Making it a videoCard would give 3. Meta changed from the mock-up's "Title track, pre-save" to "Title track" (pre-save is over). Thumb changed from `media-thumb square` to 16:9 `media-thumb` so it lines up with the two video cards in the same grid.
+- Track list rendered by a loop over the ten titles (same output as the mock-up).
+- Music keeps two mock-up inline styles (hero lede `color/max-width`, "Watch more videos" `margin-top`). The plan's finding 11 does not list them; not moved, to stay within the plan's additions list. Flag for the CoS.
+- Tour: the two allowed inline styles (`padding-top:0`, `text-align:right`) live in `tour-table.njk`.
+
+Needs live sighting: click-to-play on the two Music video cards; hamburger menu.

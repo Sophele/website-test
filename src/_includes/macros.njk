@@ -41,3 +41,15 @@
   </div>
 </article>
 {% endmacro %}
+
+{#- Back catalogue album (Music). -#}
+{% macro albumCard(img, alt, name, sub, url) %}
+<article class="album-card">
+  <a href="{{ url }}" target="_blank" rel="noopener">
+    <img src="{{ img }}" alt="{{ alt }}" loading="lazy">
+  </a>
+  <div class="album-name">{{ name }}</div>
+  <div class="album-sub">{{ sub }}</div>
+  <a class="btn btn-outline btn-sm" href="{{ url }}" target="_blank" rel="noopener">Listen / Buy</a>
+</article>
+{% endmacro %}

@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-10-14T10:54:28.547Z",
+  "measuredAt": "2026-10-14T10:55:52.602Z",
   "results": [
     {
       "page": "home",
@@ -76,19 +76,165 @@
       "widthOk": true,
       "file": "home_390.jpg",
       "notes": []
-    }
-  ],
-  "skipped": [
+    },
     {
       "page": "music",
       "url": "/music/",
-      "status": "not built yet"
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "music_1440.jpg",
+      "notes": []
+    },
+    {
+      "page": "music",
+      "url": "/music/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "music_1050.jpg",
+      "notes": []
+    },
+    {
+      "page": "music",
+      "url": "/music/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "music_780.jpg",
+      "notes": []
+    },
+    {
+      "page": "music",
+      "url": "/music/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "music_390.jpg",
+      "notes": []
     },
     {
       "page": "tour",
       "url": "/tour/",
-      "status": "not built yet"
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "tour_1440.jpg",
+      "notes": []
     },
+    {
+      "page": "tour",
+      "url": "/tour/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "tour_1050.jpg",
+      "notes": []
+    },
+    {
+      "page": "tour",
+      "url": "/tour/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "tour_780.jpg",
+      "notes": []
+    },
+    {
+      "page": "tour",
+      "url": "/tour/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "tour_390.jpg",
+      "notes": []
+    }
+  ],
+  "skipped": [
     {
       "page": "videos",
       "url": "/videos/",
