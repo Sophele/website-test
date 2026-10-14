@@ -1,10 +1,55 @@
-NEXT: S12 (Readme, build log summary, reference variant B, full render set)
-LAST COMMIT: 0508c5a (S10: press and bio pages from live content); this commit = S11
+NEXT: Phase 2 (after merge of feat/geruest)
+LAST COMMIT: a1d5c73 (S11: content folders, publish hook stub, settings stub); this commit = S12
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
 
 Spec: NODEX `work/active/Sari/website/bauplan-phase1-2026-10-14.md`. Design source: NODEX `work/active/Sari/website/mockup/` (read-only).
+
+## Phase 1 result
+
+Status after S12: nine pages built from templates, 36 screenshots, all `scrollWidth == viewport`, both fonts loaded everywhere, Action green (build success, deploy skipped). Branch `feat/geruest`, not merged; the CoS opens the PR to `main`.
+
+Pages (`_site/`): `/` Home, `/music/`, `/tour/`, `/videos/`, `/photos/`, `/press/`, `/news/`, `/contact/`, `/bio/`. Nav: HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT; footer "Elsewhere": Store Mascot, Store Manhaton, Press kit, Bio, Contact.
+
+Mock-up findings (plan section 3), ticked = fixed in Phase 1:
+
+- [x] 1. Footer "Store: Mascot Label Group" pointed to `/collections/robin-trower`. Now `/collections/sari-schorr` (S4, checked S9).
+- [x] 2. Footer "Press kit" and news archive links were `#`. Press kit to `/press/` (S4); archive to live URLs (S9); `href="#"` on news = 0.
+- [x] 3. Footer line "Mock-up, not the live site." and hard-coded year. Line gone, year from `build.year` (S4).
+- [x] 4. Google Fonts links. Self-hosted woff2 via `fonts.css`, `googleapis` = 0 (S3/S4).
+- [x] 5. Pre-release hero and autoload video on Home. Out-now hero, Stream/Buy/Explore, Cool Hand Rider as click-to-play (S6).
+- [x] 6. Music "Latest music" had two cards. Three now (S7). Running Wild stays a link card, not a video card (flag below).
+- [x] 7. Videos: 13 cards with inline styles, six live IDs missing. 20 cards via `videoCard`, 0 inline styles, no duplicate IDs (S8). (Mock-up actually had 14.)
+- [x] 8. Tour lede with fixed dates. Generic lede (S7).
+- [x] 9. Contact: Break Live Music and Puddlefoot. Checked against live (S9): Break Live Music removed (not on live), Lee Puddlefoot not on live Contact, so not on Contact; name appears once on Press (S10), spelled as live `/epk`. Flag for Sari.
+- [x] 10. Newsletter note "Static mock-up ...". Now "The sign-up form is not connected yet." (S9).
+- [x] 11. Inline styles. Moved for newsletter lede, press box, video frames, footer form lede, video feature. Allowed: tour 2. NOT moved (not in the plan's list): music 2, news 1, contact 1 (see S7/S9). `index-b.html` copied unchanged to `reference/`.
+- [x] 12. Nav without PRESS. Default nav with PRESS and NEWS set in S4; sighting 1 passed with it.
+- [x] 13. No Twitter/X icon. Kept out (decision 4).
+- [x] 14. `_m/` harness not needed. Playwright renders 390 px directly (S5).
+
+Needs live sighting (no command here proves these; screenshots show the closed/initial state only):
+- Hamburger menu open/close at 390 px (`.nav-toggle`, site.js).
+- Click-to-play on all video cards: Home 1, Music 2, Videos 20 (iframe swap on click).
+- Bandsintown: tour strip (Home) and table (Tour) loaded in every screenshot run today; flags render as emoji in the table only. Behaviour when the API fails or returns no dates is untested.
+- Newsletter and footer forms are inert (`onsubmit="return false;"`); nothing is sent.
+- Press kit links (Google Drive/Docs) were not opened; sharing permissions unknown.
+
+Flags for Phase 2:
+- Puddlefoot vs. Puddefoot: "Lee Puddlefoot" as live `/epk` spells it, only in `src/press.njk` (press kit box). Open question 4 to Sari.
+- Break Live Music: on the mock-up, not on live; removed. Confirm with Sari.
+- Video titles and order: two "Damn The Reason" cards (Holland 2017 and Unplugged); "Work No More" position; The New Revolution once instead of twice; Running Wild on Music as link card vs. video card (live has it as video).
+- Nav final: PRESS in header, NEWS only with real content, BIO/STORE placement.
+- News page: draft cards with mock-up copy; archive links point to the old live site and break on domain move unless migrated or redirected.
+- Contact: SKH territory typo "AMERICAN" fixed to "America" (live text); booking grid ends with one card alone.
+- Press: Eternal Terror link is the generic `/reviews/` page on live; find the article URL. Seven cards, last one alone.
+- Em dashes kept verbatim from live in press titles and bio key facts; copy edit if wanted.
+- Bio photo is a square crop of a portrait photo (top of the hair flip cut); choose a dedicated bio photo in Phase 2.
+- Remaining inline styles: music 2, news 1, contact 1 (tour 2 allowed).
+- Collections: real permalinks per collection, layouts, `publish_at` in Europe/Berlin (TODO in `lib/publish.js`).
+- Local `_site/` of the agent's machine holds a stale `content/news/example-draft/index.html` from the S11 negative test (gitignored; `npm run clean` removes it).
+- Action annotations: Node 20 deprecation inside upload-pages-artifact, ubuntu-latest moving to Ubuntu 26 from 19 Oct 2026. Deploy path untested until Pages is on.
 
 ## Method
 
@@ -675,3 +720,95 @@ Deviations:
 - `isPublished` reads `publish_at` and `now` with `void` so both are part of the signature already; returns `true` unless `draft === true`, as planned.
 - Computed `permalink` returns `d.permalink` when published. With no `permalink` in front matter that is `undefined`, and Eleventy then used its default (`/content/news/example-draft/`, seen in the negative test). Phase 2 should set real permalinks per collection (for example `/news/<slug>/`).
 - `layout: false` as planned, so a published entry renders bare (no base layout) until Phase 2 gives the collections layouts.
+
+---
+
+## S12 Wrap-up and sighting 3
+
+Previous commit: a1d5c73 `S11: content folders, publish hook stub, settings stub`
+Commit: `S12: readme, build log summary, reference variant B, full render set`
+
+Files: `README.md` (purpose, run commands, folder map, deploy note, links to the NODEX plans), `reference/index-b.html` (unchanged copy of mock-up `index-b.html`), `BUILD-LOG.md` ("Phase 1 result" section near the top, this block), `docs/shots/` (36 jpg + measure.json).
+
+Verify (executed):
+
+```
+$ cmp mockup/index-b.html reference/index-b.html && echo identical
+identical
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.06 seconds (v3.1.6)
+$ npm run shots
+measured 2026-10-14T11:13:01.211Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 1050 | 1050 | yes | true | true | - | - |
+| news | 780 | 780 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+$ ls docs/shots/*.jpg | wc -l
+      36
+$ node -e '<count rows in measure.json where widthOk / baskerville700 / inter400 is false, or notes set>'
+rows 36 widthOk false 0 baskerville false 0 inter false 0 notes 0
+$ grep -c 'style="' _site/index.html _site/*/index.html
+_site/bio/index.html:0
+_site/index.html:0
+_site/music/index.html:2
+_site/photos/index.html:0
+_site/contact/index.html:1
+_site/news/index.html:1
+_site/tour/index.html:2
+_site/press/index.html:0
+_site/videos/index.html:0
+```
+
+Workflow run for the last pushed commit before this one (S11), both jobs read individually:
+
+```
+$ gh run list --branch feat/geruest --limit 1
+completed	success	S11: content folders, publish hook stub, settings stub	Build and deploy (GitHub Pages)	feat/geruest	push	38554880389	22s	2026-10-14T11:11:55Z
+$ gh run view 38554880389 --json jobs -q '.jobs[] | "\(.name): \(.status) \(.conclusion)"'
+build: completed success
+deploy: completed skipped
+```
+
+The run for this S12 commit can only be read after the push; it is in the follow-up commit below this block (same pattern as S2).
+
+Deviations:
+- The plan says `npm run clean && npm run build && npm run shots`. `npm run clean` (`rm -rf _site`) was NOT run (no recursive deletes by the agent). Eleventy overwrote all nine pages; the only stale file in `_site/` is `content/news/example-draft/index.html` from the S11 negative test. It does not affect any count here: the shots page list comes from `nav.json` plus `/bio/`, and the S11 "no drafts in output" check was re-run on a fresh output directory (see S11).
+- "Phase 1 result" sits near the top of this file (after the header lines), not at the end, so a fresh session finds it first.
+- README states `npm ci && npm run dev` as two lines, plus the other scripts; deploy note wording includes "deploy job skipped until PAGES_ENABLED is set".
+
+**Sighting 3 for Sophie:** all nine pages in `docs/shots/` (`<page>_1440.jpg`, `_390.jpg`; 1050 and 780 for steps), green Action on `feat/geruest`. After that the CoS opens the PR `feat/geruest` to `main`.
