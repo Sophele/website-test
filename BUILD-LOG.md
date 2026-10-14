@@ -1,5 +1,5 @@
-NEXT: S8 (Videos and Photos)
-LAST COMMIT: ef2354d (S6: home with live content); this commit = S7
+NEXT: S9 (News and Contact)
+LAST COMMIT: cff7c34 (S7: music and tour pages); this commit = S8
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -312,3 +312,80 @@ Deviations:
 - Tour: the two allowed inline styles (`padding-top:0`, `text-align:right`) live in `tour-table.njk`.
 
 Needs live sighting: click-to-play on the two Music video cards; hamburger menu.
+
+---
+
+## S8 Videos and Photos
+
+Previous commit: cff7c34 `S7: music and tour pages`
+Commit: `S8: videos (merged list) and photos pages`
+
+Files: `src/videos.njk` (video list as front-matter data, rendered by `videoCard`), `src/photos.njk`, additions block in `site.css`, `src/_includes/footer.njk`, `scripts/shots.mjs`.
+
+Video list (20 cards, four groups; titles of the six live-only IDs read from `reference/live-2026-10-14/videos.html`):
+
+| group | id | title | meta | source |
+|---|---|---|---|---|
+| Running Wild era | 9mBCZkYWZFQ | Cool Hand Rider | Official video | live |
+| Running Wild era | -dyri3e_Uis | Running Wild | Official video | live |
+| Running Wild era | mx_EO6SQFTA | Mr. In The Middle | Official video | both |
+| Running Wild era | LOQwQEpgN8o | Interview | MyGlobalMind | mock-up |
+| Running Wild era | har2V0QTM3w | Interview | MetalTalk | mock-up |
+| Running Wild era | G0mnQIpraeo | Work No More | Featuring Walter Trout | mock-up |
+| Live | HDxUze7WOEY | Crossroads Festival 2024 | Rockpalast | mock-up |
+| Live | qTupOo0ev84 | Live at New Morning, Paris | 2025 | mock-up |
+| Live | Mm9qUmxf-Yw | I Just Want to Make Love to You | Live · Rapperswil-Jona | both (live meta) |
+| Live | oXWq-WLk2ag | Ain't Got No Money | Live | mock-up |
+| Live | OmdVswTGKEI | Damn the Reason | Live in Holland, 2017 | mock-up |
+| Live | YvgURLsX52M | Damn The Reason | Unplugged Live | live |
+| With Robin Trower | ZQvPQ6svPkA | I'll Be Moving On | Joyful Sky | mock-up |
+| With Robin Trower | xOvJnmK-vFA | Burn | Joyful Sky | mock-up |
+| Earlier official videos | 3I7oFsevr-I | Ordinary Life | Official video | both |
+| Earlier official videos | 5_K_rwcKjbk | Back To LA | Official video | live |
+| Earlier official videos | ZLaFOgMmasM | Where Did You Sleep Last Night | Official video | live |
+| Earlier official videos | 1vQmb2ZYckc | The New Revolution | Official video | live |
+| Earlier official videos | bNKneR1yCls | Black Betty | Official video | mock-up |
+| Earlier official videos | RYBmMBAR5Po | Freedom | Official video | mock-up |
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 5 files in 0.04 seconds (v3.1.6)
+$ grep -c 'data-video=' _site/videos/index.html
+20
+$ grep -o 'data-video="[^"]*"' _site/videos/index.html | sort | uniq -d
+$ grep -c 'style="' _site/videos/index.html
+0
+$ grep -c '<figure' _site/photos/index.html
+10
+$ grep -c 'style="' _site/index.html
+0
+$ npm run shots   (rows for this step)
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+Not built yet: /press/, /news/, /contact/, /bio/
+```
+
+(home, music, tour rows of the same run unchanged from S7: all `yes`, fonts `true`.)
+
+Visual check (agent looked at videos_390.jpg and photos_1440.jpg): first run showed the Robin Trower and "Earlier official videos" cards as empty dark boxes at 390 px. Cause measured: all 11 thumbnail URLs checked answered `200` with 7 to 36 KB (`curl https://i.ytimg.com/vi/<id>/hqdefault.jpg`), so the gap was `loading="lazy"` below the fold in a non-scrolling fullPage screenshot. `scripts/shots.mjs` now switches lazy images to eager before the shot and waits up to 8 s (notes column reports any image that still failed; none did). After that, all 20 thumbnails render. `YvgURLsX52M` (Damn The Reason, Unplugged Live) has a near-black thumbnail at the source (7052 bytes), not a defect here. Photos: masonry in three columns, press box readable, link gold.
+
+Deviations:
+- Card count 20, outside the plan's expected 17 to 19. Reason: the mock-up has 14 cards, not 13 (4 + 5 + 2 + 3; the plan and the mock-up README say 13), plus 6 live-only IDs.
+- Plan's title candidates for the four live IDs were in a different order than the live HTML. Actual mapping (live): `1vQmb2ZYckc` The New Revolution, `5_K_rwcKjbk` Back To LA, `YvgURLsX52M` Damn The Reason (Unplugged Live), `ZLaFOgMmasM` Where Did You Sleep Last Night.
+- "Work No More" is not in the plan's Running Wild order; placed last in that group, after the two interviews.
+- The New Revolution appears twice on live (Live "Performance Video" and "Official Video"); here once, in "Earlier official videos".
+- Two cards titled Damn The Reason now (Holland 2017 from the mock-up, Unplugged from live), different IDs. Flag for Sari with the video titles question.
+- Live meta used where both sources have the video and differ (`Mm9qUmxf-Yw` "Live · Rapperswil-Jona" instead of "Live").
+- Footer form lede inline style (`font-size:14px;margin:0`) moved into the additions block as `.footer-grid .lede { font-size: 14px; margin: 0; }` already in this step, because the S8 verify (`style="` on videos = 0) counts the footer. This is S9 addition 1 of the CoS brief; also listed under S9.
+- Photos press box: inline colours replaced by `.press-box .lede` and `.press-box a` rules (plan).
+- `scripts/shots.mjs` changed (lazy images), not a plan step.
+
+Needs live sighting: click-to-play on all 20 cards (only the closed state is in screenshots).

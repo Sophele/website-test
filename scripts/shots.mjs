@@ -91,6 +91,18 @@ async function measurePage(browser, url, width) {
   }
   await page.evaluate(() => document.fonts.ready);
 
+  // A fullPage screenshot does not scroll, so loading="lazy" images below the
+  // fold would stay empty. Switch them to eager for the shot and wait (max 8 s).
+  const lazyMissing = await page.evaluate(async () => {
+    const imgs = Array.from(document.querySelectorAll('img[loading="lazy"]'));
+    imgs.forEach((img) => { img.loading = "eager"; });
+    const done = (img) => img.complete ? Promise.resolve() :
+      new Promise((r) => { img.addEventListener("load", r, { once: true }); img.addEventListener("error", r, { once: true }); });
+    await Promise.race([Promise.all(imgs.map(done)), new Promise((r) => setTimeout(r, 8000))]);
+    return imgs.filter((img) => !img.complete || img.naturalWidth === 0).length;
+  });
+  if (lazyMissing) notes.push(`${lazyMissing} image(s) not loaded`);
+
   const m = await page.evaluate(() => {
     const row = document.querySelector(".tour-row, .tour-strip-row");
     const state = document.querySelector(".tour-error, .tour-empty, .tour-loading");
