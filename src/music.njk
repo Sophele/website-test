@@ -60,17 +60,12 @@ description: Running Wild, the new album by Sari Schorr, plus track listing, lat
         </div>
         <div class="grid grid-2">
 
-          {{ videoCard("mx_EO6SQFTA", "Mr. In The Middle", "Official music video") }}
-
-          <a class="media-card" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">
-            <div class="media-thumb">
-              <img src="/assets/img/cover.jpg" alt="Running Wild, title track" loading="lazy">
-            </div>
-            <div class="media-title">Running Wild</div>
-            <div class="media-meta">Title track</div>
-          </a>
-
-          {{ videoCard("9mBCZkYWZFQ", "Cool Hand Rider", "Official music video") }}
+          {#- The three featured videos, newest first (collections.videosByDate). -#}
+          {%- for v in collections.videosByDate %}
+          {%- if v.data.featured %}
+          {{ videoCard(v.data.youtube_id, v.data.title, "Official music video") }}
+          {%- endif %}
+          {%- endfor %}
 
         </div>
         <p class="media-meta" style="margin-top:var(--s5);">

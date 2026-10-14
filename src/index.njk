@@ -39,15 +39,18 @@ title: Home
   </div>
 </section>
 
+{#- Feature video = newest `featured` entry (collections.videosByDate). -#}
+{%- set feature = null %}
+{%- for v in collections.videosByDate %}{% if v.data.featured and not feature %}{% set feature = v %}{% endif %}{% endfor %}
 <section class="band band-dark band-tight">
   <div class="wrap">
     <div class="section-head">
       <p class="label">Official video</p>
-      <h2 class="section-title">Cool Hand Rider</h2>
+      <h2 class="section-title">{{ feature.data.title }}</h2>
       <div class="rule"></div>
     </div>
     <div class="video-feature">
-      {{ videoCard("9mBCZkYWZFQ", "Cool Hand Rider", "Official video, from Running Wild") }}
+      {{ videoCard(feature.data.youtube_id, feature.data.title, "Official video, from Running Wild") }}
     </div>
     <div class="btn-row mt-5">
       <a class="btn btn-outline-light" href="/videos/">More videos</a>

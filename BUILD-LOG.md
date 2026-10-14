@@ -1,5 +1,5 @@
-NEXT: S17 (videos collection)
-LAST COMMIT: 88e54e5 (S16); this commit = S16b
+NEXT: S18 (photos collection)
+LAST COMMIT: 844debf (S16b); this commit = S17
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -340,6 +340,99 @@ $ npm run test:publish 2>/dev/null | tail -1
 16 in a fresh build (17 minus the cover at 1600). `_site/` shows 17 because the stale S15 file lingers; no page references it. Largest file now 144 KB (photo 03 Blackham at 1600, the Home B hero), under the 300 KB target; the S15 flag is closed.
 
 Deviation: `e__qGvyKBe` is photo 03 by its hash; S16 measured that photo at 142 KB with sharp directly, the pipeline writes 144 KB.
+
+## S17 Videos collection
+
+Previous commit: 844debf `S16b: design decision recorded, cover without 1600 variant`
+Commit: `S17: videos collection (20 entries), videos/music/home read from it`
+
+Files: `src/content/videos/*.md` (20 new, file name = title slug; the two "Interview" and two "Damn the Reason" entries get a suffix: `interview-myglobalmind`, `interview-metaltalk`, `damn-the-reason-live-in-holland`, `damn-the-reason-unplugged`), `src/videos.njk` (front matter list removed; three groups by `kind` from `collections.videosByDate`), `src/music.njk` ("Latest music" = the `featured` videos, newest first), `src/index.njk` (feature video = newest `featured`).
+
+Fields per entry: `title`, `youtube_id`, `date`, `kind`, `description` (only where the Phase 1 card meta said more than the kind), `featured`, `draft: false`, `publish_at` = `date`. Kinds: Official 11 (incl. the two Joyful Sky videos, `description: "Joyful Sky, with Robin Trower"`), Live 7 (incl. Work No More with Walter Trout), Interview 2. Card meta on /videos/ = `description`, else "Official video" / "Live" / "Interview"; so every Phase 1 meta line is unchanged except the Joyful Sky pair (was "Joyful Sky", now the plan's description).
+
+Dates (executed, read-only, one `curl -sL -A "Mozilla/5.0" "https://www.youtube.com/watch?v=<id>"` per ID; `"publishDate"` and `itemprop="datePublished"` agree for all 20). `date` = the calendar day of that timestamp as YouTube gives it (Pacific offset), no zone in front matter:
+
+```
+9mBCZkYWZFQ | "publishDate":"2026-10-09T06:58:41-07:00" | itemprop="datePublished" content="2026-10-09T06:58:41-07:00"
+-dyri3e_Uis | "publishDate":"2026-09-18T07:00:28-07:00" | itemprop="datePublished" content="2026-09-18T07:00:28-07:00"
+mx_EO6SQFTA | "publishDate":"2026-08-13T06:10:07-07:00" | itemprop="datePublished" content="2026-08-13T06:10:07-07:00"
+LOQwQEpgN8o | "publishDate":"2026-09-07T09:45:11-07:00" | itemprop="datePublished" content="2026-09-07T09:45:11-07:00"
+har2V0QTM3w | "publishDate":"2026-08-13T06:37:45-07:00" | itemprop="datePublished" content="2026-08-13T06:37:45-07:00"
+G0mnQIpraeo | "publishDate":"2017-04-12T08:23:31-07:00" | itemprop="datePublished" content="2017-04-12T08:23:31-07:00"
+HDxUze7WOEY | "publishDate":"2024-07-01T09:00:23-07:00" | itemprop="datePublished" content="2024-07-01T09:00:23-07:00"
+qTupOo0ev84 | "publishDate":"2026-01-17T07:03:20-08:00" | itemprop="datePublished" content="2026-01-17T07:03:20-08:00"
+Mm9qUmxf-Yw | "publishDate":"2020-01-24T05:47:37-08:00" | itemprop="datePublished" content="2020-01-24T05:47:37-08:00"
+oXWq-WLk2ag | "publishDate":"2020-03-05T23:54:38-08:00" | itemprop="datePublished" content="2020-03-05T23:54:38-08:00"
+OmdVswTGKEI | "publishDate":"2017-02-22T08:31:01-08:00" | itemprop="datePublished" content="2017-02-22T08:31:01-08:00"
+YvgURLsX52M | "publishDate":"2023-04-04T01:20:10-07:00" | itemprop="datePublished" content="2023-04-04T01:20:10-07:00"
+ZQvPQ6svPkA | "publishDate":"2023-09-22T07:00:26-07:00" | itemprop="datePublished" content="2023-09-22T07:00:26-07:00"
+xOvJnmK-vFA | "publishDate":"2023-08-18T07:00:44-07:00" | itemprop="datePublished" content="2023-08-18T07:00:44-07:00"
+3I7oFsevr-I | "publishDate":"2020-04-30T08:50:50-07:00" | itemprop="datePublished" content="2020-04-30T08:50:50-07:00"
+5_K_rwcKjbk | "publishDate":"2022-01-22T10:03:04-08:00" | itemprop="datePublished" content="2022-01-22T10:03:04-08:00"
+ZLaFOgMmasM | "publishDate":"2021-08-05T16:32:13-07:00" | itemprop="datePublished" content="2021-08-05T16:32:13-07:00"
+1vQmb2ZYckc | "publishDate":"2020-07-08T04:18:02-07:00" | itemprop="datePublished" content="2020-07-08T04:18:02-07:00"
+bNKneR1yCls | "publishDate":"2016-07-28T05:58:23-07:00" | itemprop="datePublished" content="2016-07-28T05:58:23-07:00"
+RYBmMBAR5Po | "publishDate":"2020-06-03T15:25:56-07:00" | itemprop="datePublished" content="2020-06-03T15:25:56-07:00"
+```
+
+Date flags: none, 0 entries with `2000-01-01`.
+
+Verify (executed):
+
+```
+$ ls src/content/videos/*.md | grep -vc example
+20
+$ grep -l 'featured: true' src/content/videos/*.md | wc -l
+       3
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.16 seconds (v3.1.6)
+$ grep -c 'data-video=' _site/videos/index.html
+20
+$ grep -o 'data-video="[^"]*"' _site/videos/index.html | sort | uniq -d
+$ grep -c 'class="video-group"' _site/videos/index.html
+3
+$ grep -c 'data-video=' _site/music/index.html
+3
+$ grep -c 'data-video="9mBCZkYWZFQ"' _site/index.html
+1
+$ grep -c 'date: "2000-01-01"' src/content/videos/*.md | grep -v ':0' | wc -l
+       0
+$ grep -c '/assets/img/cover.jpg' _site/music/index.html
+0
+$ grep -c 'srcset=' _site/music/index.html
+5
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+(The duplicate check prints nothing = no duplicate IDs.)
+
+Shots (executed, `npm run shots -- --pages /videos/,/music/,/`):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+```
+
+Looked at `videos_1440.jpg`: three groups "Official videos" (11), "Live" (7), "Interviews" (2), all 20 thumbnails load, newest first inside each group, meta lines as listed above. Nothing broken.
+
+Deviations and notes:
+- Music "Latest music" loses the Running Wild link card (cover image to lnk.to, meta "Title track"); Running Wild is now a video card, as the plan says. Order is now newest first (Cool Hand Rider, Running Wild, Mr. In The Middle; Phase 1 had Mr. In The Middle first). The `srcset` count on Music stays 5 (hero cover + 4 back catalogue), the unoptimised `cover.jpg` is gone from the page.
+- Home keeps its section label "Official video" and card meta "Official video, from Running Wild" as fixed text; the H2 and the video come from the newest `featured` entry. If a future featured video is not from Running Wild, that meta line is wrong; S22 can switch it to `description`.
+- `src/variants/home-b.njk` still has the hard-coded Cool Hand Rider card (variants are frozen copies; S24 builds the real Home B from `index.njk`).
+- "Live at New Morning, Paris" keeps the Phase 1 meta "2025" (the show date per thumbnail is 24 Nov 2025, published 17 Jan 2026), so it sorts first in Live by publish date.
 
 ---
 
