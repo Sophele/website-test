@@ -1112,3 +1112,4 @@ p { margin: 0 0 var(--s4); }
 }
 
 /* ---- Eleventy build additions (S3 ff.) ---- */
+.newsletter .lede { margin-inline: auto; }

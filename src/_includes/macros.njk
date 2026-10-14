@@ -1,0 +1,12 @@
+{#- Page title band. lede is optional (Bio passes ""). -#}
+{% macro titleRow(label, h1, lede) %}
+<section class="title-row">
+  <div class="wrap">
+    <p class="label">{{ label }}</p>
+    <h1>{{ h1 }}</h1>
+    {%- if lede %}
+    <p class="lede">{{ lede }}</p>
+    {%- endif %}
+  </div>
+</section>
+{% endmacro %}

@@ -1,5 +1,5 @@
-NEXT: S4 (Base layout and includes)
-LAST COMMIT: 9f26cd0 (S2: build log with workflow run verify); this commit = S3
+NEXT: S5 (Screenshot tool and sighting 1)
+LAST COMMIT: 6002537 (S3: assets from mock-up, self-hosted Inter and Libre Baskerville); this commit = S4
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -99,3 +99,41 @@ Deviations:
 - The two `LICENSE` files are not in `files/` but at the package root, and both are called `LICENSE`; copied as `src/assets/fonts/LICENSE-inter.txt` and `LICENSE-libre-baskerville.txt`.
 - `site.css` additions block is appended after one blank line; empty in S3 as planned.
 - fonts.css has no `unicode-range` (plan does not ask for it; latin subset only).
+
+---
+
+## S4 Base layout and includes
+
+Previous commit: 6002537 `S3: assets from mock-up, self-hosted Inter and Libre Baskerville`
+Commit: `S4: base layout, header, footer, nav and site data`
+
+Files: `src/_includes/layouts/base.njk`, `header.njk`, `footer.njk`, `social.njk`, `newsletter.njk`, `macros.njk` (only `titleRow`), `src/_data/site.json`, `nav.json`, `build.js`; `src/index.njk` = mock-up `index.html` `<main>` 1:1 with `.html` links to `/path/`, `img/` to `/assets/img/`, newsletter section replaced by the include.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 1 file in 0.04 seconds (v3.1.6)
+$ grep -c 'aria-current="page"' _site/index.html
+1
+$ grep -c '\.html"' _site/index.html
+0
+$ grep -c 'googleapis' _site/index.html
+0
+$ grep -c '<svg' _site/index.html
+8
+$ grep -o '&copy; [0-9]*' _site/index.html
+&copy; 2026
+```
+
+Nav (from `nav.json`): HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT. Footer "Elsewhere": Store: Mascot Label Group (`/collections/sari-schorr`), Store: Manhaton Records, Press kit (`/press/`), Bio (`/bio/`), Contact (`/contact/`). Footer line "Mock-up, not the live site." dropped, year from `build.year`.
+
+Deviations:
+- Footer "Elsewhere" is built as plan section 3 describes the final footer, so the Mascot link fix (`robin-trower` to `sari-schorr`), "Press kit" to `/press/` and the new "Bio" link land already in S4, not in S9/S10. S10 only needs to check them.
+- `.newsletter .lede { margin-inline: auto; }` moved into the additions block now (newsletter include created in S4) instead of keeping the inline style. Listed in plan section 3, so not a new rule.
+- `site.json` holds `social` (label, url) as data, but `social.njk` keeps the mock-up SVG markup verbatim (paths are not data). Two places carry the URLs; flag for Phase 2 if it matters.
+- Footer form lede keeps the mock-up inline style `font-size:14px;margin:0;` (not in the plan's additions list).
+- Newsletter note still says "Static mock-up. The live form runs on MailerLite." (S9 changes it, per plan).
+- Home main still mock-up content (pre-release hero, Mr. In The Middle iframe, inline styles on video frame and meta); S6 replaces it.
+
+Needs live sighting: hamburger menu (`.nav-toggle`, site.js) at 390 px. Not tested by any command here.
