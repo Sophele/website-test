@@ -1,8 +1,64 @@
-NEXT: Phase 2 (after merge of feat/geruest)
-LAST COMMIT: 2b7554a (S12: readme, build log summary, reference variant B, full render set); this commit = S12 follow-up (build log with final workflow run)
-BRANCH: feat/geruest
+NEXT: S14 (per-collection permalinks, layouts, directory data)
+LAST COMMIT: 072f034 (merge of PR #1, Phase 1 on main); this commit = S13
+BRANCH: feat/sammlungen
+DESIGN DECISION: pending
 
-# Build log, Phase 1 "Geruest"
+# Build log, Phase 2 "Sammlungen"
+
+Spec: NODEX `work/active/Sari/website/bauplan-phase2-2026-10-14.md` (section 11, CoS corrections, overrides sections 2 and 3). Phase 1 history is kept below under "Phase 1 (history)".
+
+Method as in Phase 1: one step = one commit = one push to `feat/sammlungen`, `git add` with explicit paths, verify before commit, output pasted verbatim. "Executed" = run, output pasted. "Code-reviewed" = only read. Trial builds and negative tests go to a fresh scratch output directory (`<scratch>` = the agent's session scratchpad), never into `_site/`. Fresh session: `cd ~/Projects/sarischorr-site && git status && git log -1 --oneline && head -6 BUILD-LOG.md`, then continue with NEXT.
+
+---
+
+## S13 Publish hook with Europe/Berlin and test matrix
+
+Previous commit: 072f034 (merge of PR #1)
+Commit: `S13: publish hook with Europe/Berlin wall clock, test matrix`
+
+Files: `lib/berlin.js` (new: `offsetAt`, `wallClockToInstant`, `toInstant`, `formatBerlin`), `lib/publish.js` (final rule), `scripts/test-publish.mjs` (new), `package.json` (script `test:publish`).
+
+Verify (executed):
+
+```
+$ npm run test:publish
+
+> sarischorr-site@1.0.0 test:publish
+> node scripts/test-publish.mjs
+
+ok    1 draft: true, publish_at 2020: now 2026-10-14T10:00:00.000Z expect false got false
+ok    2 draft: false, no publish_at: now 2026-10-14T10:00:00.000Z expect true got true
+ok    3 no draft, no publish_at: now 2026-10-14T10:00:00.000Z expect true got true
+ok    4 string "2026-10-14T11:59:00": now 2026-10-14T10:00:00.000Z expect true got true
+ok    5 string "2026-10-14T12:01:00": now 2026-10-14T10:00:00.000Z expect false got false
+ok    6 string "2026-10-14" (date only): now 2026-10-13T22:00:30.000Z expect true got true
+ok    7 Date from js-yaml for 2026-10-14T12:00:00: now 2026-10-14T10:00:00.000Z expect true got true; now 2026-10-14T09:59:59.000Z expect false got false
+ok    8 string "2026-10-14T10:00:00Z": now 2026-10-14T09:59:00.000Z expect false got false; now 2026-10-14T10:00:00.000Z expect true got true
+ok    9 string "2026-03-29T02:30:00" (spring gap): now 2026-03-29T01:29:00.000Z expect false got false; now 2026-03-29T01:30:00.000Z expect true got true
+ok   10 string "2026-10-25T02:30:00" (autumn overlap): now 2026-10-25T00:30:00.000Z expect false got false; now 2026-10-25T01:30:00.000Z expect true got true
+[publish] unparsable publish_at "gestern" in test-matrix/row-11.md; not published
+ok   11 string "gestern" (warning on stderr expected): now 2026-10-14T10:00:00.000Z expect false got false
+ok   12 draft: false, publish_at 2020, now 2026: now 2026-10-14T10:00:00.000Z expect true got true
+12 ok, 0 failed
+$ echo $?
+0
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.10 seconds (v3.1.6)
+```
+
+The `[publish] unparsable ...` line is the expected stderr warning of row 11 (checked separately: `node scripts/test-publish.mjs 2>/dev/null` does not print it, `2>&1 >/dev/null` prints only it).
+
+Deviations:
+- `wallClockToInstant` does not iterate twice. It takes the offsets in force one day before and one day after the estimate, keeps those that round-trip (`offsetAt(guess - o) === o`), and returns the later instant (smallest offset). Same results as the planned two iterations for Berlin, but the DST rules (gap = one hour later, overlap = later instant, CET) are explicit in code instead of a side effect of the iteration order. Rows 9 and 10 prove both.
+- Added `toInstant(value)` in `lib/berlin.js` (shared parser for `publish_at` and, from S14, the `berlinDate` filter) so the wall-clock rule exists once.
+- `formatBerlin` builds "31 May 2024" from a fixed English month list instead of `Intl` `month: "short"`: current ICU writes "Sept" for en-GB, Phase 1 pages show "Sep".
+- Unparsable warning is deduplicated per file and value (Eleventy evaluates the computed data more than once per file).
+
+---
+
+# Phase 1 (history)
+
+## Build log, Phase 1 "Geruest" (merged as PR #1)
 
 Spec: NODEX `work/active/Sari/website/bauplan-phase1-2026-10-14.md`. Design source: NODEX `work/active/Sari/website/mockup/` (read-only).
 
