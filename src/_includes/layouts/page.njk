@@ -1,0 +1,19 @@
+---
+layout: layouts/base.njk
+---
+{#- Fixed pages (bio, contact, press). The page-specific partial
+    layouts/page-<file name>.njk takes over when it exists (S19). -#}
+{% if pagePartial %}
+{% include pagePartial %}
+{% else %}
+{% from "macros.njk" import titleRow %}
+{{ titleRow("", title, "") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose">
+      {{ content | safe }}
+    </div>
+  </div>
+</section>
+{% endif %}

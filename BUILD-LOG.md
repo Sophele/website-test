@@ -1,5 +1,5 @@
-NEXT: S14 (per-collection permalinks, layouts, directory data)
-LAST COMMIT: 072f034 (merge of PR #1, Phase 1 on main); this commit = S13
+NEXT: S15 (image pipeline)
+LAST COMMIT: 77bfa3e (S13); this commit = S14
 BRANCH: feat/sammlungen
 DESIGN DECISION: pending
 
@@ -53,6 +53,65 @@ Deviations:
 - Added `toInstant(value)` in `lib/berlin.js` (shared parser for `publish_at` and, from S14, the `berlinDate` filter) so the wall-clock rule exists once.
 - `formatBerlin` builds "31 May 2024" from a fixed English month list instead of `Intl` `month: "short"`: current ICU writes "Sept" for en-GB, Phase 1 pages show "Sep".
 - Unparsable warning is deduplicated per file and value (Eleventy evaluates the computed data more than once per file).
+
+## S14 Per-collection permalinks, layouts, directory data
+
+Previous commit: 77bfa3e `S13: publish hook with Europe/Berlin wall clock, test matrix`
+Commit: `S14: per-collection permalinks, news and page layouts, sorted collections`
+
+Files: `src/content/{news,videos,photos,press,pages}/<name>.11tydata.js` (new), `src/_includes/layouts/news.njk`, `src/_includes/layouts/page.njk` (new), `eleventy.config.js` (filter `berlinDate`, sorted collections), `src/assets/css/site.css` (new "Phase 2 additions" block with `.prose`).
+
+What the folder files set: `tags` = collection name; news `layout: layouts/news.njk`, permalink `/news/<slug or file name>/`; pages `layout: layouts/page.njk`, permalink `/<file name>/`, `description` from `seo_description`; videos, photos, press permalink `false`. `content.11tydata.js` is unchanged and still sets `eleventyExcludeFromCollections` (the folder files only override `eleventyComputed.permalink`, Eleventy deep-merges the computed object). The field list per collection is a comment at the top of each folder file; it already includes `contacts` for pages and `title` for press (plan section 11, CoS corrections 1 and 2).
+
+Sorted collections (all descending): `newsByDate` (field `date`), `videosByDate` (`date`), `pressByDate` (`date`), `photosByPublishAt` (`publish_at`). The sort key goes through `toInstant` (Berlin wall clock rule).
+
+Verify (executed). The test entries were NOT created in `src/`: `src`, `lib`, `eleventy.config.js`, `package.json` were copied to `<scratch>/repo-s14` (with a symlink to `node_modules`), the test files added there, and that copy built into `<scratch>/site-s14`. So no untracked test file exists in the repo. Test files: `news/zz-test.md` (`draft: false`, `slug: hello`, `date: "2026-01-01"`, teaser), `news/zz-future.md` (`slug: future`, `publish_at: "2099-01-01T00:00:00"`), `pages/zz-page.md` (`seo_description`).
+
+```
+$ cd <scratch>/repo-s14 && npx @11ty/eleventy --output=<scratch>/site-s14
+[11ty] Writing <scratch>/site-s14/news/hello/index.html from ./src/content/news/zz-test.md (njk)
+[11ty] Writing <scratch>/site-s14/zz-page/index.html from ./src/content/pages/zz-page.md (njk)
+[11ty] Copied 32 Wrote 11 files in 0.11 seconds (v3.1.6)
+$ test -f <scratch>/site-s14/news/hello/index.html && echo ok
+ok
+$ grep -c 'site-header' <scratch>/site-s14/news/hello/index.html
+2
+$ grep -n 'site-header' <scratch>/site-s14/news/hello/index.html
+13:<header class="site-header">
+14:  <div class="wrap site-header-inner">
+$ grep -c '<html' <scratch>/site-s14/news/hello/index.html
+1
+$ test ! -d <scratch>/site-s14/content && echo ok
+ok
+$ test ! -d <scratch>/site-s14/news/future && echo ok
+ok
+$ grep -o '<p class="label">[^<]*</p>' <scratch>/site-s14/news/hello/index.html
+<p class="label">1 Jan 2026</p>
+<p class="label">Elsewhere</p>
+<p class="label">Join the mailing list</p>
+$ grep -c 'class="prose"' <scratch>/site-s14/news/hello/index.html <scratch>/site-s14/zz-page/index.html
+<scratch>/site-s14/news/hello/index.html:1
+<scratch>/site-s14/zz-page/index.html:1
+$ grep -o '<meta name="description"[^>]*>' <scratch>/site-s14/zz-page/index.html
+<meta name="description" content="Page test description">
+```
+
+Back in the repo:
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.10 seconds (v3.1.6)
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+Deviations and plan errors:
+- Plan expects `grep -c 'site-header'` = `1`. Every page has 2 matching lines (`site-header` and `site-header-inner`, also on `_site/tour/index.html` from Phase 1). The layout is applied once: `grep -c '<html'` = 1. Plan value is wrong, not the build.
+- Test files built from a scratch copy of the repo instead of `src/content/news/zz-test.md` (the plan allows this). Reason: an untracked file that the agent may not delete would be built by every later `npm run build` and break the `Wrote 9 files` checks of S14 to S16.
+- Extra checks beyond the plan: future `publish_at` produces no page; `seo_description` reaches `<meta name="description">`; `berlinDate` renders the label.
+- Three more sorted collections than the plan names (`videosByDate`, `pressByDate`, `photosByPublishAt`), for S17 to S19, same reason as `newsByDate` (no sorting in templates).
+- `page.njk` decides with a computed `pagePartial` (set in `pages.11tydata.js` by checking whether `layouts/page-<file name>.njk` exists) instead of `include ... ignore missing`, because the fallback (title row plus prose) must not render when the partial exists. Computed, not front matter, so the field contract is untouched.
+- `news.njk` label = `page.date | berlinDate` already now (S22 makes the layout final).
 
 ---
 

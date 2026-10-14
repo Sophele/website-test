@@ -1,0 +1,14 @@
+---
+layout: layouts/base.njk
+---
+{#- One news post. S22 adds the hero image, external link button and "All news". -#}
+{% from "macros.njk" import titleRow %}
+{{ titleRow(page.date | berlinDate, title, teaser) }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose">
+      {{ content | safe }}
+    </div>
+  </div>
+</section>
