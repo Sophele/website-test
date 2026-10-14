@@ -1,5 +1,5 @@
-NEXT: S9 (News and Contact)
-LAST COMMIT: cff7c34 (S7: music and tour pages); this commit = S8
+NEXT: S10 (Press and Bio)
+LAST COMMIT: 30b3673 (S8: videos (merged list) and photos pages); this commit = S9
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -389,3 +389,136 @@ Deviations:
 - `scripts/shots.mjs` changed (lazy images), not a plan step.
 
 Needs live sighting: click-to-play on all 20 cards (only the closed state is in screenshots).
+
+---
+
+## S9 News and Contact, sighting 2
+
+Previous commit: 30b3673 `S8: videos (merged list) and photos pages`
+Commit: `S9: news and contact pages, inert forms, full screenshot set`
+
+Files: `src/news.njk`, `src/contact.njk`, `src/_includes/social.njk`, `src/_includes/newsletter.njk`.
+
+News archive (live URLs, slugs from `sitemap-live-2026-10-14.txt` and `reference/live-2026-10-14/news.html`; absolute links to the current live site, new tab):
+- Joyful Sky In Concert DVD & Blu-Ray: `/news/joyful-sky-in-concert-dvd-amp-blu-ray`
+- Sari Sells Out London!: `/news/sari-sells-out-london`
+- Reservix Artist of the Month!: `/news/0ofndubzz4iwmz00pr99stldv9pojl` (Squarespace auto slug; found as link text "Reservix Artist of the Month!" in live `/news`, also in the sitemap)
+
+Contact: built from `reference/live-2026-10-14/contact.html` (live wins). Differences to the mock-up, by name:
+- **Break Live Music** (Italy, Massimo Piccioni, info@breaklivemusic.com): in mock-up, not on live. Removed.
+- **Mascot Label Group / Lee Puddlefoot** (lee@mascotrecords.com, mock-up "Press & Media"): not on live Contact. Removed. FLAG: the plan says "Puddlefoot stays as live"; live Contact has 0 hits, the name is only on live `/epk` (1 hit). So nothing to keep on Contact; the spelling question moves to S10 (Press/Bio from `/epk`).
+- **Provogue Records / Artone Label Group** "Record Label" card ("Official record label for Sari Schorr.", link "Visit Provogue Records" to `mascotlabelgroup.com/collections/sari-schorr`): on live, missing in mock-up. Added.
+- **Management**: live company name "Steve Karas Music" (mock-up "SKH Music"), plus "Visit SKH Music" link to skhmusic.com.
+- **SKH Music, Mexico, North and South America**: mock-up had it under Press & Media plus a separate "USA" booking card; live lists it once under International Booking. Now one booking card. Live territory text reads "MEXICO, NORTH AND SOUTH AMERICAN"; written here as "America" (typo fixed, flagged).
+- **Elephant Communications** (Guy Bellamy, Wayne Terrence Dobb): same people; mock-up territory "UK" dropped (not on live).
+- **MAXIMUM Booking** (live capitalisation; mock-up "Maximum Booking"): live postal address "Weidachstr. 13, 87541 Bad Hindelang" added.
+- **Mix Max Music**: live address "Steinenstrasse 23, 6004 Luzern" added.
+- **Sören DP-Agency** (live company name; mock-up "DP-Agency"); phone as live "+46 (0)733707607".
+- **Rock'n Hall** / André Brodzki: mock-up had "André Brodzki" as company and person; live names the company Rock'n Hall.
+- Midnight Mango, Ramasound Oy: unchanged.
+- Page lede and section name "International booking" from live; Management, Record label and Press & media sit in one three-card row (layout choice, mock-up had separate section heads).
+
+Live booking list therefore has seven agencies (SKH, Midnight Mango, MAXIMUM, Mix Max, Sören DP-Agency, Ramasound, Rock'n Hall) plus Elephant Communications as press; the plan's "eight booking agencies" counts Elephant as booking.
+
+Two additions from the CoS brief:
+1. Footer form lede inline style moved to `.footer-grid .lede { font-size: 14px; margin: 0; }` in the additions block. Landed in the S8 commit (S8 verify counts the footer); see S8.
+2. `social.njk` loops over `site.social` from `site.json` (URL and label from data); the SVG path per network is a map in the include, keyed by label. YouTube, Facebook, Instagram, Spotify; no Twitter/X. URLs now live only in `site.json`.
+
+Verify (executed, after `npm run clean && npm run build`):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 7 files in 0.04 seconds (v3.1.6)
+$ grep -c 'href="#"' _site/news/index.html
+0
+$ grep -c 'mailto:' _site/contact/index.html
+10
+$ grep -o 'mailto:' reference/live-2026-10-14/contact.html | wc -l   (live count, for comparison)
+      10
+$ grep -rc 'Mock-up' _site/*.html _site/*/index.html | grep -v ':0'
+$ grep -rc 'mock-up' _site/*.html _site/*/index.html | grep -v ':0'
+$ grep -c 'style="' _site/index.html _site/*/index.html
+_site/index.html:0
+_site/music/index.html:2
+_site/photos/index.html:0
+_site/contact/index.html:1
+_site/videos/index.html:0
+_site/news/index.html:1
+_site/tour/index.html:2
+$ grep -c '<svg' _site/index.html
+8
+$ grep -c 'The sign-up form is not connected yet.' _site/index.html
+1
+$ grep -c 'Puddlefoot\|Break Live' _site/contact/index.html
+0
+$ grep -c 'twitter\|x.com' _site/index.html
+0
+$ grep -o 'href="[^"]*"' _site/index.html | grep -c 'collections/sari-schorr'
+2
+$ grep -o 'href="/press/"[^<]*<\|href="/bio/"[^<]*<' _site/index.html
+href="/press/">PRESS<
+href="/press/">All press<
+href="/press/">Press kit<
+href="/bio/">Bio<
+```
+
+mailto count 10 = live count 10 (skaras@ twice, guy@, wayne@, andy@, info@maximumbooking, info@mixmaxmusic, soren.dpagency@, info@ramasound, andre@).
+Footer checks (S9/S10 "only check"): Mascot store on `/collections/sari-schorr` (2 hrefs on home: footer + hero "Buy now"), Press kit to `/press/`, Bio to `/bio/`, no "Mock-up" line. All present.
+
+Full screenshot set, seven pages at four widths (`npm run shots`, table from `docs/shots/measure.json`):
+
+```
+measured 2026-10-14T11:03:11.514Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 1050 | 1050 | yes | true | true | - | - |
+| news | 780 | 780 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+
+Not built yet: /press/, /bio/
+```
+
+`ls docs/shots/*.jpg | wc -l` = 28. All 28 rows `scrollWidth == viewport`, both fonts `true`, no notes (no lazy image failed, Bandsintown answered).
+
+Visual check (agent looked at home_390, videos_390, contact_1440, news_390, plus music_1440, photos_1440, tour_390 in S7/S8):
+- home_390: no overflow; hero buttons wrap to two rows; video card and three press cards fine. Note shows "The sign-up form is not connected yet."
+- videos_390: all 20 thumbnails visible after the S8 shot fix; Damn The Reason (Unplugged) thumbnail is dark at the source.
+- contact_1440: FLAG cosmetic: `wayne@elephantcommunications.co.uk` breaks mid-word ("...co.u" / "k") in the third card, from the mock-up's `overflow-wrap: anywhere` (intended for 390 px). Not changed. Booking grid: seven cards, last one alone in the left column.
+- news_390: FLAG cosmetic: first archive row wraps the title under the date, the other two stay on one line (flex-wrap with min-width 110px date). Not changed.
+- No overlapping text, no empty boxes found.
+
+Deviations:
+- Remaining inline styles (not in the plan's list): music 2 (hero lede colour/width, "Watch more videos" margin), news 1 and contact 1 (`section-head` `margin-top:var(--s9)` / `var(--s8)`), tour 2 (allowed). Home is 0 as the CoS brief asks. Flag: can become additions-block rules in S10/S12 if the CoS wants 0 outside tour.
+- News draft cards keep the mock-up copy and "Draft copy" chips (plan). Archive dates are the mock-up's, not re-checked against live.
+- News archive links point to the current live site (`https://www.sarischorr.com/news/...`); they break once the domain moves unless Phase 2 migrates or redirects them.
+- `news.njk` front matter: description quoted (contains a colon).
+
+Needs live sighting: hamburger menu at 390 px; click-to-play on Home, Music and Videos cards; newsletter and footer forms are inert (`onsubmit="return false;"`), nothing is sent.
+
+**Sighting 2 for Sophie:** `docs/shots/<page>_1440.jpg` and `_390.jpg` for home, music, tour, videos, photos, news, contact; 1050 and 780 for header and grid steps. Compare with NODEX `mockup/screenshots/*_desktop.png`. Questions to carry to Sari (no blocker): Puddlefoot spelling (only on /epk), Break Live Music gone from live, two "Damn The Reason" videos, Running Wild as video card on Music.
