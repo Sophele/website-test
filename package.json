@@ -1,0 +1,23 @@
+{
+  "name": "sarischorr-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "New sarischorr.com, static site built with Eleventy from the 2026-09 mock-up.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "eleventy --serve",
+    "build": "eleventy",
+    "clean": "rm -rf _site"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sophele/sarischorr-site.git"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.6"
+  }
+}
