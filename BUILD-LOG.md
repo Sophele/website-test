@@ -1,7 +1,7 @@
-NEXT: S17 (videos collection); design sighting 4 open, blocks only S24
-LAST COMMIT: 3625773 (S15); this commit = S16
+NEXT: S17 (videos collection)
+LAST COMMIT: 88e54e5 (S16); this commit = S16b
 BRANCH: feat/sammlungen
-DESIGN DECISION: pending
+DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
 # Build log, Phase 2 "Sammlungen"
 
@@ -288,6 +288,58 @@ Deviations and plan errors:
 2. Photo heroes on Tour, Videos, Press, Bio, Contact with the assignment above: yes for all, only some, or none? (Swaps of single photos welcome.)
 3. Mobile: stacked (`variants-tour-hero_390.jpg`) or overlay from below (`variants-tour-hero-overlay_390.jpg`)?
 Without an answer until S24: default A, no heroes, variants stay built and unlinked.
+
+## S16b Design decision recorded, cover without 1600 variant
+
+Previous commit: 88e54e5 `S16: design variants rendered (home B, page hero stacked and overlay)`
+Commit: `S16b: design decision recorded, cover without 1600 variant`
+
+**Design decision (Sophie, 14.10.2026, via the CoS), binding for S24:**
+- Home: variant B (photo hero `03-alford-blackham`, Rob Blackham).
+- Photo heroes on Tour, Videos, Press, Bio, with the mapping proposed in S16: Tour `01-weyfest-sorenti` (Sorenti), Videos `05-hookrock-broeckx` (Broeckx), Press `06-montbeliard-petit-a` (Petit), Bio `09-montbeliard-petit-b` (Petit). Contact gets no hero and keeps the title row.
+- Mobile: stacked (photo block on top, text below on ink).
+
+Notes for S24:
+- On mobile the stacked hero block should crop tighter than a 4:3 view of the full photo, so the subject is larger at 390 px (for example `aspect-ratio: 3 / 2` or `16 / 10`, with `object-position` at the focal point of each photo). In S16 the face on home-b 390 came out small and the keyboarder on tour-hero 390 was cut at the edge.
+- Home B shows "Running Wild" twice (hero H1 and album band H2). S24 resolves this by giving the album band a different heading (for example eyebrow "The new album", H2 "Out now") and keeping the hero H1.
+
+Files: `lib/images.js` (optional sixth parameter `widths`, default `[400, 800, 1600]`; the `imageHtml` filter passes it through, it shares the function), `eleventy.config.js` (comment only), `src/index.njk`, `src/music.njk`, `src/variants/home-b.njk` (the three `cover.jpg` calls pass `[400, 800]`; the slot is at most 420 CSS px, so 800 covers 2x screens).
+
+Verify (executed). Fresh output directory, because `_site/` still holds the old `UPnhIvkG48-1600.webp` from S15 (nothing is deleted there):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/site-s16b
+[11ty] Copied 32 Wrote 12 files in 0.65 seconds (v3.1.6)
+$ ls <scratch>/site-s16b/assets/img/opt/*.webp | wc -l
+      16
+$ ls -S <scratch>/site-s16b/assets/img/opt | head -1
+e__qGvyKBe-1600.webp
+$ du -k <scratch>/site-s16b/assets/img/opt/e__qGvyKBe-1600.webp
+144	<scratch>/site-s16b/assets/img/opt/e__qGvyKBe-1600.webp
+$ grep -o 'srcset="[^"]*"' <scratch>/site-s16b/index.html
+srcset="/assets/img/opt/UPnhIvkG48-400.webp 400w, /assets/img/opt/UPnhIvkG48-800.webp 800w"
+```
+
+Back in the repo:
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.14 seconds (v3.1.6)
+$ ls _site/assets/img/opt/*.webp | wc -l
+      17
+$ ls _site/assets/img/opt/UPnhIvkG48-*
+_site/assets/img/opt/UPnhIvkG48-1600.webp
+_site/assets/img/opt/UPnhIvkG48-400.webp
+_site/assets/img/opt/UPnhIvkG48-800.webp
+$ grep -rl 'UPnhIvkG48-1600' _site --include='*.html' | wc -l
+       0
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+16 in a fresh build (17 minus the cover at 1600). `_site/` shows 17 because the stale S15 file lingers; no page references it. Largest file now 144 KB (photo 03 Blackham at 1600, the Home B hero), under the 300 KB target; the S15 flag is closed.
+
+Deviation: `e__qGvyKBe` is photo 03 by its hash; S16 measured that photo at 142 KB with sharp directly, the pipeline writes 144 KB.
 
 ---
 

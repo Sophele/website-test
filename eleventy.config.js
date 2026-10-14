@@ -12,8 +12,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
 
   // Responsive WebP images (lib/images.js).
-  // Direct use:         {% image "/assets/img/x.jpg", "alt", sizes, class, loading %}
+  // Direct use:         {% image "/assets/img/x.jpg", "alt", sizes, class, loading, widths %}
   // For a macro:        {% set img = "/assets/img/x.jpg" | imageHtml("alt", sizes) %}{{ card(img) }}
+  // widths is optional (default [400, 800, 1600]); cover.jpg passes [400, 800].
   // Macros cannot call async shortcodes, and {% set %}...{% endset %} captures
   // of an async shortcode come out empty in Nunjucks (tested in S15), so macros
   // get their HTML from the async filter instead.
