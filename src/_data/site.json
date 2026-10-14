@@ -1,0 +1,15 @@
+{
+  "name": "Sari Schorr",
+  "url": "https://www.sarischorr.com",
+  "description": "Sari Schorr, singer and songwriter. New album Running Wild, tour dates, music and videos.",
+  "social": [
+    { "label": "YouTube", "url": "https://www.youtube.com/sarischorr" },
+    { "label": "Facebook", "url": "https://www.facebook.com/sarischorrmusic" },
+    { "label": "Instagram", "url": "https://www.instagram.com/sarischorr" },
+    { "label": "Spotify", "url": "https://open.spotify.com/artist/65EcwCjlQu3XbQEbSqYBGl" }
+  ],
+  "stores": [
+    { "label": "Store: Mascot Label Group", "url": "https://www.mascotlabelgroup.com/collections/sari-schorr" },
+    { "label": "Store: Manhaton Records", "url": "https://manhatonrecords.com" }
+  ]
+}

@@ -1,0 +1,835 @@
+NEXT: Phase 2 (after merge of feat/geruest)
+LAST COMMIT: 2b7554a (S12: readme, build log summary, reference variant B, full render set); this commit = S12 follow-up (build log with final workflow run)
+BRANCH: feat/geruest
+
+# Build log, Phase 1 "Geruest"
+
+Spec: NODEX `work/active/Sari/website/bauplan-phase1-2026-10-14.md`. Design source: NODEX `work/active/Sari/website/mockup/` (read-only).
+
+## Phase 1 result
+
+Status after S12: nine pages built from templates, 36 screenshots, all `scrollWidth == viewport`, both fonts loaded everywhere, Action green (build success, deploy skipped). Branch `feat/geruest`, not merged; the CoS opens the PR to `main`.
+
+Pages (`_site/`): `/` Home, `/music/`, `/tour/`, `/videos/`, `/photos/`, `/press/`, `/news/`, `/contact/`, `/bio/`. Nav: HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT; footer "Elsewhere": Store Mascot, Store Manhaton, Press kit, Bio, Contact.
+
+Mock-up findings (plan section 3), ticked = fixed in Phase 1:
+
+- [x] 1. Footer "Store: Mascot Label Group" pointed to `/collections/robin-trower`. Now `/collections/sari-schorr` (S4, checked S9).
+- [x] 2. Footer "Press kit" and news archive links were `#`. Press kit to `/press/` (S4); archive to live URLs (S9); `href="#"` on news = 0.
+- [x] 3. Footer line "Mock-up, not the live site." and hard-coded year. Line gone, year from `build.year` (S4).
+- [x] 4. Google Fonts links. Self-hosted woff2 via `fonts.css`, `googleapis` = 0 (S3/S4).
+- [x] 5. Pre-release hero and autoload video on Home. Out-now hero, Stream/Buy/Explore, Cool Hand Rider as click-to-play (S6).
+- [x] 6. Music "Latest music" had two cards. Three now (S7). Running Wild stays a link card, not a video card (flag below).
+- [x] 7. Videos: 13 cards with inline styles, six live IDs missing. 20 cards via `videoCard`, 0 inline styles, no duplicate IDs (S8). (Mock-up actually had 14.)
+- [x] 8. Tour lede with fixed dates. Generic lede (S7).
+- [x] 9. Contact: Break Live Music and Puddlefoot. Checked against live (S9): Break Live Music removed (not on live), Lee Puddlefoot not on live Contact, so not on Contact; name appears once on Press (S10), spelled as live `/epk`. Flag for Sari.
+- [x] 10. Newsletter note "Static mock-up ...". Now "The sign-up form is not connected yet." (S9).
+- [x] 11. Inline styles. Moved for newsletter lede, press box, video frames, footer form lede, video feature. Allowed: tour 2. NOT moved (not in the plan's list): music 2, news 1, contact 1 (see S7/S9). `index-b.html` copied unchanged to `reference/`.
+- [x] 12. Nav without PRESS. Default nav with PRESS and NEWS set in S4; sighting 1 passed with it.
+- [x] 13. No Twitter/X icon. Kept out (decision 4).
+- [x] 14. `_m/` harness not needed. Playwright renders 390 px directly (S5).
+
+Needs live sighting (no command here proves these; screenshots show the closed/initial state only):
+- Hamburger menu open/close at 390 px (`.nav-toggle`, site.js).
+- Click-to-play on all video cards: Home 1, Music 2, Videos 20 (iframe swap on click).
+- Bandsintown: tour strip (Home) and table (Tour) loaded in every screenshot run today; flags render as emoji in the table only. Behaviour when the API fails or returns no dates is untested.
+- Newsletter and footer forms are inert (`onsubmit="return false;"`); nothing is sent.
+- Press kit links (Google Drive/Docs) were not opened; sharing permissions unknown.
+
+Flags for Phase 2:
+- Puddlefoot vs. Puddefoot: "Lee Puddlefoot" as live `/epk` spells it, only in `src/press.njk` (press kit box). Open question 4 to Sari.
+- Break Live Music: on the mock-up, not on live; removed. Confirm with Sari.
+- Video titles and order: two "Damn The Reason" cards (Holland 2017 and Unplugged); "Work No More" position; The New Revolution once instead of twice; Running Wild on Music as link card vs. video card (live has it as video).
+- Nav final: PRESS in header, NEWS only with real content, BIO/STORE placement.
+- News page: draft cards with mock-up copy; archive links point to the old live site and break on domain move unless migrated or redirected.
+- Contact: SKH territory typo "AMERICAN" fixed to "America" (live text); booking grid ends with one card alone.
+- Press: Eternal Terror link is the generic `/reviews/` page on live; find the article URL. Seven cards, last one alone.
+- Em dashes kept verbatim from live in press titles and bio key facts; copy edit if wanted.
+- Bio photo is a square crop of a portrait photo (top of the hair flip cut); choose a dedicated bio photo in Phase 2.
+- Remaining inline styles: music 2, news 1, contact 1 (tour 2 allowed).
+- Collections: real permalinks per collection, layouts, `publish_at` in Europe/Berlin (TODO in `lib/publish.js`).
+- Local `_site/` of the agent's machine holds a stale `content/news/example-draft/index.html` from the S11 negative test (gitignored; `npm run clean` removes it).
+- Action annotations: Node 20 deprecation inside upload-pages-artifact, ubuntu-latest moving to Ubuntu 26 from 19 Oct 2026. Deploy path untested until Pages is on.
+
+## Method
+
+- One step = one commit = one push to `feat/geruest`. `git add` with explicit paths only.
+- Every step runs the verify commands from the plan BEFORE committing. Output below is pasted verbatim.
+- "Executed" = the command was run and its output is pasted. "Code-reviewed" = only read, not run.
+- HTTP 200 or a green build proves no client behaviour. Anything that needs a click (hamburger menu, click-to-play) is marked "needs live sighting".
+- Screenshots (from S5): `npm run build && npm run shots`, Playwright Chromium, widths 1440/1050/780/390, results in `docs/shots/` and `docs/shots/measure.json`.
+- Fresh session: `cd ~/Projects/sarischorr-site && git status && git log -1 --oneline && head -5 BUILD-LOG.md`, then continue with NEXT.
+
+---
+
+## S1 Scaffold
+
+Commit: `S1: eleventy scaffold, npm scripts, build log` (hash: see LAST COMMIT in the S2 block)
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --version
+3.1.6
+$ npm run build
+[11ty] Writing ./_site/index.html from ./src/index.njk
+[11ty] Wrote 1 file in 0.02 seconds (v3.1.6)
+$ ls _site/index.html
+_site/index.html
+```
+
+Deviations: none. Eleventy config uses the v3 `export const config` form for `dir` and template engines.
+Flags: `npm install` reports audit warnings and an `allow-scripts` note from npm 11; not acted on (no new packages allowed).
+
+---
+
+## S2 GitHub Action
+
+Previous commit: 44c5fb9 `S1: eleventy scaffold, npm scripts, build log`
+Commit: 9718762 `S2: pages workflow, build on push and hourly, deploy gated` (workflow file only), plus this follow-up commit with the build log.
+
+Verify (executed, after pushing 9718762):
+
+```
+$ gh run list --branch feat/geruest --limit 1
+completed	success	S2: pages workflow, build on push and hourly, deploy gated	Build and deploy (GitHub Pages)	feat/geruest	push	38551596107	12s	2026-10-14T10:43:49Z
+$ gh run view 38551596107
+JOBS
+✓ build in 10s (ID 115810611391)
+- deploy in 0s (ID 115810686770)
+$ gh run view 38551596107 --json jobs -q '.jobs[] | "\(.name): \(.status) \(.conclusion)"'
+build: completed success
+deploy: completed skipped
+```
+
+Deviations:
+- Change requested by the CoS on top of plan section 5: the `build` job is gated too, `if: github.event_name != 'schedule' || vars.PAGES_ENABLED == 'true'`. Push and workflow_dispatch always build; the hourly cron does nothing while Pages is off. Deploy gate unchanged: `github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'`.
+- S2 has two commits instead of one: the verify needs the pushed workflow to run, so the verify output can only be committed afterwards (this follow-up commit).
+- Action versions chosen: checkout@v5, setup-node@v5, upload-pages-artifact@v4, configure-pages@v5, deploy-pages@v4. Workflow-level `permissions: contents: read`; deploy job has `pages: write, id-token: write`.
+
+Flags (annotations on the run, not failures):
+- `Node.js 20 is deprecated ... actions/upload-artifact@ea165f8... forced to run on Node.js 24` (comes from inside upload-pages-artifact@v4).
+- `The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026.`
+- Deploy path is untested until Pages is switched on (plan section 8).
+
+---
+
+## S3 Assets and webfonts
+
+Previous commit: 9f26cd0 `S2: build log with workflow run verify`
+Commit: `S3: assets from mock-up, self-hosted Inter and Libre Baskerville`
+
+Verify (executed; `mockup` = NODEX `work/active/Sari/website/mockup`):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 1 file in 0.03 seconds (v3.1.6)
+$ ls _site/assets/fonts/*.woff2 | wc -l
+       6
+$ du -sh _site/assets/img
+6.1M	_site/assets/img
+$ diff mockup/css/tokens.css src/assets/css/tokens.css
+exit 0
+$ diff mockup/js/site.js src/assets/js/site.js
+exit 0
+$ diff <(head -n $(wc -l < mockup/css/site.css) src/assets/css/site.css) mockup/css/site.css
+exit 0
+```
+
+All three diffs empty. `src/assets/img`: 20 files, copied as-is (plan section 4). Copied 32 = 20 images + 3 css + 1 js + 6 woff2 + 2 licence files.
+
+Fonts (`npm run fonts:copy`, from `node_modules/@fontsource/*/files/`): inter-latin-400-normal, inter-latin-500-normal, inter-latin-600-normal, libre-baskerville-latin-400-normal, libre-baskerville-latin-700-normal, libre-baskerville-latin-400-italic (.woff2, 20 to 24 KB each). `@fontsource/inter` 5.3.0, `@fontsource/libre-baskerville` 5.3.0.
+
+Deviations:
+- The two `LICENSE` files are not in `files/` but at the package root, and both are called `LICENSE`; copied as `src/assets/fonts/LICENSE-inter.txt` and `LICENSE-libre-baskerville.txt`.
+- `site.css` additions block is appended after one blank line; empty in S3 as planned.
+- fonts.css has no `unicode-range` (plan does not ask for it; latin subset only).
+
+---
+
+## S4 Base layout and includes
+
+Previous commit: 6002537 `S3: assets from mock-up, self-hosted Inter and Libre Baskerville`
+Commit: `S4: base layout, header, footer, nav and site data`
+
+Files: `src/_includes/layouts/base.njk`, `header.njk`, `footer.njk`, `social.njk`, `newsletter.njk`, `macros.njk` (only `titleRow`), `src/_data/site.json`, `nav.json`, `build.js`; `src/index.njk` = mock-up `index.html` `<main>` 1:1 with `.html` links to `/path/`, `img/` to `/assets/img/`, newsletter section replaced by the include.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 1 file in 0.04 seconds (v3.1.6)
+$ grep -c 'aria-current="page"' _site/index.html
+1
+$ grep -c '\.html"' _site/index.html
+0
+$ grep -c 'googleapis' _site/index.html
+0
+$ grep -c '<svg' _site/index.html
+8
+$ grep -o '&copy; [0-9]*' _site/index.html
+&copy; 2026
+```
+
+Nav (from `nav.json`): HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT. Footer "Elsewhere": Store: Mascot Label Group (`/collections/sari-schorr`), Store: Manhaton Records, Press kit (`/press/`), Bio (`/bio/`), Contact (`/contact/`). Footer line "Mock-up, not the live site." dropped, year from `build.year`.
+
+Deviations:
+- Footer "Elsewhere" is built as plan section 3 describes the final footer, so the Mascot link fix (`robin-trower` to `sari-schorr`), "Press kit" to `/press/` and the new "Bio" link land already in S4, not in S9/S10. S10 only needs to check them.
+- `.newsletter .lede { margin-inline: auto; }` moved into the additions block now (newsletter include created in S4) instead of keeping the inline style. Listed in plan section 3, so not a new rule.
+- `site.json` holds `social` (label, url) as data, but `social.njk` keeps the mock-up SVG markup verbatim (paths are not data). Two places carry the URLs; flag for Phase 2 if it matters.
+- Footer form lede keeps the mock-up inline style `font-size:14px;margin:0;` (not in the plan's additions list).
+- Newsletter note still says "Static mock-up. The live form runs on MailerLite." (S9 changes it, per plan).
+- Home main still mock-up content (pre-release hero, Mr. In The Middle iframe, inline styles on video frame and meta); S6 replaces it.
+
+Needs live sighting: hamburger menu (`.nav-toggle`, site.js) at 390 px. Not tested by any command here.
+
+---
+
+## S5 Screenshot tool and sighting 1
+
+Previous commit: 07b7596 `S4: base layout, header, footer, nav and site data`
+Commit: `S5: playwright screenshot script, first home renders at four widths`
+
+Browser check (executed; exit 0 of the installer is not taken as proof):
+
+```
+$ npx playwright --version
+Version 1.64.0
+$ npx playwright install chromium
+Chrome Headless Shell 156.0.8078.4 (playwright chromium-headless-shell v1248) downloaded to /Users/sophieguenster/Library/Caches/ms-playwright/chromium_headless_shell-1248
+$ ls -d ~/Library/Caches/ms-playwright/chromium-* ...; du -sh
+279M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium-1148
+344M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium-1228
+366M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium-1248
+168M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium_headless_shell-1148
+192M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium_headless_shell-1228
+203M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium_headless_shell-1248
+```
+
+Playwright 1.64.0 uses build 1248, present with size. The screenshot run below proves the browser launches.
+
+Verify (executed: `npm run build && npm run shots`):
+
+```
+$ ls docs/shots/home_*.jpg | wc -l
+       4
+measured 2026-10-14T10:49:38.976Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+
+Not built yet: /music/, /tour/, /videos/, /photos/, /press/, /news/, /contact/, /bio/
+```
+
+Result: home, all four widths `scrollWidth == viewport`, both font checks `true`. Loaded font faces on home (measure.json `fontFacesLoaded`): Inter 400, Inter 600, Libre Baskerville 400, Libre Baskerville 700, Libre Baskerville 400 italic.
+First tour row (Bandsintown answered within 8 s): `14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS`.
+
+Visual check (agent looked at home_1050.jpg and home_390.jpg): at 1050 px the eight nav items fit on one line, so the optional `@media (max-width: 1200px) { .site-nav { gap: var(--s4) } }` rule is NOT added. At 390 px the header shows the hamburger button. The "Mr. In The Middle" video frame renders as an empty dark box in headless Chromium (lazy YouTube iframe from the mock-up); S6 replaces it with a click-to-play card, so no fix here.
+
+Script details: static server `node:http` on 127.0.0.1:8731 serving `_site`; viewport height 900 (390 px: 844); `waitUntil: "networkidle"`, 15 s timeout; waits up to 8 s for `.tour-row, .tour-strip-row, .tour-error, .tour-empty` only on pages that have `#tourStrip` or `#tourRows`; waits for `document.fonts.ready` before the font checks; fullPage jpeg q70.
+
+Deviations:
+- measure.json carries two fields beyond the plan: `fontFacesLoaded` (evidence that `document.fonts.check` is not trivially true) and `notes` (timeouts, Bandsintown).
+- Pipes inside the tour row are escaped as `\|` in the Markdown table only; measure.json keeps them raw.
+
+Needs live sighting: hamburger menu open/close at 390 px (screenshots show only the closed state).
+
+**Sighting 1 for Sophie:** `docs/shots/home_1440.jpg` and `home_390.jpg` on branch `feat/geruest`. Question: keep the nav as HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT (Bio and Stores in footer "Elsewhere")? Change via `src/_data/nav.json`. Everything else is mock-up state until S6.
+
+---
+
+## S6 Home with live content
+
+Previous commit: a2a6f2c `S5: playwright screenshot script, first home renders at four widths`
+Commit: `S6: home with live content (Running Wild out now, Cool Hand Rider, three reviews)`
+
+Live freeze (executed 2026-10-14 ~12:53 local): `curl -sL -A "Mozilla/5.0" https://www.sarischorr.com<path>` piped through the plan's `sed` (data:image URIs to `DATA-URI-STRIPPED`), into `reference/live-2026-10-14/`:
+
+```
+contact.html  433049
+epk.html      159929
+home.html     207403   (1 data: URI stripped)
+music.html    261304
+news.html     377202
+press.html    150118
+videos.html   151454
+```
+
+Home content (all from `reference/live-2026-10-14/home.html`): hero buttons Stream (`lnk.to/sarischorr`), Buy (`mascotlabelgroup.com/collections/sari-schorr`), Explore (`/music/`); video `9mBCZkYWZFQ` as click-to-play card; three press cards with titles, teasers and URLs verbatim from live (Metal Planet Music "Album Review", Jace Media Music 11 Sep 2026, SonicAbuse 11 Sep 2026).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 1 file in 0.04 seconds (v3.1.6)
+$ grep -c 'data-video="9mBCZkYWZFQ"' _site/index.html
+1
+$ grep -c 'youtube-nocookie.com/embed' _site/index.html
+0
+$ grep -c 'Out now' _site/index.html
+1
+$ grep -c -i 'sonicabuse' _site/index.html
+2
+$ grep -c 'Mr.InTheMiddle' _site/index.html
+0
+$ npm run shots
+measured 2026-10-14T10:54:28.547Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+
+Not built yet: /music/, /tour/, /videos/, /photos/, /press/, /news/, /contact/, /bio/
+```
+
+Visual check (agent looked at home_1440.jpg and home_390.jpg): no overflow, no overlapping text. Hero buttons wrap to two rows at 390 px, cleanly. Video card shows the YouTube thumbnail with the play badge (the S5 empty dark box is gone). Press cards align at 1440; the Metal Planet card is taller because it is the only one with a chip.
+
+Deviations:
+- Freeze also includes `/news` (`news.html`), not in the plan's list of six; S9 needs it for the archive slugs. `/` is saved as `home.html`.
+- `contact.html` is 433 KB with zero data: URIs; size comes from Squarespace scripts/CSS, not an embedded image (the analysis' guess "probably an embedded image" is not confirmed by this file).
+- `pressCard(source, date, kind, title, teaser, url, label)` has no image (as S10 specifies); chip only where live shows a kind, date only where live shows one. Live home shows a kind only for Metal Planet ("Album Review") and a date only for Jace and SonicAbuse, so the three cards are not uniform. Not filled in from the press page to keep Home verbatim.
+- Hero meta uses the plan's wording "Out now in Europe · 30 October 2026 in the USA" (live: "OUT NOW IN EUROPE | 30 OCT IN THE USA"). The live hero lede ("A bold new chapter ...") and the live video teaser paragraph are not used (plan does not list them).
+- Mock-up "Classic Rock Magazine" quote band on Home dropped: not in the plan's Home order (hero, tour strip, video, press, newsletter).
+- Two additions-block rules added early: `.video-frame img { width:100%; height:100%; object-fit:cover }` (plan: S8; needed now because the macro has no inline style) and `.video-feature { max-width: 860px }` (NOT in the plan's list; replaces the mock-up's inline `style="max-width:860px;"` so Home has no inline style).
+- Press card title "Album Review: Sari Schorr — Running Wild" keeps the em dash verbatim from the live title.
+
+Needs live sighting: click-to-play on the Home card (opens the iframe in place). Hamburger menu at 390 px.
+
+---
+
+## S7 Music and Tour
+
+Previous commit: ef2354d `S6: home with live content (Running Wild out now, Cool Hand Rider, three reviews)`
+Commit: `S7: music and tour pages`
+
+Files: `src/music.njk`, `src/tour.njk`, `src/_includes/tour-table.njk`, `albumCard` macro in `macros.njk`.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 3 files in 0.04 seconds (v3.1.6)
+$ grep -c 'class="track-num"' _site/music/index.html
+10
+$ grep -c 'album-card' _site/music/index.html
+4
+$ grep -c 'data-video' _site/music/index.html
+2
+$ grep -c 'id="tourRows"' _site/tour/index.html
+1
+$ npm run shots
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+
+Not built yet: /videos/, /photos/, /press/, /news/, /contact/, /bio/
+```
+
+First tour row (tour page, verbatim): `14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS`. The mock-up log of 14.09. had `29 SEPT 2026 | LONDON | The Lexington | UK | TICKETS`; a later first date today is expected.
+
+Visual check (agent looked at music_1440.jpg and tour_390.jpg): no overflow or overlap. Music "Latest music" is a 2-column grid with three cards, so Cool Hand Rider sits alone in row two (left). Tour at 390 px: next-show card, then the full list, flags render.
+
+Deviations:
+- Hero blurb uses the live text verbatim ("... fully realized. Blending classic rock, soul and cinematic storytelling, the album explores desire, resilience, freedom and transformation with raw emotion, powerful vocals and a bold, timeless sound."), not the mock-up's shorter "fully realised" version (live wins).
+- Hero meta same wording as Home ("Out now in Europe · 30 October 2026 in the USA"); live Music says "OUT NOW in Europe • October 30 USA".
+- Video card meta "Official music video" (live wording) instead of mock-up "Official video".
+- Running Wild card stays a link card to `lnk.to/sarischorr` with the cover, as the plan's verify (`data-video` = 2) implies. FLAG: live Music shows Running Wild as a third video card (`-dyri3e_Uis`, "Official Music Video"). Making it a videoCard would give 3. Meta changed from the mock-up's "Title track, pre-save" to "Title track" (pre-save is over). Thumb changed from `media-thumb square` to 16:9 `media-thumb` so it lines up with the two video cards in the same grid.
+- Track list rendered by a loop over the ten titles (same output as the mock-up).
+- Music keeps two mock-up inline styles (hero lede `color/max-width`, "Watch more videos" `margin-top`). The plan's finding 11 does not list them; not moved, to stay within the plan's additions list. Flag for the CoS.
+- Tour: the two allowed inline styles (`padding-top:0`, `text-align:right`) live in `tour-table.njk`.
+
+Needs live sighting: click-to-play on the two Music video cards; hamburger menu.
+
+---
+
+## S8 Videos and Photos
+
+Previous commit: cff7c34 `S7: music and tour pages`
+Commit: `S8: videos (merged list) and photos pages`
+
+Files: `src/videos.njk` (video list as front-matter data, rendered by `videoCard`), `src/photos.njk`, additions block in `site.css`, `src/_includes/footer.njk`, `scripts/shots.mjs`.
+
+Video list (20 cards, four groups; titles of the six live-only IDs read from `reference/live-2026-10-14/videos.html`):
+
+| group | id | title | meta | source |
+|---|---|---|---|---|
+| Running Wild era | 9mBCZkYWZFQ | Cool Hand Rider | Official video | live |
+| Running Wild era | -dyri3e_Uis | Running Wild | Official video | live |
+| Running Wild era | mx_EO6SQFTA | Mr. In The Middle | Official video | both |
+| Running Wild era | LOQwQEpgN8o | Interview | MyGlobalMind | mock-up |
+| Running Wild era | har2V0QTM3w | Interview | MetalTalk | mock-up |
+| Running Wild era | G0mnQIpraeo | Work No More | Featuring Walter Trout | mock-up |
+| Live | HDxUze7WOEY | Crossroads Festival 2024 | Rockpalast | mock-up |
+| Live | qTupOo0ev84 | Live at New Morning, Paris | 2025 | mock-up |
+| Live | Mm9qUmxf-Yw | I Just Want to Make Love to You | Live · Rapperswil-Jona | both (live meta) |
+| Live | oXWq-WLk2ag | Ain't Got No Money | Live | mock-up |
+| Live | OmdVswTGKEI | Damn the Reason | Live in Holland, 2017 | mock-up |
+| Live | YvgURLsX52M | Damn The Reason | Unplugged Live | live |
+| With Robin Trower | ZQvPQ6svPkA | I'll Be Moving On | Joyful Sky | mock-up |
+| With Robin Trower | xOvJnmK-vFA | Burn | Joyful Sky | mock-up |
+| Earlier official videos | 3I7oFsevr-I | Ordinary Life | Official video | both |
+| Earlier official videos | 5_K_rwcKjbk | Back To LA | Official video | live |
+| Earlier official videos | ZLaFOgMmasM | Where Did You Sleep Last Night | Official video | live |
+| Earlier official videos | 1vQmb2ZYckc | The New Revolution | Official video | live |
+| Earlier official videos | bNKneR1yCls | Black Betty | Official video | mock-up |
+| Earlier official videos | RYBmMBAR5Po | Freedom | Official video | mock-up |
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 5 files in 0.04 seconds (v3.1.6)
+$ grep -c 'data-video=' _site/videos/index.html
+20
+$ grep -o 'data-video="[^"]*"' _site/videos/index.html | sort | uniq -d
+$ grep -c 'style="' _site/videos/index.html
+0
+$ grep -c '<figure' _site/photos/index.html
+10
+$ grep -c 'style="' _site/index.html
+0
+$ npm run shots   (rows for this step)
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+Not built yet: /press/, /news/, /contact/, /bio/
+```
+
+(home, music, tour rows of the same run unchanged from S7: all `yes`, fonts `true`.)
+
+Visual check (agent looked at videos_390.jpg and photos_1440.jpg): first run showed the Robin Trower and "Earlier official videos" cards as empty dark boxes at 390 px. Cause measured: all 11 thumbnail URLs checked answered `200` with 7 to 36 KB (`curl https://i.ytimg.com/vi/<id>/hqdefault.jpg`), so the gap was `loading="lazy"` below the fold in a non-scrolling fullPage screenshot. `scripts/shots.mjs` now switches lazy images to eager before the shot and waits up to 8 s (notes column reports any image that still failed; none did). After that, all 20 thumbnails render. `YvgURLsX52M` (Damn The Reason, Unplugged Live) has a near-black thumbnail at the source (7052 bytes), not a defect here. Photos: masonry in three columns, press box readable, link gold.
+
+Deviations:
+- Card count 20, outside the plan's expected 17 to 19. Reason: the mock-up has 14 cards, not 13 (4 + 5 + 2 + 3; the plan and the mock-up README say 13), plus 6 live-only IDs.
+- Plan's title candidates for the four live IDs were in a different order than the live HTML. Actual mapping (live): `1vQmb2ZYckc` The New Revolution, `5_K_rwcKjbk` Back To LA, `YvgURLsX52M` Damn The Reason (Unplugged Live), `ZLaFOgMmasM` Where Did You Sleep Last Night.
+- "Work No More" is not in the plan's Running Wild order; placed last in that group, after the two interviews.
+- The New Revolution appears twice on live (Live "Performance Video" and "Official Video"); here once, in "Earlier official videos".
+- Two cards titled Damn The Reason now (Holland 2017 from the mock-up, Unplugged from live), different IDs. Flag for Sari with the video titles question.
+- Live meta used where both sources have the video and differ (`Mm9qUmxf-Yw` "Live · Rapperswil-Jona" instead of "Live").
+- Footer form lede inline style (`font-size:14px;margin:0`) moved into the additions block as `.footer-grid .lede { font-size: 14px; margin: 0; }` already in this step, because the S8 verify (`style="` on videos = 0) counts the footer. This is S9 addition 1 of the CoS brief; also listed under S9.
+- Photos press box: inline colours replaced by `.press-box .lede` and `.press-box a` rules (plan).
+- `scripts/shots.mjs` changed (lazy images), not a plan step.
+
+Needs live sighting: click-to-play on all 20 cards (only the closed state is in screenshots).
+
+---
+
+## S9 News and Contact, sighting 2
+
+Previous commit: 30b3673 `S8: videos (merged list) and photos pages`
+Commit: `S9: news and contact pages, inert forms, full screenshot set`
+
+Files: `src/news.njk`, `src/contact.njk`, `src/_includes/social.njk`, `src/_includes/newsletter.njk`.
+
+News archive (live URLs, slugs from `sitemap-live-2026-10-14.txt` and `reference/live-2026-10-14/news.html`; absolute links to the current live site, new tab):
+- Joyful Sky In Concert DVD & Blu-Ray: `/news/joyful-sky-in-concert-dvd-amp-blu-ray`
+- Sari Sells Out London!: `/news/sari-sells-out-london`
+- Reservix Artist of the Month!: `/news/0ofndubzz4iwmz00pr99stldv9pojl` (Squarespace auto slug; found as link text "Reservix Artist of the Month!" in live `/news`, also in the sitemap)
+
+Contact: built from `reference/live-2026-10-14/contact.html` (live wins). Differences to the mock-up, by name:
+- **Break Live Music** (Italy, Massimo Piccioni, info@breaklivemusic.com): in mock-up, not on live. Removed.
+- **Mascot Label Group / Lee Puddlefoot** (lee@mascotrecords.com, mock-up "Press & Media"): not on live Contact. Removed. FLAG: the plan says "Puddlefoot stays as live"; live Contact has 0 hits, the name is only on live `/epk` (1 hit). So nothing to keep on Contact; the spelling question moves to S10 (Press/Bio from `/epk`).
+- **Provogue Records / Artone Label Group** "Record Label" card ("Official record label for Sari Schorr.", link "Visit Provogue Records" to `mascotlabelgroup.com/collections/sari-schorr`): on live, missing in mock-up. Added.
+- **Management**: live company name "Steve Karas Music" (mock-up "SKH Music"), plus "Visit SKH Music" link to skhmusic.com.
+- **SKH Music, Mexico, North and South America**: mock-up had it under Press & Media plus a separate "USA" booking card; live lists it once under International Booking. Now one booking card. Live territory text reads "MEXICO, NORTH AND SOUTH AMERICAN"; written here as "America" (typo fixed, flagged).
+- **Elephant Communications** (Guy Bellamy, Wayne Terrence Dobb): same people; mock-up territory "UK" dropped (not on live).
+- **MAXIMUM Booking** (live capitalisation; mock-up "Maximum Booking"): live postal address "Weidachstr. 13, 87541 Bad Hindelang" added.
+- **Mix Max Music**: live address "Steinenstrasse 23, 6004 Luzern" added.
+- **Sören DP-Agency** (live company name; mock-up "DP-Agency"); phone as live "+46 (0)733707607".
+- **Rock'n Hall** / André Brodzki: mock-up had "André Brodzki" as company and person; live names the company Rock'n Hall.
+- Midnight Mango, Ramasound Oy: unchanged.
+- Page lede and section name "International booking" from live; Management, Record label and Press & media sit in one three-card row (layout choice, mock-up had separate section heads).
+
+Live booking list therefore has seven agencies (SKH, Midnight Mango, MAXIMUM, Mix Max, Sören DP-Agency, Ramasound, Rock'n Hall) plus Elephant Communications as press; the plan's "eight booking agencies" counts Elephant as booking.
+
+Two additions from the CoS brief:
+1. Footer form lede inline style moved to `.footer-grid .lede { font-size: 14px; margin: 0; }` in the additions block. Landed in the S8 commit (S8 verify counts the footer); see S8.
+2. `social.njk` loops over `site.social` from `site.json` (URL and label from data); the SVG path per network is a map in the include, keyed by label. YouTube, Facebook, Instagram, Spotify; no Twitter/X. URLs now live only in `site.json`.
+
+Verify (executed, after `npm run clean && npm run build`):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 7 files in 0.04 seconds (v3.1.6)
+$ grep -c 'href="#"' _site/news/index.html
+0
+$ grep -c 'mailto:' _site/contact/index.html
+10
+$ grep -o 'mailto:' reference/live-2026-10-14/contact.html | wc -l   (live count, for comparison)
+      10
+$ grep -rc 'Mock-up' _site/*.html _site/*/index.html | grep -v ':0'
+$ grep -rc 'mock-up' _site/*.html _site/*/index.html | grep -v ':0'
+$ grep -c 'style="' _site/index.html _site/*/index.html
+_site/index.html:0
+_site/music/index.html:2
+_site/photos/index.html:0
+_site/contact/index.html:1
+_site/videos/index.html:0
+_site/news/index.html:1
+_site/tour/index.html:2
+$ grep -c '<svg' _site/index.html
+8
+$ grep -c 'The sign-up form is not connected yet.' _site/index.html
+1
+$ grep -c 'Puddlefoot\|Break Live' _site/contact/index.html
+0
+$ grep -c 'twitter\|x.com' _site/index.html
+0
+$ grep -o 'href="[^"]*"' _site/index.html | grep -c 'collections/sari-schorr'
+2
+$ grep -o 'href="/press/"[^<]*<\|href="/bio/"[^<]*<' _site/index.html
+href="/press/">PRESS<
+href="/press/">All press<
+href="/press/">Press kit<
+href="/bio/">Bio<
+```
+
+mailto count 10 = live count 10 (skaras@ twice, guy@, wayne@, andy@, info@maximumbooking, info@mixmaxmusic, soren.dpagency@, info@ramasound, andre@).
+Footer checks (S9/S10 "only check"): Mascot store on `/collections/sari-schorr` (2 hrefs on home: footer + hero "Buy now"), Press kit to `/press/`, Bio to `/bio/`, no "Mock-up" line. All present.
+
+Full screenshot set, seven pages at four widths (`npm run shots`, table from `docs/shots/measure.json`):
+
+```
+measured 2026-10-14T11:03:11.514Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 1050 | 1050 | yes | true | true | - | - |
+| news | 780 | 780 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+
+Not built yet: /press/, /bio/
+```
+
+`ls docs/shots/*.jpg | wc -l` = 28. All 28 rows `scrollWidth == viewport`, both fonts `true`, no notes (no lazy image failed, Bandsintown answered).
+
+Visual check (agent looked at home_390, videos_390, contact_1440, news_390, plus music_1440, photos_1440, tour_390 in S7/S8):
+- home_390: no overflow; hero buttons wrap to two rows; video card and three press cards fine. Note shows "The sign-up form is not connected yet."
+- videos_390: all 20 thumbnails visible after the S8 shot fix; Damn The Reason (Unplugged) thumbnail is dark at the source.
+- contact_1440: FLAG cosmetic: `wayne@elephantcommunications.co.uk` breaks mid-word ("...co.u" / "k") in the third card, from the mock-up's `overflow-wrap: anywhere` (intended for 390 px). Not changed. Booking grid: seven cards, last one alone in the left column.
+- news_390: FLAG cosmetic: first archive row wraps the title under the date, the other two stay on one line (flex-wrap with min-width 110px date). Not changed.
+- No overlapping text, no empty boxes found.
+
+Deviations:
+- Remaining inline styles (not in the plan's list): music 2 (hero lede colour/width, "Watch more videos" margin), news 1 and contact 1 (`section-head` `margin-top:var(--s9)` / `var(--s8)`), tour 2 (allowed). Home is 0 as the CoS brief asks. Flag: can become additions-block rules in S10/S12 if the CoS wants 0 outside tour.
+- News draft cards keep the mock-up copy and "Draft copy" chips (plan). Archive dates are the mock-up's, not re-checked against live.
+- News archive links point to the current live site (`https://www.sarischorr.com/news/...`); they break once the domain moves unless Phase 2 migrates or redirects them.
+- `news.njk` front matter: description quoted (contains a colon).
+
+Needs live sighting: hamburger menu at 390 px; click-to-play on Home, Music and Videos cards; newsletter and footer forms are inert (`onsubmit="return false;"`), nothing is sent.
+
+**Sighting 2 for Sophie:** `docs/shots/<page>_1440.jpg` and `_390.jpg` for home, music, tour, videos, photos, news, contact; 1050 and 780 for header and grid steps. Compare with NODEX `mockup/screenshots/*_desktop.png`. Questions to carry to Sari (no blocker): Puddlefoot spelling (only on /epk), Break Live Music gone from live, two "Damn The Reason" videos, Running Wild as video card on Music.
+
+---
+
+## S10 Press and Bio
+
+Previous commit: 207da08 `S9: news and contact pages, inert forms, full screenshot set`
+Commit: `S10: press and bio pages from live content`
+
+Files: `src/press.njk`, `src/bio.njk`, `quote(text, cite)` macro in `macros.njk`, additions block in `site.css`, `src/contact.njk` (e-mail wrap).
+
+Content sources (verbatim): `reference/live-2026-10-14/press.html` (seven cards: source, date, kind, title, teaser, URL; three quotes), `reference/live-2026-10-14/epk.html` (press kit links, press contacts, three bio paragraphs, eight key facts).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.04 seconds (v3.1.6)
+$ grep -c 'news-card' _site/press/index.html
+7
+$ grep -c '<blockquote' _site/press/index.html
+3
+$ grep -c 'drive.google.com\|docs.google.com' _site/press/index.html
+4
+$ grep -c 'five-octave' _site/bio/index.html
+1
+$ grep -c '<dt>' _site/bio/index.html
+8
+$ grep -c 'style="' _site/press/index.html _site/bio/index.html
+_site/press/index.html:0
+_site/bio/index.html:0
+$ grep -c 'Puddlefoot' _site/press/index.html _site/bio/index.html _site/contact/index.html
+_site/press/index.html:1
+_site/bio/index.html:0
+_site/contact/index.html:0
+$ grep -c '<wbr>' _site/contact/index.html
+2
+$ npm run shots   (rows for this step; all other rows of the same run: yes / true / true, no notes)
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+$ ls docs/shots/*.jpg | wc -l
+      36
+```
+
+Key facts: live `/epk` has exactly 8 (`Based`, `Sound`, `Label`, `New Album`, `Billboard`, `Honour`, `Management`, `Website`); all 8 used, values verbatim. Drive/Docs lines on Press: 4 (photos hi-res, photos web, logo, full bio).
+
+Footer check (built in S4): Store Mascot on `/collections/sari-schorr`, Press kit on `/press/`, Bio on `/bio/`. Unchanged, still present (see S9 grep).
+
+Contact e-mail wrap (CoS addition). Measured with Playwright against the built `_site` (where each long address breaks, line pieces joined by " / "):
+
+```
+before (mock-up rule .contact-detail { overflow-wrap: anywhere }):
+1440 wayne@elephantcommunications.co.u / k
+1050 guy@elephantcommunications. / co.uk ; wayne@elephantcommunicatio / ns.co.uk
+ 780 wayne@elephantcommunications.co. / uk
+ 390 guy@elephantcommunications.co.u / k ; wayne@elephantcommunications.c / o.uk
+tried: .contact-detail a { overflow-wrap: break-word; }
+1440/1050/780 same breaks as before; 390: no break at all, scrollWidth 391 (page overflows by 1 px)
+final: <wbr> after "@" in the two Elephant addresses (contact.njk), mock-up rule kept as safety net
+1440 guy@elephantcommunications.co.uk (one line) ; wayne@ / elephantcommunications.co.uk
+1050 guy@ / elephantcommunications.co.uk ; wayne@ / elephantcommunications.co.uk
+ 780 guy@elephantcommunications.co.uk (one line) ; wayne@ / elephantcommunications.co.uk
+ 390 guy@ / elephantcommunications.co.uk ; wayne@ / elephantcommunications.co.uk
+```
+
+Result: both addresses break after "@" at every width, scrollWidth == viewport at all four widths (table above). No CSS rule was added for this: CSS cannot choose a break point inside an address (`break-word` and `anywhere` both break mid-word when the word does not fit, and `break-word` made 390 px overflow). The fix is two `<wbr>` tags in markup. Visual check of contact_1440.jpg: "wayne@" / "elephantcommunications.co.uk", clean.
+
+Visual check (agent looked at press_1440, press_390, bio_1440, bio_390, contact_1440):
+- press_1440: seven cards in two columns, MetalTalk alone in row four (left). Quote band: three quotes with cite below each, even spacing. Press kit box readable, links gold and underlined.
+- press_390: one column, no overflow; press kit text wraps cleanly.
+- bio_1440: photo and key facts in the left 320 px column, biography in the wide right column. Card ends lower than the text (8 facts are taller than 3 paragraphs); empty space under the biography, not broken.
+- bio_390: photo, key facts, then biography; no overflow.
+- First bio render used the 16:9 `media-thumb`: the portrait photo (1021 x 1600) lost the head and hair. Switched to `media-thumb square` (mock-up class, no new rule); face and hair now visible, top of the hair flip and the drummer partly cropped.
+- No broken layout found.
+
+Additions block, new rules: `.quote blockquote + blockquote { margin-top: var(--s6); }`, `.facts dl`, `.facts dt`, `.facts dd`, `.facts dd:last-child` (the plan's "one dl rule" is four short selectors).
+
+Deviations:
+- `quote(text, cite)` puts `<cite>` INSIDE `<blockquote>`. The mock-up has `blockquote` then `cite` as siblings, so the plan's selector `.quote blockquote + blockquote` would never match. `.quote cite` styles still apply (descendant selector).
+- Quote band gets a label "What the press is saying" (live heading "What The Press Is Saying", sentence case as all labels).
+- Press cards carry kind and date for all seven (live press page shows both for all). Metal Planet date is "September 2026" (live; no day given). Metal Planet teaser on Press is the press-page text ("Ritchie Birnie highlights ..."), different from the Home teaser (home-page text); both verbatim from their live pages.
+- Link labels: live "Read Review →", "Read Article →", "Read Interview →" written as "Read review", "Read article", "Read interview" (no arrow, sentence case like Home).
+- Titles keep the live em dashes ("Album Review: Sari Schorr — Running Wild", "Sari Schorr — Running Wild" twice) and the bio key facts "Running Wild — 2026", "#1 Blues Album — Joyful Sky". Verbatim rule wins; flag for Phase 2 copy edit.
+- Press kit: the plan names "four Drive/Docs links (Press release, Press photos, Logo, Full bio)". On live `/epk` the press release is NOT a Drive link but `mailto:lee@mascotrecords.com?subject=Running%20Wild%20Press%20Materials` ("Request Materials"). Used as live. Press photos have two Drive folders on live (Hi-Res, Web); both used. So: 1 mailto + 4 Drive/Docs links.
+- Press kit box also lists the live EPK press contacts (Guy Bellamy and Wayne Terrence Dobb, Elephant Communications, UK; Lee Puddlefoot, Mascot Label Group, Europe / Label, with lee@ mailto) plus the link to `/contact/` the plan asks for. Reason: Lee is not on live Contact, so without this the label press contact would be missing from the new site.
+- Live press page intro "Running Wild will be released 9 October 2026 ..." and its "Pre-order / Pre-save" block not used (outdated, not in the plan). Live EPK tagline "Singer | Songwriter | Performer", its three pull quotes, "Read Full Bio" button on the bio section and "Quick Links" not used on Bio (not in the plan; full bio link sits in the Press kit box).
+- Bio grid: the plan says "left bio, right key facts", but `.music-cols` is `320px | 1fr`; the bio text in 320 px and the facts in the wide column would read badly. Photo and Key facts sit in the left (320 px) column, biography right. At 390 px the facts come before the biography.
+- Bio photo uses `media-thumb square`, not the default 16:9 (see visual check).
+- Bio adds a section head "Biography" (live heading) above the paragraphs.
+- Contact: two `<wbr>` in markup instead of an additions-block rule (see above).
+
+Flags:
+- **Puddlefoot:** spelled "Lee Puddlefoot" exactly as live `/epk` spells it, in one place: `src/press.njk` (Press kit box, press contacts line). Not on Bio, not on Contact. Open question 4 to Sari (Puddlefoot or Puddefoot).
+- Eternal Terror link on live is the generic `https://eternal-terror.com/reviews/`, not the article. Kept as live; Phase 2 should find the article URL.
+- Press grid has an odd count (7), last card alone at 1440/1050/780.
+
+Needs live sighting: none new (no click behaviour on Press or Bio). Drive/Docs links not opened by the agent (sharing state unknown).
+
+---
+
+## S11 Collection stub and publish hook
+
+Previous commit: 0508c5a `S10: press and bio pages from live content`
+Commit: `S11: content folders, publish hook stub, settings stub`
+
+Files: `src/content/{news,videos,photos,press,pages}/example-draft.md` (front matter `title`, `draft: true`, `publish_at: 2026-10-14T12:00:00`, one sentence body), `src/content/content.11tydata.js`, `lib/publish.js`, `src/_data/settings.json` (`{ "announcement": "" }`, unused).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.07 seconds (v3.1.6)
+$ find _site -iname '*example*'
+$ test ! -d _site/content && echo ok
+ok
+$ node -e 'import("./lib/publish.js").then(m=>console.log(m.isPublished({draft:true}), m.isPublished({draft:false})))'
+false true
+```
+
+Negative test (executed, reverted before commit): set `draft: false` in `src/content/news/example-draft.md`, built:
+
+```
+[11ty] Writing ./_site/content/news/example-draft/index.html from ./src/content/news/example-draft.md (njk)
+[11ty] Copied 32 Wrote 10 files in 0.06 seconds (v3.1.6)
+```
+
+So the hook really gates output (not vacuously empty). Reverted to `draft: true`; `grep -c 'draft: true' src/content/*/example-draft.md` = 1 in each of the five files.
+
+Side effect, local only: the negative test left `_site/content/news/example-draft/index.html` in the local, gitignored `_site/`. Deleting it was not permitted in this session (no `rm` of build output by the agent), so the verify after the revert was re-run against a FRESH output directory instead:
+
+```
+$ npx @11ty/eleventy --output=<scratchpad>/site-s11   (new, empty directory)
+[11ty] Copied 32 Wrote 9 files in 0.06 seconds (v3.1.6)
+$ find <fresh> -iname '*example*'
+$ test ! -d <fresh>/content && echo ok
+ok
+```
+
+CI builds from a clean checkout and is not affected. Locally, `npm run clean && npm run build` (by Sophie) removes the stale file; the screenshot run does not read it (page list is nav.json plus /bio/).
+
+Deviations:
+- `isPublished` reads `publish_at` and `now` with `void` so both are part of the signature already; returns `true` unless `draft === true`, as planned.
+- Computed `permalink` returns `d.permalink` when published. With no `permalink` in front matter that is `undefined`, and Eleventy then used its default (`/content/news/example-draft/`, seen in the negative test). Phase 2 should set real permalinks per collection (for example `/news/<slug>/`).
+- `layout: false` as planned, so a published entry renders bare (no base layout) until Phase 2 gives the collections layouts.
+
+---
+
+## S12 Wrap-up and sighting 3
+
+Previous commit: a1d5c73 `S11: content folders, publish hook stub, settings stub`
+Commit: `S12: readme, build log summary, reference variant B, full render set`
+
+Files: `README.md` (purpose, run commands, folder map, deploy note, links to the NODEX plans), `reference/index-b.html` (unchanged copy of mock-up `index-b.html`), `BUILD-LOG.md` ("Phase 1 result" section near the top, this block), `docs/shots/` (36 jpg + measure.json).
+
+Verify (executed):
+
+```
+$ cmp mockup/index-b.html reference/index-b.html && echo identical
+identical
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.06 seconds (v3.1.6)
+$ npm run shots
+measured 2026-10-14T11:13:01.211Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 1050 | 1050 | yes | true | true | - | - |
+| news | 780 | 780 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+$ ls docs/shots/*.jpg | wc -l
+      36
+$ node -e '<count rows in measure.json where widthOk / baskerville700 / inter400 is false, or notes set>'
+rows 36 widthOk false 0 baskerville false 0 inter false 0 notes 0
+$ grep -c 'style="' _site/index.html _site/*/index.html
+_site/bio/index.html:0
+_site/index.html:0
+_site/music/index.html:2
+_site/photos/index.html:0
+_site/contact/index.html:1
+_site/news/index.html:1
+_site/tour/index.html:2
+_site/press/index.html:0
+_site/videos/index.html:0
+```
+
+Workflow run for the last pushed commit before this one (S11), both jobs read individually:
+
+```
+$ gh run list --branch feat/geruest --limit 1
+completed	success	S11: content folders, publish hook stub, settings stub	Build and deploy (GitHub Pages)	feat/geruest	push	38554880389	22s	2026-10-14T11:11:55Z
+$ gh run view 38554880389 --json jobs -q '.jobs[] | "\(.name): \(.status) \(.conclusion)"'
+build: completed success
+deploy: completed skipped
+```
+
+The run for this S12 commit can only be read after the push; it is in the follow-up commit below this block (same pattern as S2).
+
+Deviations:
+- The plan says `npm run clean && npm run build && npm run shots`. `npm run clean` (`rm -rf _site`) was NOT run (no recursive deletes by the agent). Eleventy overwrote all nine pages; the only stale file in `_site/` is `content/news/example-draft/index.html` from the S11 negative test. It does not affect any count here: the shots page list comes from `nav.json` plus `/bio/`, and the S11 "no drafts in output" check was re-run on a fresh output directory (see S11).
+- "Phase 1 result" sits near the top of this file (after the header lines), not at the end, so a fresh session finds it first.
+- README states `npm ci && npm run dev` as two lines, plus the other scripts; deploy note wording includes "deploy job skipped until PAGES_ENABLED is set".
+
+**Sighting 3 for Sophie:** all nine pages in `docs/shots/` (`<page>_1440.jpg`, `_390.jpg`; 1050 and 780 for steps), green Action on `feat/geruest`. After that the CoS opens the PR `feat/geruest` to `main`.
+
+### S12 follow-up: final workflow run
+
+Previous commit: 2b7554a `S12: readme, build log summary, reference variant B, full render set`
+Commit: `S12: build log with final workflow run` (this file only)
+
+Verify (executed, after pushing 2b7554a):
+
+```
+$ gh run list --branch feat/geruest --limit 1
+completed	success	S12: readme, build log summary, reference variant B, full render set	Build and deploy (GitHub Pages)	feat/geruest	push	38555158878	18s	2026-10-14T11:14:19Z
+$ gh run view 38555158878 --json jobs -q '.jobs[] | "\(.name): \(.status) \(.conclusion)"'
+build: completed success
+deploy: completed skipped
+$ git ls-files docs/shots | grep -c '\.jpg$'
+36
+$ git status --short | wc -l
+       0
+```
+
+This follow-up push triggers one more run (log only, no site change); its result is not in this file.

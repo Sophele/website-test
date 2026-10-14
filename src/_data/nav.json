@@ -1,0 +1,10 @@
+[
+  { "label": "HOME", "url": "/" },
+  { "label": "MUSIC", "url": "/music/" },
+  { "label": "TOUR", "url": "/tour/" },
+  { "label": "VIDEOS", "url": "/videos/" },
+  { "label": "PHOTOS", "url": "/photos/" },
+  { "label": "PRESS", "url": "/press/" },
+  { "label": "NEWS", "url": "/news/" },
+  { "label": "CONTACT", "url": "/contact/" }
+]

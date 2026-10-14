@@ -1,0 +1,112 @@
+---
+layout: layouts/base.njk
+title: Contact
+description: Management, label, press and international booking contacts for Sari Schorr.
+iconPeople: '<circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3 19c0-4 2.5-6 6-6s6 2 6 6"></path><path d="M15 14c3 0 5 1.7 5 5"></path>'
+iconDisc: '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5"></circle>'
+iconPress: '<path d="M4 14V9l12-4v13L4 14z"></path><path d="M16 9c3 1 4 2 4 4s-1 3-4 4"></path><path d="M6 14l1.5 5h3L9 15"></path>'
+iconGlobe: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c3 3 4 6 4 9s-1 6-4 9"></path><path d="M12 3c-3 3-4 6-4 9s1 6 4 9"></path>'
+booking:
+  - territory: "Mexico, North and South America"
+    company: "SKH Music"
+    person: "Steve Karas"
+    email: "skaras@skhmusic.com"
+    links: [{ href: "https://skhmusic.com", text: "skhmusic.com" }]
+  - territory: "United Kingdom"
+    company: "Midnight Mango"
+    person: "Andy Reed"
+    email: "andy@midnightmango.co.uk"
+    links: [{ href: "tel:+441458210400", text: "+44 (0) 1458 210 400" }]
+  - territory: "Germany"
+    company: "MAXIMUM Booking"
+    person: "Jeff Aug"
+    email: "info@maximumbooking.com"
+    lines: ["Weidachstr. 13", "87541 Bad Hindelang"]
+  - territory: "Switzerland"
+    company: "Mix Max Music"
+    person: "Sandra Camenzind"
+    email: "info@mixmaxmusic.com"
+    lines: ["Steinenstrasse 23", "6004 Luzern"]
+  - territory: "Norway / Sweden"
+    company: "Sören DP-Agency"
+    person: "Sören Andersson"
+    email: "soren.dpagency@gmail.com"
+    links: [{ href: "tel:+46733707607", text: "+46 (0)733707607" }]
+  - territory: "Finland"
+    company: "Ramasound Oy"
+    person: "Robban Hagnäs"
+    email: "info@ramasound.com"
+  - territory: "France"
+    company: "Rock'n Hall"
+    person: "André Brodzki"
+    email: "andre@rocknhall.fr"
+---
+{% from "macros.njk" import titleRow %}
+{{ titleRow("Get in touch", "Contact", "Management, label, press and international booking contacts for Sari Schorr.") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title">Management, label &amp; press</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-3">
+      <div class="contact-card">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ iconPeople | safe }}</svg></div>
+        <div>
+        <div class="contact-territory">Management</div>
+        <div class="contact-company">Steve Karas Music</div>
+        <div class="contact-person">Steve Karas</div>
+        <div class="contact-detail"><a href="mailto:skaras@skhmusic.com">skaras@skhmusic.com</a></div>
+        <div class="contact-detail"><a href="https://skhmusic.com" target="_blank" rel="noopener">Visit SKH Music</a></div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ iconDisc | safe }}</svg></div>
+        <div>
+        <div class="contact-territory">Record label</div>
+        <div class="contact-company">Provogue Records / Artone Label Group</div>
+        <div class="contact-detail">Official record label for Sari Schorr.</div>
+        <div class="contact-detail"><a href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Visit Provogue Records</a></div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ iconPress | safe }}</svg></div>
+        <div>
+        <div class="contact-territory">Press &amp; media</div>
+        <div class="contact-company">Elephant Communications</div>
+        <div class="contact-person">Guy Bellamy</div>
+        <div class="contact-detail"><a href="mailto:guy@elephantcommunications.co.uk">guy@<wbr>elephantcommunications.co.uk</a></div>
+        <div class="contact-person">Wayne Terrence Dobb</div>
+        <div class="contact-detail"><a href="mailto:wayne@elephantcommunications.co.uk">wayne@<wbr>elephantcommunications.co.uk</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:var(--s8);">
+      <h2 class="section-title">International booking</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-2">
+      {%- for c in booking %}
+      <div class="contact-card">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ iconGlobe | safe }}</svg></div>
+        <div>
+        <div class="contact-territory">{{ c.territory }}</div>
+        <div class="contact-company">{{ c.company }}</div>
+        <div class="contact-person">{{ c.person }}</div>
+        <div class="contact-detail"><a href="mailto:{{ c.email }}">{{ c.email }}</a></div>
+        {%- for l in c.links %}
+        <div class="contact-detail"><a href="{{ l.href }}"{% if l.href.startsWith("http") %} target="_blank" rel="noopener"{% endif %}>{{ l.text }}</a></div>
+        {%- endfor %}
+        {%- for line in c.lines %}
+        <div class="contact-detail">{{ line }}</div>
+        {%- endfor %}
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

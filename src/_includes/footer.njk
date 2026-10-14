@@ -1,0 +1,40 @@
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+
+      <div>
+        <a class="wordmark" href="/" aria-label="Sari Schorr, home">
+          <img src="/assets/img/logo-white.png" alt="Sari Schorr" width="650" height="225">
+        </a>
+        {% include "social.njk" %}
+      </div>
+
+      <div>
+        <p class="label">Elsewhere</p>
+        <ul class="footer-links">
+          {%- for store in site.stores %}
+          <li><a href="{{ store.url }}" target="_blank" rel="noopener">{{ store.label }}</a></li>
+          {%- endfor %}
+          <li><a href="/press/">Press kit</a></li>
+          <li><a href="/bio/">Bio</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="label">Join the mailing list</p>
+        <p class="lede">Tour dates, releases and the occasional note from the road.</p>
+        <form class="footer-form" onsubmit="return false;">
+          <label class="visually-hidden" for="footer-email">Email address</label>
+          <input id="footer-email" type="email" name="email" placeholder="Your email address" required>
+          <button class="btn btn-primary" type="submit">Subscribe</button>
+        </form>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {{ build.year }} Sari Schorr</span>
+    </div>
+  </div>
+</footer>

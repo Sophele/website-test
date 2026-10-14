@@ -1,0 +1,77 @@
+---
+layout: layouts/base.njk
+title: News
+description: "News from Sari Schorr: album, single and tour announcements."
+---
+{% from "macros.njk" import titleRow %}
+{{ titleRow("Latest", "News", "Album, single and tour announcements. Items marked “Draft copy” are placeholders so the layout can be reviewed; their copy still has to be written or approved.") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="grid grid-2">
+      <article class="news-card">
+        <img src="/assets/img/news-roadhouse.jpg" alt="Apple Music playlist Roadhouse" loading="lazy">
+        <div class="news-body">
+          <span class="chip">Draft copy</span>
+          <div class="news-date">15 September 2026</div>
+          <h2 class="news-title">“Running Wild” opens Apple Music’s Roadhouse playlist</h2>
+          <p class="news-teaser">Apple Music has put “Running Wild” at number one on Roadhouse, its flagship blues playlist curated by Apple Music Blues. Ninety-nine songs, and ours opens the list, ahead of Sonny Landreth, Steve Cropper, Keb’ Mo’ and The Rolling Stones. The title track came out on 10 September as the second single from the album.</p>
+          <a class="news-more" href="https://music.apple.com/us/playlist/roadhouse/pl.a9faca07cf8f47e19f1819b0f5a2e765" target="_blank" rel="noopener">Listen on Apple Music</a>
+        </div>
+      </article>
+      <article class="news-card">
+        <img src="/assets/img/cover.jpg" alt="" loading="lazy">
+        <div class="news-body">
+          <span class="chip">Draft copy</span>
+          <div class="news-date">9 September 2026</div>
+          <h2 class="news-title">Running Wild: new album out 9 October</h2>
+          <p class="news-teaser">The new album arrives on 9 October in Europe and 30 October in the US, on Provogue Records / Artone Label Group. Pre-order and pre-save are open now.</p>
+          <a class="news-more" href="https://lnk.to/sarischorr">Read more</a>
+        </div>
+      </article>
+      <article class="news-card">
+        <img src="https://i.ytimg.com/vi/mx_EO6SQFTA/hqdefault.jpg" alt="" loading="lazy">
+        <div class="news-body">
+          <span class="chip">Draft copy</span>
+          <div class="news-date">18 August 2026</div>
+          <h2 class="news-title">New single: Mr. In The Middle</h2>
+          <p class="news-teaser">The first single from Running Wild is out, with an official video. Watch it on the videos page or on YouTube.</p>
+          <a class="news-more" href="/videos/">Read more</a>
+        </div>
+      </article>
+      <article class="news-card">
+        <img src="/assets/img/photos/07-alford-cooper.jpg" alt="" loading="lazy">
+        <div class="news-body">
+          <span class="chip">Draft copy</span>
+          <div class="news-date">1 September 2026</div>
+          <h2 class="news-title">Running Wild European Tour 2026: 47 shows from London to Pratteln</h2>
+          <p class="news-teaser">The tour runs from 29 September to 29 November, across the UK, Scandinavia and mainland Europe. All dates and ticket links are on the tour page.</p>
+          <a class="news-more" href="/tour/">Read more</a>
+        </div>
+      </article>
+      <article class="news-card">
+        <img src="/assets/img/photos/03-alford-blackham.jpg" alt="" loading="lazy">
+        <div class="news-body">
+          <span class="chip">Draft copy</span>
+          <div class="news-date">12 May 2026</div>
+          <h2 class="news-title">Sari signs with Provogue Records</h2>
+          <p class="news-teaser">Sari Schorr has signed with Provogue Records, part of Artone Label Group. Running Wild is the first release under the new deal.</p>
+          <a class="news-more" href="/music/">Read more</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-head" style="margin-top:var(--s9);">
+      <h2 class="section-title">Archive</h2>
+      <div class="rule"></div>
+      <p class="sync-note">The last posts from the current site.</p>
+    </div>
+    <ul class="archive-list">
+      <li><span class="archive-date">31 May 2024</span><a href="https://www.sarischorr.com/news/joyful-sky-in-concert-dvd-amp-blu-ray" target="_blank" rel="noopener">Joyful Sky In Concert DVD &amp; Blu-Ray</a></li>
+      <li><span class="archive-date">30 April 2024</span><a href="https://www.sarischorr.com/news/sari-sells-out-london" target="_blank" rel="noopener">Sari Sells Out London!</a></li>
+      <li><span class="archive-date">24 January 2024</span><a href="https://www.sarischorr.com/news/0ofndubzz4iwmz00pr99stldv9pojl" target="_blank" rel="noopener">Reservix Artist of the Month!</a></li>
+    </ul>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}
