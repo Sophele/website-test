@@ -11,7 +11,8 @@
     "dev": "eleventy --serve",
     "build": "eleventy",
     "clean": "rm -rf _site",
-    "fonts:copy": "cp node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2 node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2 node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2 node_modules/@fontsource/libre-baskerville/files/libre-baskerville-latin-400-normal.woff2 node_modules/@fontsource/libre-baskerville/files/libre-baskerville-latin-700-normal.woff2 node_modules/@fontsource/libre-baskerville/files/libre-baskerville-latin-400-italic.woff2 src/assets/fonts/ && cp node_modules/@fontsource/inter/LICENSE src/assets/fonts/LICENSE-inter.txt && cp node_modules/@fontsource/libre-baskerville/LICENSE src/assets/fonts/LICENSE-libre-baskerville.txt"
+    "fonts:copy": "cp node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2 node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2 node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2 node_modules/@fontsource/libre-baskerville/files/libre-baskerville-latin-400-normal.woff2 node_modules/@fontsource/libre-baskerville/files/libre-baskerville-latin-700-normal.woff2 node_modules/@fontsource/libre-baskerville/files/libre-baskerville-latin-400-italic.woff2 src/assets/fonts/ && cp node_modules/@fontsource/inter/LICENSE src/assets/fonts/LICENSE-inter.txt && cp node_modules/@fontsource/libre-baskerville/LICENSE src/assets/fonts/LICENSE-libre-baskerville.txt",
+    "shots": "node scripts/shots.mjs"
   },
   "repository": {
     "type": "git",
@@ -21,6 +22,7 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.1.6",
     "@fontsource/inter": "^5.3.0",
-    "@fontsource/libre-baskerville": "^5.3.0"
+    "@fontsource/libre-baskerville": "^5.3.0",
+    "playwright": "^1.64.0"
   }
 }

@@ -1,5 +1,5 @@
-NEXT: S5 (Screenshot tool and sighting 1)
-LAST COMMIT: 6002537 (S3: assets from mock-up, self-hosted Inter and Libre Baskerville); this commit = S4
+NEXT: S6 (Home with live content), ONLY after Sophie's "ja" on sighting 1
+LAST COMMIT: 07b7596 (S4: base layout, header, footer, nav and site data); this commit = S5
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -137,3 +137,60 @@ Deviations:
 - Home main still mock-up content (pre-release hero, Mr. In The Middle iframe, inline styles on video frame and meta); S6 replaces it.
 
 Needs live sighting: hamburger menu (`.nav-toggle`, site.js) at 390 px. Not tested by any command here.
+
+---
+
+## S5 Screenshot tool and sighting 1
+
+Previous commit: 07b7596 `S4: base layout, header, footer, nav and site data`
+Commit: `S5: playwright screenshot script, first home renders at four widths`
+
+Browser check (executed; exit 0 of the installer is not taken as proof):
+
+```
+$ npx playwright --version
+Version 1.64.0
+$ npx playwright install chromium
+Chrome Headless Shell 156.0.8078.4 (playwright chromium-headless-shell v1248) downloaded to /Users/sophieguenster/Library/Caches/ms-playwright/chromium_headless_shell-1248
+$ ls -d ~/Library/Caches/ms-playwright/chromium-* ...; du -sh
+279M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium-1148
+344M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium-1228
+366M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium-1248
+168M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium_headless_shell-1148
+192M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium_headless_shell-1228
+203M	/Users/sophieguenster/Library/Caches/ms-playwright/chromium_headless_shell-1248
+```
+
+Playwright 1.64.0 uses build 1248, present with size. The screenshot run below proves the browser launches.
+
+Verify (executed: `npm run build && npm run shots`):
+
+```
+$ ls docs/shots/home_*.jpg | wc -l
+       4
+measured 2026-10-14T10:49:38.976Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+
+Not built yet: /music/, /tour/, /videos/, /photos/, /press/, /news/, /contact/, /bio/
+```
+
+Result: home, all four widths `scrollWidth == viewport`, both font checks `true`. Loaded font faces on home (measure.json `fontFacesLoaded`): Inter 400, Inter 600, Libre Baskerville 400, Libre Baskerville 700, Libre Baskerville 400 italic.
+First tour row (Bandsintown answered within 8 s): `14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS`.
+
+Visual check (agent looked at home_1050.jpg and home_390.jpg): at 1050 px the eight nav items fit on one line, so the optional `@media (max-width: 1200px) { .site-nav { gap: var(--s4) } }` rule is NOT added. At 390 px the header shows the hamburger button. The "Mr. In The Middle" video frame renders as an empty dark box in headless Chromium (lazy YouTube iframe from the mock-up); S6 replaces it with a click-to-play card, so no fix here.
+
+Script details: static server `node:http` on 127.0.0.1:8731 serving `_site`; viewport height 900 (390 px: 844); `waitUntil: "networkidle"`, 15 s timeout; waits up to 8 s for `.tour-row, .tour-strip-row, .tour-error, .tour-empty` only on pages that have `#tourStrip` or `#tourRows`; waits for `document.fonts.ready` before the font checks; fullPage jpeg q70.
+
+Deviations:
+- measure.json carries two fields beyond the plan: `fontFacesLoaded` (evidence that `document.fonts.check` is not trivially true) and `notes` (timeouts, Bandsintown).
+- Pipes inside the tour row are escaped as `\|` in the Markdown table only; measure.json keeps them raw.
+
+Needs live sighting: hamburger menu open/close at 390 px (screenshots show only the closed state).
+
+**Sighting 1 for Sophie:** `docs/shots/home_1440.jpg` and `home_390.jpg` on branch `feat/geruest`. Question: keep the nav as HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT (Bio and Stores in footer "Elsewhere")? Change via `src/_data/nav.json`. Everything else is mock-up state until S6.

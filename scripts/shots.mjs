@@ -1,0 +1,170 @@
+// Screenshot and measure script for sightings.
+// Serves _site on a small node:http static server, renders every page from
+// nav.json plus /bio/ at four widths with Playwright Chromium, writes
+// docs/shots/<page>_<width>.jpg and docs/shots/measure.json, and prints a
+// Markdown table for BUILD-LOG.md. Run after `npm run build`.
+
+import http from "node:http";
+import { readFile, stat, mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = path.join(ROOT, "_site");
+const OUT = path.join(ROOT, "docs", "shots");
+const PORT = 8731;
+const WIDTHS = [1440, 1050, 780, 390];
+const heightFor = (w) => (w === 390 ? 844 : 900);
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+async function resolveFile(urlPath) {
+  const clean = decodeURIComponent(urlPath.split("?")[0]);
+  let file = path.join(SITE, clean);
+  if (!file.startsWith(SITE)) return null;
+  try {
+    const s = await stat(file);
+    if (s.isDirectory()) file = path.join(file, "index.html");
+    await stat(file);
+    return file;
+  } catch {
+    return null;
+  }
+}
+
+function startServer() {
+  const server = http.createServer(async (req, res) => {
+    const file = await resolveFile(req.url);
+    if (!file) {
+      res.writeHead(404, { "content-type": "text/plain" });
+      res.end("not found");
+      return;
+    }
+    res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
+    res.end(await readFile(file));
+  });
+  return new Promise((resolve) => server.listen(PORT, "127.0.0.1", () => resolve(server)));
+}
+
+function slugFor(url) {
+  const s = url.replace(/^\/|\/$/g, "");
+  return s === "" ? "home" : s.replace(/\//g, "-");
+}
+
+async function pageList() {
+  const nav = JSON.parse(await readFile(path.join(ROOT, "src", "_data", "nav.json"), "utf8"));
+  const urls = nav.map((n) => n.url);
+  if (!urls.includes("/bio/")) urls.push("/bio/");
+  return urls;
+}
+
+async function measurePage(browser, url, width) {
+  const context = await browser.newContext({ viewport: { width, height: heightFor(width) } });
+  const page = await context.newPage();
+  const notes = [];
+  try {
+    await page.goto(`http://127.0.0.1:${PORT}${url}`, { waitUntil: "networkidle", timeout: 15000 });
+  } catch (e) {
+    notes.push(`goto: ${e.message.split("\n")[0]}`);
+  }
+
+  const hasTour = await page.$("#tourStrip, #tourRows");
+  if (hasTour) {
+    try {
+      await page.waitForSelector(".tour-row, .tour-strip-row, .tour-error, .tour-empty", { timeout: 8000 });
+    } catch {
+      notes.push("Bandsintown did not answer within 8 s");
+    }
+  }
+  await page.evaluate(() => document.fonts.ready);
+
+  const m = await page.evaluate(() => {
+    const row = document.querySelector(".tour-row, .tour-strip-row");
+    const state = document.querySelector(".tour-error, .tour-empty, .tour-loading");
+    let tour = null;
+    if (row) {
+      tour = Array.from(row.children)
+        .map((c) => c.innerText.replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+        .join(" | ");
+    } else if (state) {
+      tour = `(${state.className}) ${state.innerText.replace(/\s+/g, " ").trim()}`;
+    }
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      baskerville700: document.fonts.check('700 40px "Libre Baskerville"'),
+      inter400: document.fonts.check('400 16px "Inter"'),
+      firstTourRow: tour,
+      fontFacesLoaded: Array.from(document.fonts)
+        .filter((f) => f.status === "loaded")
+        .map((f) => `${f.family.replace(/"/g, "")} ${f.weight} ${f.style}`),
+    };
+  });
+
+  const file = `${slugFor(url)}_${width}.jpg`;
+  await page.screenshot({ path: path.join(OUT, file), fullPage: true, type: "jpeg", quality: 70 });
+  await context.close();
+  return { page: slugFor(url), url, width, viewport: width, ...m, widthOk: m.scrollWidth === width, file, notes };
+}
+
+async function main() {
+  await mkdir(OUT, { recursive: true });
+  const urls = await pageList();
+  const server = await startServer();
+  const browser = await chromium.launch();
+  const results = [];
+  const skipped = [];
+  try {
+    for (const url of urls) {
+      if (!(await resolveFile(url))) {
+        skipped.push({ page: slugFor(url), url, status: "not built yet" });
+        continue;
+      }
+      for (const width of WIDTHS) {
+        results.push(await measurePage(browser, url, width));
+      }
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  const measuredAt = new Date().toISOString();
+  await writeFile(
+    path.join(OUT, "measure.json"),
+    JSON.stringify({ measuredAt, results, skipped }, null, 2) + "\n"
+  );
+
+  const lines = [
+    `measured ${measuredAt}`,
+    "",
+    "| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |",
+    "|---|---|---|---|---|---|---|---|",
+    ...results.map(
+      (r) =>
+        `| ${r.page} | ${r.width} | ${r.scrollWidth} | ${r.widthOk ? "yes" : "NO"} | ${r.baskerville700} | ${r.inter400} | ${(r.firstTourRow ?? "-").replace(/\|/g, "\\|")} | ${r.notes.join("; ") || "-"} |`
+    ),
+  ];
+  if (skipped.length) {
+    lines.push("", `Not built yet: ${skipped.map((s) => s.url).join(", ")}`);
+  }
+  console.log(lines.join("\n"));
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
