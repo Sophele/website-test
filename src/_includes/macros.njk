@@ -53,3 +53,12 @@
   <a class="btn btn-outline btn-sm" href="{{ url }}" target="_blank" rel="noopener">Listen / Buy</a>
 </article>
 {% endmacro %}
+
+{#- Pull quote inside a .quote band. cite sits inside the blockquote so that
+    consecutive quotes are adjacent siblings (.quote blockquote + blockquote). -#}
+{% macro quote(text, cite) %}
+<blockquote>
+  &ldquo;{{ text }}&rdquo;
+  <cite>{{ cite }}</cite>
+</blockquote>
+{% endmacro %}

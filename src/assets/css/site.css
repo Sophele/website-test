@@ -1118,3 +1118,8 @@ p { margin: 0 0 var(--s4); }
 .press-box .lede { color: var(--muted-on-ink); }
 .press-box a { color: var(--gold-2); }
 .footer-grid .lede { font-size: 14px; margin: 0; }
+.quote blockquote + blockquote { margin-top: var(--s6); }
+.facts dl { margin: var(--s4) 0 0; }
+.facts dt { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: var(--s1) 0 var(--s4); }
+.facts dd:last-child { margin-bottom: 0; }

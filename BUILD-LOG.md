@@ -1,5 +1,5 @@
-NEXT: S10 (Press and Bio)
-LAST COMMIT: 30b3673 (S8: videos (merged list) and photos pages); this commit = S9
+NEXT: S11 (Collection stub and publish hook)
+LAST COMMIT: 207da08 (S9: news and contact pages, inert forms, full screenshot set); this commit = S10
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -522,3 +522,109 @@ Deviations:
 Needs live sighting: hamburger menu at 390 px; click-to-play on Home, Music and Videos cards; newsletter and footer forms are inert (`onsubmit="return false;"`), nothing is sent.
 
 **Sighting 2 for Sophie:** `docs/shots/<page>_1440.jpg` and `_390.jpg` for home, music, tour, videos, photos, news, contact; 1050 and 780 for header and grid steps. Compare with NODEX `mockup/screenshots/*_desktop.png`. Questions to carry to Sari (no blocker): Puddlefoot spelling (only on /epk), Break Live Music gone from live, two "Damn The Reason" videos, Running Wild as video card on Music.
+
+---
+
+## S10 Press and Bio
+
+Previous commit: 207da08 `S9: news and contact pages, inert forms, full screenshot set`
+Commit: `S10: press and bio pages from live content`
+
+Files: `src/press.njk`, `src/bio.njk`, `quote(text, cite)` macro in `macros.njk`, additions block in `site.css`, `src/contact.njk` (e-mail wrap).
+
+Content sources (verbatim): `reference/live-2026-10-14/press.html` (seven cards: source, date, kind, title, teaser, URL; three quotes), `reference/live-2026-10-14/epk.html` (press kit links, press contacts, three bio paragraphs, eight key facts).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.04 seconds (v3.1.6)
+$ grep -c 'news-card' _site/press/index.html
+7
+$ grep -c '<blockquote' _site/press/index.html
+3
+$ grep -c 'drive.google.com\|docs.google.com' _site/press/index.html
+4
+$ grep -c 'five-octave' _site/bio/index.html
+1
+$ grep -c '<dt>' _site/bio/index.html
+8
+$ grep -c 'style="' _site/press/index.html _site/bio/index.html
+_site/press/index.html:0
+_site/bio/index.html:0
+$ grep -c 'Puddlefoot' _site/press/index.html _site/bio/index.html _site/contact/index.html
+_site/press/index.html:1
+_site/bio/index.html:0
+_site/contact/index.html:0
+$ grep -c '<wbr>' _site/contact/index.html
+2
+$ npm run shots   (rows for this step; all other rows of the same run: yes / true / true, no notes)
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+$ ls docs/shots/*.jpg | wc -l
+      36
+```
+
+Key facts: live `/epk` has exactly 8 (`Based`, `Sound`, `Label`, `New Album`, `Billboard`, `Honour`, `Management`, `Website`); all 8 used, values verbatim. Drive/Docs lines on Press: 4 (photos hi-res, photos web, logo, full bio).
+
+Footer check (built in S4): Store Mascot on `/collections/sari-schorr`, Press kit on `/press/`, Bio on `/bio/`. Unchanged, still present (see S9 grep).
+
+Contact e-mail wrap (CoS addition). Measured with Playwright against the built `_site` (where each long address breaks, line pieces joined by " / "):
+
+```
+before (mock-up rule .contact-detail { overflow-wrap: anywhere }):
+1440 wayne@elephantcommunications.co.u / k
+1050 guy@elephantcommunications. / co.uk ; wayne@elephantcommunicatio / ns.co.uk
+ 780 wayne@elephantcommunications.co. / uk
+ 390 guy@elephantcommunications.co.u / k ; wayne@elephantcommunications.c / o.uk
+tried: .contact-detail a { overflow-wrap: break-word; }
+1440/1050/780 same breaks as before; 390: no break at all, scrollWidth 391 (page overflows by 1 px)
+final: <wbr> after "@" in the two Elephant addresses (contact.njk), mock-up rule kept as safety net
+1440 guy@elephantcommunications.co.uk (one line) ; wayne@ / elephantcommunications.co.uk
+1050 guy@ / elephantcommunications.co.uk ; wayne@ / elephantcommunications.co.uk
+ 780 guy@elephantcommunications.co.uk (one line) ; wayne@ / elephantcommunications.co.uk
+ 390 guy@ / elephantcommunications.co.uk ; wayne@ / elephantcommunications.co.uk
+```
+
+Result: both addresses break after "@" at every width, scrollWidth == viewport at all four widths (table above). No CSS rule was added for this: CSS cannot choose a break point inside an address (`break-word` and `anywhere` both break mid-word when the word does not fit, and `break-word` made 390 px overflow). The fix is two `<wbr>` tags in markup. Visual check of contact_1440.jpg: "wayne@" / "elephantcommunications.co.uk", clean.
+
+Visual check (agent looked at press_1440, press_390, bio_1440, bio_390, contact_1440):
+- press_1440: seven cards in two columns, MetalTalk alone in row four (left). Quote band: three quotes with cite below each, even spacing. Press kit box readable, links gold and underlined.
+- press_390: one column, no overflow; press kit text wraps cleanly.
+- bio_1440: photo and key facts in the left 320 px column, biography in the wide right column. Card ends lower than the text (8 facts are taller than 3 paragraphs); empty space under the biography, not broken.
+- bio_390: photo, key facts, then biography; no overflow.
+- First bio render used the 16:9 `media-thumb`: the portrait photo (1021 x 1600) lost the head and hair. Switched to `media-thumb square` (mock-up class, no new rule); face and hair now visible, top of the hair flip and the drummer partly cropped.
+- No broken layout found.
+
+Additions block, new rules: `.quote blockquote + blockquote { margin-top: var(--s6); }`, `.facts dl`, `.facts dt`, `.facts dd`, `.facts dd:last-child` (the plan's "one dl rule" is four short selectors).
+
+Deviations:
+- `quote(text, cite)` puts `<cite>` INSIDE `<blockquote>`. The mock-up has `blockquote` then `cite` as siblings, so the plan's selector `.quote blockquote + blockquote` would never match. `.quote cite` styles still apply (descendant selector).
+- Quote band gets a label "What the press is saying" (live heading "What The Press Is Saying", sentence case as all labels).
+- Press cards carry kind and date for all seven (live press page shows both for all). Metal Planet date is "September 2026" (live; no day given). Metal Planet teaser on Press is the press-page text ("Ritchie Birnie highlights ..."), different from the Home teaser (home-page text); both verbatim from their live pages.
+- Link labels: live "Read Review →", "Read Article →", "Read Interview →" written as "Read review", "Read article", "Read interview" (no arrow, sentence case like Home).
+- Titles keep the live em dashes ("Album Review: Sari Schorr — Running Wild", "Sari Schorr — Running Wild" twice) and the bio key facts "Running Wild — 2026", "#1 Blues Album — Joyful Sky". Verbatim rule wins; flag for Phase 2 copy edit.
+- Press kit: the plan names "four Drive/Docs links (Press release, Press photos, Logo, Full bio)". On live `/epk` the press release is NOT a Drive link but `mailto:lee@mascotrecords.com?subject=Running%20Wild%20Press%20Materials` ("Request Materials"). Used as live. Press photos have two Drive folders on live (Hi-Res, Web); both used. So: 1 mailto + 4 Drive/Docs links.
+- Press kit box also lists the live EPK press contacts (Guy Bellamy and Wayne Terrence Dobb, Elephant Communications, UK; Lee Puddlefoot, Mascot Label Group, Europe / Label, with lee@ mailto) plus the link to `/contact/` the plan asks for. Reason: Lee is not on live Contact, so without this the label press contact would be missing from the new site.
+- Live press page intro "Running Wild will be released 9 October 2026 ..." and its "Pre-order / Pre-save" block not used (outdated, not in the plan). Live EPK tagline "Singer | Songwriter | Performer", its three pull quotes, "Read Full Bio" button on the bio section and "Quick Links" not used on Bio (not in the plan; full bio link sits in the Press kit box).
+- Bio grid: the plan says "left bio, right key facts", but `.music-cols` is `320px | 1fr`; the bio text in 320 px and the facts in the wide column would read badly. Photo and Key facts sit in the left (320 px) column, biography right. At 390 px the facts come before the biography.
+- Bio photo uses `media-thumb square`, not the default 16:9 (see visual check).
+- Bio adds a section head "Biography" (live heading) above the paragraphs.
+- Contact: two `<wbr>` in markup instead of an additions-block rule (see above).
+
+Flags:
+- **Puddlefoot:** spelled "Lee Puddlefoot" exactly as live `/epk` spells it, in one place: `src/press.njk` (Press kit box, press contacts line). Not on Bio, not on Contact. Open question 4 to Sari (Puddlefoot or Puddefoot).
+- Eternal Terror link on live is the generic `https://eternal-terror.com/reviews/`, not the article. Kept as live; Phase 2 should find the article URL.
+- Press grid has an odd count (7), last card alone at 1440/1050/780.
+
+Needs live sighting: none new (no click behaviour on Press or Bio). Drive/Docs links not opened by the agent (sharing state unknown).
