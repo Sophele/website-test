@@ -1,5 +1,5 @@
-NEXT: S11 (Collection stub and publish hook)
-LAST COMMIT: 207da08 (S9: news and contact pages, inert forms, full screenshot set); this commit = S10
+NEXT: S12 (Readme, build log summary, reference variant B, full render set)
+LAST COMMIT: 0508c5a (S10: press and bio pages from live content); this commit = S11
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -628,3 +628,50 @@ Flags:
 - Press grid has an odd count (7), last card alone at 1440/1050/780.
 
 Needs live sighting: none new (no click behaviour on Press or Bio). Drive/Docs links not opened by the agent (sharing state unknown).
+
+---
+
+## S11 Collection stub and publish hook
+
+Previous commit: 0508c5a `S10: press and bio pages from live content`
+Commit: `S11: content folders, publish hook stub, settings stub`
+
+Files: `src/content/{news,videos,photos,press,pages}/example-draft.md` (front matter `title`, `draft: true`, `publish_at: 2026-10-14T12:00:00`, one sentence body), `src/content/content.11tydata.js`, `lib/publish.js`, `src/_data/settings.json` (`{ "announcement": "" }`, unused).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.07 seconds (v3.1.6)
+$ find _site -iname '*example*'
+$ test ! -d _site/content && echo ok
+ok
+$ node -e 'import("./lib/publish.js").then(m=>console.log(m.isPublished({draft:true}), m.isPublished({draft:false})))'
+false true
+```
+
+Negative test (executed, reverted before commit): set `draft: false` in `src/content/news/example-draft.md`, built:
+
+```
+[11ty] Writing ./_site/content/news/example-draft/index.html from ./src/content/news/example-draft.md (njk)
+[11ty] Copied 32 Wrote 10 files in 0.06 seconds (v3.1.6)
+```
+
+So the hook really gates output (not vacuously empty). Reverted to `draft: true`; `grep -c 'draft: true' src/content/*/example-draft.md` = 1 in each of the five files.
+
+Side effect, local only: the negative test left `_site/content/news/example-draft/index.html` in the local, gitignored `_site/`. Deleting it was not permitted in this session (no `rm` of build output by the agent), so the verify after the revert was re-run against a FRESH output directory instead:
+
+```
+$ npx @11ty/eleventy --output=<scratchpad>/site-s11   (new, empty directory)
+[11ty] Copied 32 Wrote 9 files in 0.06 seconds (v3.1.6)
+$ find <fresh> -iname '*example*'
+$ test ! -d <fresh>/content && echo ok
+ok
+```
+
+CI builds from a clean checkout and is not affected. Locally, `npm run clean && npm run build` (by Sophie) removes the stale file; the screenshot run does not read it (page list is nav.json plus /bio/).
+
+Deviations:
+- `isPublished` reads `publish_at` and `now` with `void` so both are part of the signature already; returns `true` unless `draft === true`, as planned.
+- Computed `permalink` returns `d.permalink` when published. With no `permalink` in front matter that is `undefined`, and Eleventy then used its default (`/content/news/example-draft/`, seen in the negative test). Phase 2 should set real permalinks per collection (for example `/news/<slug>/`).
+- `layout: false` as planned, so a published entry renders bare (no base layout) until Phase 2 gives the collections layouts.
