@@ -1,5 +1,5 @@
 NEXT: Phase 2 (after merge of feat/geruest)
-LAST COMMIT: a1d5c73 (S11: content folders, publish hook stub, settings stub); this commit = S12
+LAST COMMIT: 2b7554a (S12: readme, build log summary, reference variant B, full render set); this commit = S12 follow-up (build log with final workflow run)
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -812,3 +812,24 @@ Deviations:
 - README states `npm ci && npm run dev` as two lines, plus the other scripts; deploy note wording includes "deploy job skipped until PAGES_ENABLED is set".
 
 **Sighting 3 for Sophie:** all nine pages in `docs/shots/` (`<page>_1440.jpg`, `_390.jpg`; 1050 and 780 for steps), green Action on `feat/geruest`. After that the CoS opens the PR `feat/geruest` to `main`.
+
+### S12 follow-up: final workflow run
+
+Previous commit: 2b7554a `S12: readme, build log summary, reference variant B, full render set`
+Commit: `S12: build log with final workflow run` (this file only)
+
+Verify (executed, after pushing 2b7554a):
+
+```
+$ gh run list --branch feat/geruest --limit 1
+completed	success	S12: readme, build log summary, reference variant B, full render set	Build and deploy (GitHub Pages)	feat/geruest	push	38555158878	18s	2026-10-14T11:14:19Z
+$ gh run view 38555158878 --json jobs -q '.jobs[] | "\(.name): \(.status) \(.conclusion)"'
+build: completed success
+deploy: completed skipped
+$ git ls-files docs/shots | grep -c '\.jpg$'
+36
+$ git status --short | wc -l
+       0
+```
+
+This follow-up push triggers one more run (log only, no site change); its result is not in this file.
