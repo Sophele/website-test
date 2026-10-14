@@ -1,5 +1,5 @@
-NEXT: S3 (Assets and webfonts)
-LAST COMMIT: 9718762 (S2: pages workflow, build on push and hourly, deploy gated); this commit = S2 build-log follow-up
+NEXT: S4 (Base layout and includes)
+LAST COMMIT: 9f26cd0 (S2: build log with workflow run verify); this commit = S3
 BRANCH: feat/geruest
 
 # Build log, Phase 1 "Geruest"
@@ -66,3 +66,36 @@ Flags (annotations on the run, not failures):
 - `Node.js 20 is deprecated ... actions/upload-artifact@ea165f8... forced to run on Node.js 24` (comes from inside upload-pages-artifact@v4).
 - `The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026.`
 - Deploy path is untested until Pages is switched on (plan section 8).
+
+---
+
+## S3 Assets and webfonts
+
+Previous commit: 9f26cd0 `S2: build log with workflow run verify`
+Commit: `S3: assets from mock-up, self-hosted Inter and Libre Baskerville`
+
+Verify (executed; `mockup` = NODEX `work/active/Sari/website/mockup`):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 1 file in 0.03 seconds (v3.1.6)
+$ ls _site/assets/fonts/*.woff2 | wc -l
+       6
+$ du -sh _site/assets/img
+6.1M	_site/assets/img
+$ diff mockup/css/tokens.css src/assets/css/tokens.css
+exit 0
+$ diff mockup/js/site.js src/assets/js/site.js
+exit 0
+$ diff <(head -n $(wc -l < mockup/css/site.css) src/assets/css/site.css) mockup/css/site.css
+exit 0
+```
+
+All three diffs empty. `src/assets/img`: 20 files, copied as-is (plan section 4). Copied 32 = 20 images + 3 css + 1 js + 6 woff2 + 2 licence files.
+
+Fonts (`npm run fonts:copy`, from `node_modules/@fontsource/*/files/`): inter-latin-400-normal, inter-latin-500-normal, inter-latin-600-normal, libre-baskerville-latin-400-normal, libre-baskerville-latin-700-normal, libre-baskerville-latin-400-italic (.woff2, 20 to 24 KB each). `@fontsource/inter` 5.3.0, `@fontsource/libre-baskerville` 5.3.0.
+
+Deviations:
+- The two `LICENSE` files are not in `files/` but at the package root, and both are called `LICENSE`; copied as `src/assets/fonts/LICENSE-inter.txt` and `LICENSE-libre-baskerville.txt`.
+- `site.css` additions block is appended after one blank line; empty in S3 as planned.
+- fonts.css has no `unicode-range` (plan does not ask for it; latin subset only).
