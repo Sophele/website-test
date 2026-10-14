@@ -1,4 +1,5 @@
 import { toInstant, formatBerlin } from "./lib/berlin.js";
+import { imageShortcode } from "./lib/images.js";
 
 // Sort key for front matter dates (Berlin wall clock rule, lib/berlin.js).
 const instant = (v) => {
@@ -9,6 +10,18 @@ const byDesc = (key) => (a, b) => instant(key(b)) - instant(key(a));
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
+
+  // Responsive WebP images (lib/images.js).
+  // Direct use:         {% image "/assets/img/x.jpg", "alt", sizes, class, loading %}
+  // For a macro:        {% set img = "/assets/img/x.jpg" | imageHtml("alt", sizes) %}{{ card(img) }}
+  // Macros cannot call async shortcodes, and {% set %}...{% endset %} captures
+  // of an async shortcode come out empty in Nunjucks (tested in S15), so macros
+  // get their HTML from the async filter instead.
+  eleventyConfig.addAsyncShortcode("image", imageShortcode);
+  eleventyConfig.addNunjucksAsyncFilter("imageHtml", function (src, ...args) {
+    const cb = args.pop();
+    imageShortcode.call(this, src, ...args).then((html) => cb(null, html), cb);
+  });
 
   // "31 May 2024" from a front matter date or page.date, as Berlin wall clock.
   eleventyConfig.addFilter("berlinDate", (value, style = "date") => {

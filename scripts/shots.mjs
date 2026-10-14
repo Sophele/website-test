@@ -3,18 +3,29 @@
 // nav.json plus /bio/ at four widths with Playwright Chromium, writes
 // docs/shots/<page>_<width>.jpg and docs/shots/measure.json, and prints a
 // Markdown table for BUILD-LOG.md. Run after `npm run build`.
+//
+// Options (Phase 2):
+//   --pages /a/,/b/    only these URLs instead of nav.json plus /bio/
+//   --out <dir>        output directory relative to the repo (default docs/shots)
+//   --widths 1440,390  only these widths (default 1440,1050,780,390)
+// measure.json is merged: rows for the pages and widths of this run are
+// replaced, rows of other pages stay.
 
 import http from "node:http";
 import { readFile, stat, mkdir, writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "_site");
-const OUT = path.join(ROOT, "docs", "shots");
+const { values: args } = parseArgs({
+  options: { pages: { type: "string" }, out: { type: "string" }, widths: { type: "string" } },
+});
+const OUT = path.resolve(ROOT, args.out || path.join("docs", "shots"));
 const PORT = 8731;
-const WIDTHS = [1440, 1050, 780, 390];
+const WIDTHS = args.widths ? args.widths.split(",").map(Number) : [1440, 1050, 780, 390];
 const heightFor = (w) => (w === 390 ? 844 : 900);
 
 const TYPES = {
@@ -65,6 +76,7 @@ function slugFor(url) {
 }
 
 async function pageList() {
+  if (args.pages) return args.pages.split(",").map((u) => u.trim()).filter(Boolean);
   const nav = JSON.parse(await readFile(path.join(ROOT, "src", "_data", "nav.json"), "utf8"));
   const urls = nav.map((n) => n.url);
   if (!urls.includes("/bio/")) urls.push("/bio/");
@@ -155,9 +167,20 @@ async function main() {
   }
 
   const measuredAt = new Date().toISOString();
+  // Merge with an existing measure.json: keep rows of pages/widths not in this run.
+  let previous = [];
+  try {
+    previous = JSON.parse(await readFile(path.join(OUT, "measure.json"), "utf8")).results || [];
+  } catch {
+    previous = [];
+  }
+  const key = (r) => `${r.url}|${r.width}`;
+  const fresh = new Set(results.map(key));
+  const stamped = results.map((r) => ({ ...r, measuredAt }));
+  const merged = [...previous.filter((r) => !fresh.has(key(r))), ...stamped];
   await writeFile(
     path.join(OUT, "measure.json"),
-    JSON.stringify({ measuredAt, results, skipped }, null, 2) + "\n"
+    JSON.stringify({ measuredAt, results: merged, skipped }, null, 2) + "\n"
   );
 
   const lines = [

@@ -42,11 +42,12 @@
 </article>
 {% endmacro %}
 
-{#- Back catalogue album (Music). -#}
-{% macro albumCard(img, alt, name, sub, url) %}
+{#- Back catalogue album (Music). imgHtml = finished <img> from the imageHtml
+    filter in the template (macros cannot call async shortcodes). -#}
+{% macro albumCard(imgHtml, name, sub, url) %}
 <article class="album-card">
   <a href="{{ url }}" target="_blank" rel="noopener">
-    <img src="{{ img }}" alt="{{ alt }}" loading="lazy">
+    {{ imgHtml | safe }}
   </a>
   <div class="album-name">{{ name }}</div>
   <div class="album-sub">{{ sub }}</div>

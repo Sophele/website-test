@@ -1,5 +1,5 @@
-NEXT: S15 (image pipeline)
-LAST COMMIT: 77bfa3e (S13); this commit = S14
+NEXT: S16 (design variants)
+LAST COMMIT: 0cf2be7 (S14); this commit = S15
 BRANCH: feat/sammlungen
 DESIGN DECISION: pending
 
@@ -112,6 +112,87 @@ Deviations and plan errors:
 - Three more sorted collections than the plan names (`videosByDate`, `pressByDate`, `photosByPublishAt`), for S17 to S19, same reason as `newsByDate` (no sorting in templates).
 - `page.njk` decides with a computed `pagePartial` (set in `pages.11tydata.js` by checking whether `layouts/page-<file name>.njk` exists) instead of `include ... ignore missing`, because the fallback (title row plus prose) must not render when the partial exists. Computed, not front matter, so the field contract is untouched.
 - `news.njk` label = `page.date | berlinDate` already now (S22 makes the layout final).
+
+## S15 Image pipeline
+
+Previous commit: 0cf2be7 `S14: per-collection permalinks, news and page layouts, sorted collections`
+Commit: `S15: eleventy-img pipeline, covers as webp 400/800/1600`
+
+Files: `package.json`, `package-lock.json` (devDependency `@11ty/eleventy-img` ^7.0.0, brings `sharp` 0.35.5), `lib/images.js` (new: shortcode), `eleventy.config.js` (shortcode `image` plus async filter `imageHtml`), `src/_includes/macros.njk` (`albumCard(imgHtml, name, sub, url)`), `src/index.njk` and `src/music.njk` (hero cover through the pipeline, `loading="eager"`), `src/music.njk` (four back catalogue covers), `scripts/shots.mjs` (options `--pages`, `--out`, `--widths`; measure.json merged), `docs/shots/home_*.jpg`, `music_*.jpg`, `measure.json`.
+
+Verify (executed):
+
+```
+$ npm i -D @11ty/eleventy-img
+npm warn allow-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn allow-scripts   fsevents@2.3.3 (install: (install scripts present))
+$ node -e 'import("sharp").then(s=>console.log(s.default.versions))'
+{ aom: '3.15.1', ..., vips: '8.18.7', webp: '1.6.0', ..., sharp: '0.35.5' }   (shortened here; full object printed, native binary present)
+$ npm ls @11ty/eleventy-img sharp
+sarischorr-site@1.0.0 /Users/sophieguenster/Projects/sarischorr-site
+└─┬ @11ty/eleventy-img@7.0.0
+  └── sharp@0.35.5
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.13 seconds (v3.1.6)
+$ ls _site/assets/img/opt/*.webp | wc -l
+      11
+$ grep -c 'srcset=' _site/index.html
+1
+$ grep -c 'srcset=' _site/music/index.html
+5
+$ grep -c '/assets/img/cover.jpg' _site/index.html
+0
+$ grep -c '/assets/img/cover.jpg' _site/music/index.html
+1
+$ ls -S _site/assets/img/opt | head -1
+UPnhIvkG48-1600.webp
+$ du -k _site/assets/img/opt/UPnhIvkG48-1600.webp
+440	_site/assets/img/opt/UPnhIvkG48-1600.webp
+$ ls -l _site/assets/img/opt | awk ...  (bytes, name)
+34454 5HLKgXLPRA-400.webp
+111680 5HLKgXLPRA-800.webp
+12082 ILt2DowpOG-400.webp
+27118 ILt2DowpOG-800.webp
+448512 UPnhIvkG48-1600.webp
+23914 UPnhIvkG48-400.webp
+114536 UPnhIvkG48-800.webp
+20278 b2xB4esGuT-400.webp
+47400 b2xB4esGuT-800.webp
+25302 uHvqipRHYF-400.webp
+78700 uHvqipRHYF-800.webp
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+Build duration (the comparison value for CI): first local build that generated all 11 WebP files into the empty `_site/assets/img/opt/`: `[11ty] Copied 32 Wrote 9 files in 0.36 seconds (v3.1.6)`. Cold build into a fresh directory (`npx @11ty/eleventy --output=<scratch>/site-s15`, 11 WebP written there, nothing into `_site/`): `[11ty] Copied 32 Wrote 9 files in 0.54 seconds (v3.1.6)`. Warm build (files exist, skipped): 0.13 s. Phase 1 was 0.10 s.
+
+Shots (executed, `npm run shots -- --pages /,/music/`, four widths; measure.json rows for the other pages kept):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+```
+
+Looked at `music_1440.jpg` and `home_390.jpg`: hero cover and all four back catalogue covers render (no "image(s) not loaded" note). `home_1440.jpg`/`home_390.jpg` are the variant A reference for sighting 4.
+
+Deviations and plan errors:
+- **WebP count 11, not 15.** The four back catalogue covers are 800 px wide; eleventy-img skips widths above the source, so they get 400 and 800 only (4 x 2 + cover 3 = 11). Plan section 5 describes this rule, the S15 expected value did not apply it.
+- **Largest WebP 440 KB, plan target under 300 KB: missed.** It is `cover.jpg` at 1600 px, quality 80 (default, as planned). Measured alternatives for that file with sharp: q75 342 KB, q70 310 KB, q65 290 KB. All other files are under 115 KB; for comparison the photos S16 uses at 1600/q80: 01 Sorenti 106 KB, 03 Blackham 142 KB, 05 Broeckx 293 KB. Not changed (quality is fixed in the plan); decision for the CoS: accept, or lower quality for all, or drop 1600 for the hero cover (display slot is max 420 CSS px, so a 2x screen picks the 1600 file). Still less than half of the 960 KB original.
+- **`{% set img %}{% image %}{% endset %}` does not work.** Nunjucks returns an empty string when a set-block captures an async shortcode (tested in a scratch project: captured block empty, also outside macros and loops). An async Nunjucks filter in a plain `set` works, also inside `for` loops. So there is a second entry point: `{% set img = "/assets/img/x.jpg" | imageHtml("alt", sizes) %}{{ albumCard(img, ...) }}`. Same function, same output. S18 and S22 (`photoFigure`, `newsCard`) should use the filter; the plan's capture pattern in sections 2 and 3 is wrong.
+- `outputDir` follows the Eleventy output directory (`this.eleventy.directories.output`), not a fixed `_site/assets/img/opt/`, so scratch builds with `--output` do not write into `_site/`. `urlPath` unchanged. No `sharpOptions` set (none needed).
+- Shortcode takes a fifth parameter `loading` (default `lazy`); hero covers pass `eager` (plan section 5).
+- Sizes: hero cover `(max-width: 860px) 320px, 420px` (the CSS slot), album cards `(max-width: 620px) 100vw, (max-width: 900px) 50vw, 25vw` (grid-4 steps).
+- Music "Latest music" still has the Running Wild link card with the original `cover.jpg` (lazy). Kept so the plan's count of 5 holds; S17 replaces that card with the video card.
+- `scripts/shots.mjs` got `--pages`/`--out` already in S15 (plan: S16), because S15 shoots only home and music. Added `--widths` and merging of `measure.json` so a partial run does not wipe the other pages' rows.
+- npm prints an `allow-scripts` warning for `fsevents` (optional macOS dependency, install script not run); sharp needs no install script (prebuilt binary, versions above).
 
 ---
 
