@@ -1,5 +1,5 @@
-NEXT: S25 (readme, build log summary, full render set)
-LAST COMMIT: f23638e (S23); this commit = S24
+NEXT: Phase 3 (Sveltia CMS), after merge of feat/sammlungen
+LAST COMMIT: 50557a4 (S24); this commit = S25
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -10,6 +10,49 @@ Spec: NODEX `work/active/Sari/website/bauplan-phase2-2026-10-14.md` (section 11,
 Method as in Phase 1: one step = one commit = one push to `feat/sammlungen`, `git add` with explicit paths, verify before commit, output pasted verbatim. "Executed" = run, output pasted. "Code-reviewed" = only read. Trial builds and negative tests go to a fresh scratch output directory (`<scratch>` = the agent's session scratchpad), never into `_site/`. Fresh session: `cd ~/Projects/sarischorr-site && git status && git log -1 --oneline && head -6 BUILD-LOG.md`, then continue with NEXT.
 
 ---
+
+## Phase 2 result
+
+State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run.
+
+**Pages.** A fresh build writes 68 HTML files: 67 `index.html` (8 pages: Home, Music, Tour, Videos, Photos, Press, Contact, Bio; 3 news list pages `/news/`, `/news/page/2/`, `/news/page/3/`; 36 news posts; 20 redirect pages) plus `404.html`. No variants (moved to `reference/variants/` in S24).
+
+**Collections** (published / files incl. drafts): news 36 / 42 (5 mock-up drafts + `example-draft.md`), videos 20 / 21, photos 10 / 11, press 8 / 9, pages 3 / 4 (bio, contact, press). Every folder keeps an `example-draft.md` (draft, never built).
+
+**Image pipeline.** 58 sources (36 news heroes, 6 news inline images, 10 photos, 5 covers, plus `news-roadhouse.jpg` of a draft post) -> 152 WebP files, 13 MB, in a fresh build; 148 of them are referenced by pages, the other 4 come from draft posts (see S24 flag). 8 files are above the 300 KB target of S15, all at full source width: seven news heroes at 1280/1500 px (largest `WWhUy-9n-X-1500.webp`, 740 KB, the `power-play-magaine` magazine scan; 704 KB is in the same post) and the unreferenced draft cover at 1600 (440 KB). Photos and covers are all below 300 KB. Not changed (quality fixed by the plan); flag for Phase 4: lower quality or cap the width of news heroes. Build duration: local fresh build (pipeline writes everything) 5.72 s, warm 0.27 s (Phase 1: 0.10 s); GitHub Action `build` job 36 s for the S24 push (whole run 40 s, `npm ci` included, sharp from the prebuilt binary), S25 run in the S25 follow-up.
+
+**Redirects.** `check:redirects`: `103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled`; 20 redirect pages in the build (19 from the sitemap + `/store`).
+
+**Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, album band below with its own heading); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
+
+**Tests.** `test:publish` 12 ok, 0 failed. Full screenshot set in `docs/shots/` (9 pages x 4 widths), `scrollWidth == viewport` everywhere.
+
+**Needs live sighting** (not provable by build or screenshot):
+- News pagination links (Newer / Older) and the post links, clicked in a browser.
+- Redirect pages: meta refresh actually jumps (they point at the absolute `https://www.sarischorr.com/...` targets, so on a preview host they leave the preview).
+- `/news/tag/Game+Releases` and `/news/tag/Hot+Take`: whether GitHub Pages maps `+` to the directory with a literal `+` (Phase 5, with the domain).
+- 404 page on GitHub Pages (served only once Pages is on, Phase 5).
+- `/newsletter` -> `/#newsletter`: lands on the newsletter band on Home.
+- Mobile photo heroes on a real phone: sharpness of the zoomed images (`sizes="100vw"`, see S24) and faces in frame on other phone widths than 390.
+- Click-to-play videos and the Bandsintown tour list (as Phase 1).
+
+**Flags for Phase 3 (Sveltia CMS):**
+- Config values (plan section 10): one folder collection per `src/content/<name>`, `format: YYYY-MM-DDTHH:mm:ss` for `publish_at` and `date`, `picker_utc: false` (Berlin wall clock, no offset), `media_folder: src/assets/img/uploads`, `pages` as a file collection (bio, contact, press), preview templates.
+- Contact is structured, not prose (CoS correction 1): `contacts` needs a `list` widget with `group`, `territory`, `company`, `person`, `email`, `phone`, `url`, `address`, plus the optional `url_label` and `note` from S19b.
+- Press: optional `title` (CoS correction 2).
+- A new hero photo chosen in the CMS (Press, Bio `hero_image`) gets the default focal point; for a good crop it needs an entry in `src/_data/heroFocus.json` (code, not CMS).
+- Optional fields Sophie may want (plan section 10): `group` for videos, nothing else open.
+- Old news heroes are partly small: `sari-sells-out-london` is 273 px wide (no srcset, upscaled); replace in the CMS when Sari has time.
+- Home feature video meta line is fixed text "Official video, from Running Wild" (S17); fine while the feature is from Running Wild.
+
+**Content questions for Sari** (from S18, S21, S22; none blocks anything):
+- News: keep all 36 old posts or archive some (plan question 5)? Newest post is from 31 May 2024.
+- `ill-be-moving-on` lost its 37-second Squarespace-hosted video (no public URL): re-upload to YouTube or leave out?
+- `rnr-magazine`, `power-play-magaine`, `fireworks-magazine`: empty teaser; `rnr-magazine` and `fireworks-magazine` have no body text (only the magazine scan).
+- Four posts carry Squarespace demo tags (`Announcements`, `Game Releases`, `Hot Take`, `News`), and three inline images have demo alt texts: drop them?
+- 21 posts without a Squarespace excerpt repeat their first paragraph as the lede: write teasers, or drop the lede when it equals the start of the body (code, one line)?
+- Photos: year of each photo unknown (`year` empty), new tour photos and credits (plan question 6).
+- Em-dashes in live texts (press titles, key facts, old posts) kept verbatim; clean up when Sari edits them.
 
 ## S13 Publish hook with Europe/Berlin and test matrix
 
@@ -1179,6 +1222,71 @@ Deviations and plan errors:
 - Hero focus data in `src/_data/heroFocus.json` is my addition (plan: none). Without it, Press and Bio (images from content) would have no per-photo focal point.
 - `src/variants/` is now an empty directory on disk (git does not track it; not removed, plan rule 5). Eleventy ignores it.
 - Flag: a fresh build still writes `UPnhIvkG48-1600.webp` (the cover at 1600, unreferenced). Source: the draft post `src/content/news/draft-running-wild-album-announcement.md` (`draft: true`) uses `cover.jpg` as its image; Eleventy renders unpublished templates (it only skips writing them), so the news layout still runs the pipeline for its hero. Harmless (one unused file); it disappears when the draft is published or its image changes.
+
+## S25 Wrap-up and sighting 6
+
+Previous commit: 50557a4 `S24: design rollout (home B, photo heroes on tour, videos, press, bio, mobile stacked)`
+Commit: `S25: readme, build log summary, tour lede from settings, full render set`
+
+Files: `README.md` (intro, Phase 2 plan link, scripts `test:publish`, `check:redirects`, `migrate:news` with the note that it only works while Squarespace is online, new section "Content": five collections, link to the field list in the plan, publish rule, `publish_at` as Europe/Berlin wall clock without offset, images, redirects; folder map extended), `src/content/pages/press.md` ("Lee Puddlefoot" -> "Lee Puddefoot", Sophie 15.10., answer to open question 4), `BUILD-LOG.md` ("Phase 2 result" above S13, this block, header), `docs/shots/press_*.jpg`, `measure.json` (full run; only Press changed).
+
+`tourLede` from settings: already in place since S24 (`src/tour.njk` hero `lede: settings.tourLede`; `settings.json` has carried `tourLede` since S16). No change in S25.
+
+Spelling: `Puddlefoot` appeared once in `src/` (press kit box of `press.md`). `reference/live-2026-10-14/epk.html` still has "Lee Puddlefoot": that is the frozen live HTML and stays verbatim.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/site-s25
+[11ty] Copied 74 Wrote 68 files in 5.72 seconds (84.1ms each, v3.1.6)
+$ find <scratch>/site-s25 -name index.html | wc -l
+      67
+$ test -f <scratch>/site-s25/404.html && echo ok
+ok
+$ find <scratch>/site-s25 -name '*.html' | wc -l
+      68
+$ find <scratch>/site-s25 -name index.html -exec grep -l 'http-equiv="refresh"' {} + | wc -l
+      20
+$ find <scratch>/site-s25/news -mindepth 2 -name index.html -not -path '*/page/*' -not -path '*/tag/*' | wc -l
+      36
+$ ls <scratch>/site-s25/assets/img/opt/*.webp | wc -l
+     152
+$ ls <scratch>/site-s25/assets/img/opt | sed 's/-[0-9]*\.webp$//' | sort -u | wc -l
+      58
+$ du -sh <scratch>/site-s25 <scratch>/site-s25/assets/img/opt
+ 32M	<scratch>/site-s25
+ 13M	<scratch>/site-s25/assets/img/opt
+$ npm run build
+[11ty] Copied 74 Wrote 68 files in 0.27 seconds (v3.1.6)
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+$ npm run check:redirects 2>/dev/null | tail -1
+103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled
+$ grep -rc 'Puddlefoot' src/ | grep -v ':0'
+$ grep -c 'Puddefoot' _site/press/index.html
+1
+```
+
+Page arithmetic: 67 `index.html` = 8 pages (Home, Music, Tour, Videos, Photos, Press, Contact, Bio) + 3 news lists + 36 posts + 20 redirects + 0 variants; with `404.html` 68 HTML files, which is also the "Wrote 68 files". This equals the plan's 67.
+
+Unreferenced WebP files in the fresh build (each file name checked with `grep -rl -e <name>` against the HTML): `UPnhIvkG48-1600.webp` (cover at 1600) and `lN_N3PLXoF-{400,800,1200}.webp` (`news-roadhouse.jpg`), both only from draft news posts (S24 flag). 152 - 4 = 148 referenced.
+
+Shots (executed, `npm run shots`, full set): all 36 rows `ok yes`, `scrollWidth == viewport` (table identical in form to S24; the only changed images are `press_*.jpg`, from the spelling fix).
+
+```
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+```
+
+Action: result of the push of this commit in "S25 follow-up" below (second, log-only commit, plan rule 1).
+
+Deviations and plan errors:
+- Plan S25 asks to add `tourLede` in S25; S24 already did it with the Tour hero (see above).
+- Plan section 10 lists "Contact as prose" as a Phase 3 flag; obsolete since CoS correction 1 (Contact cards from `contacts`). Not carried over.
+- Puddlefoot flag (plan question 4) closed: spelling fixed, not in the Phase 2 result any more.
+- Plan verify `head -6 BUILD-LOG.md` = `NEXT: Phase 3 (after merge)`; the header uses the brief's wording `NEXT: Phase 3 (Sveltia CMS), after merge of feat/sammlungen`.
 
 ---
 

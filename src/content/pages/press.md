@@ -13,4 +13,4 @@ publish_at: "2026-10-14T12:00:00"
 
 **Full bio.** [Read the full bio](https://docs.google.com/document/d/1ImdfOwYjGh-sqGGSilvozmr3EVcFmyg8/edit?usp=drivesdk&ouid=117675986677121407477&rtpof=true&sd=true), or the short version on the [Bio page](/bio/).
 
-**Press contacts.** UK: Guy Bellamy and Wayne Terrence Dobb, Elephant Communications. Europe / Label: Lee Puddlefoot, Mascot Label Group ([lee@mascotrecords.com](mailto:lee@mascotrecords.com)). All contacts on the [Contact page](/contact/).
+**Press contacts.** UK: Guy Bellamy and Wayne Terrence Dobb, Elephant Communications. Europe / Label: Lee Puddefoot, Mascot Label Group ([lee@mascotrecords.com](mailto:lee@mascotrecords.com)). All contacts on the [Contact page](/contact/).
