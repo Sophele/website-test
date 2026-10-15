@@ -46,7 +46,7 @@ All editable content lives in Markdown files with front matter under `src/conten
 | press | `src/content/press/` | no own pages; Press and Home read them |
 | pages | `src/content/pages/` | the fixed pages `bio.md`, `contact.md`, `press.md`, `epk.md` at `/<name>/` (`epk` is hidden: `noindex`, not in nav, not linked) |
 
-The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts). Templates use no other fields. Each folder has an `example-draft.md` (never built) showing the fields.
+The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts), and the S28 news field `image_position` (Phase 3 CMS field: text, optional; CSS `object-position` of the card crop, e.g. `"50% 10%"`, default `50% 30%`; rendered as an inline style on the card and post hero image only when set). Templates use no other fields. Each folder has an `example-draft.md` (never built) showing the fields.
 
 Publish rule: an entry is published when `draft` is not `true` and its `publish_at` is in the past; anything else produces no page and does not appear in any list. `publish_at` is Europe/Berlin wall clock, no offset (`"2026-10-14T12:00:00"` means noon in Berlin, summer or winter time); write it as a quoted string. The hourly Action build (once Pages is on) makes scheduled entries appear.
 

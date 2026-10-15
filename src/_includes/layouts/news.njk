@@ -12,6 +12,9 @@ layout: layouts/base.njk
   <div class="wrap">
     {%- if image %}
     {%- set heroImg = image | imageHtml(image_alt or title, "(max-width: 1200px) 100vw, 1200px", "", "eager") %}
+    {#- S28: optional image_position, inline only when set (no visual effect while
+        .post-hero img is uncropped; there for a later cropped hero). #}
+    {%- if image_position %}{% set heroImg = heroImg | replace('<img ', '<img style="object-position: ' + image_position + '" ', 1) %}{% endif %}
     <div class="post-hero">
       {{ heroImg | safe }}
     </div>

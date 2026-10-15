@@ -1,5 +1,5 @@
-NEXT: S28 (news card image focus), then S29 (home hero press photo), on feat/epk
-LAST COMMIT: 65b1646 (S26); this commit = S27
+NEXT: S29 (home hero press photo), on feat/epk
+LAST COMMIT: a65bf9e (S27); this commit = S28
 BRANCH: feat/epk
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -1436,6 +1436,76 @@ deploy: skipped
 ```
 
 Deviations: none beyond S26 (the `/epk` removal moved there).
+
+## S28 News card image focus (default and per-post override)
+
+Change request by Sophie, 15.10. (seen on `/news/` at 1440 px: the first two cards cut the heads off).
+
+Previous commit: a65bf9e `S27: epk redirects updated, sitemap check`
+Commit: `S28: news card image focus (default and per-post override)`
+
+Files: `src/assets/css/site.css` (`.news-card > img { object-position: 50% 30%; }` after the S22 news rules), `src/_includes/macros.njk` (`newsCard`: inline `style="object-position: ..."` on the card image when `image_position` is set), `src/_includes/layouts/news.njk` (same on the post hero image), `src/content/news/news.11tydata.js` (field documented as a Phase 3 CMS field: string, optional), `README.md` (Content section: `image_position`), `src/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md` (`image_position: "50% 15%"`), `src/content/news/sari-sells-out-london.md` (`image_position: "50% 0%"`), `docs/shots/news_{1440,390}.jpg`, `docs/shots/measure.json`.
+
+Generic: default for every card = `50% 30%` (was the browser default `50% 50%`); any post can override with `image_position` (CSS `object-position` syntax, x then y). The override is written only when set; the inline style goes on the `<img>` from `imageHtml` (string replace of the first `<img `).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 74 Wrote 68 files in 0.28 seconds (v3.1.6)
+$ grep -c 'object-position' _site/news/index.html
+2
+$ grep -o '<img style="object-position[^"]*"' _site/news/index.html
+<img style="object-position: 50% 15%"
+<img style="object-position: 50% 0%"
+$ grep -c 'object-position' _site/index.html
+2
+$ grep -o '<img style="object-position[^"]*"' _site/news/sari-sells-out-london/index.html _site/news/joyful-sky-in-concert-dvd-amp-blu-ray/index.html
+_site/news/joyful-sky-in-concert-dvd-amp-blu-ray/index.html:<img style="object-position: 50% 15%"
+_site/news/sari-sells-out-london/index.html:<img style="object-position: 50% 0%"
+$ grep -c '&lt;img' _site/news/index.html
+0
+$ grep -c '.news-card > img { object-position: 50% 30%; }' src/assets/css/site.css
+1
+$ grep -rl 'image_position' src/content/news
+src/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md
+src/content/news/sari-sells-out-london.md
+src/content/news/news.11tydata.js
+$ grep -c 'object-position' _site/news/page/2/index.html
+0
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run check:redirects
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ npm run shots -- --pages /news/ --widths 1440,390
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+```
+
+`object-position` count on `/news/` = 2 (the two overrides; the default lives in the CSS file). Home also shows both posts among its three news cards, so `_site/index.html` has the same 2.
+
+Looked at `news_1440.jpg` and `news_390.jpg` (top crops and the full 1440 page):
+- 1440, Joyful Sky (left): Robin Trower's head, hair and mouth fully inside the frame; the DVD title lettering at the very top (top line of the cover) is cut, the "ROBIN TROWER / featuring SARI SCHORR" lines are in.
+- 1440, Sari Sells Out London (right): at `50% 0%` Sari's head is fully inside, hair top touches the upper edge, face and mic clear. 0% is enough, no better value needed. The image is upscaled (273 px source, S24/S25 flag) and looks soft, unchanged by this step.
+- 390: both heads fully inside, same picture.
+- Other cards: no face cut by the new default seen on page 1 at 1440 (the crops move up a little; text-only covers like "BURN" and "#1 Blues Album" still read).
+
+Action of the S27 push (executed):
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S27: epk redirects updated, sitemap check	Build and deploy (GitHub Pages)	feat/epk	push	38718688079	32s	2026-10-15T10:13:11Z
+$ gh run view 38718688079 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
+
+Deviations and notes:
+- **First build escaped the overridden card images** (`&lt;img style=...` as text): in `{{ a if cond else b | safe }}` the `safe` filter binds only to `b`. Fixed with parentheses around the whole conditional; `grep -c '&lt;img'` = 0 above.
+- The post hero (`.post-hero img`) is not cropped (`width: auto`, `max-height: 75vh`, no `object-fit`), so the inline `object-position` there has no visible effect today; it is written as asked, ready for a cropped hero.
+- Home shots not re-taken in this step (S29 re-shoots Home at all widths).
 
 ---
 

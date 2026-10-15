@@ -84,7 +84,8 @@
 {%- set d = item.data %}
 <article class="news-card">
   {%- if imgHtml %}
-  {{ imgHtml | safe }}
+  {#- S28: optional image_position overrides the CSS default (50% 30%). #}
+  {{ ((imgHtml | replace('<img ', '<img style="object-position: ' + d.image_position + '" ', 1)) if d.image_position else imgHtml) | safe }}
   {%- endif %}
   <div class="news-body">
     <div class="news-date">{{ d.date | berlinDate }}</div>

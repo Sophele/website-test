@@ -7,6 +7,7 @@ draft: false
 teaser: "Joyful Sky In Concert available on DVD and Blue Ray"
 image: /assets/img/news/joyful-sky-in-concert-dvd-amp-blu-ray/hero.jpg
 image_alt: "Joyful Sky In Concert DVD & Blu-Ray"
+image_position: "50% 15%"
 ---
 > “I’ve worked with some great vocalists over the years, but working with Sari Schorr and her expressive vocal range has inspired me to write a new album just for her voice.”
 
