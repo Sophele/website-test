@@ -63,3 +63,12 @@
   <cite>{{ cite }}</cite>
 </blockquote>
 {% endmacro %}
+
+{#- One photo in the .photo-grid masonry (Photos). imgHtml = finished <img>
+    from the imageHtml filter; year is shown only when set. -#}
+{% macro photoFigure(item, imgHtml) %}
+<figure class="photo-item">
+  {{ imgHtml | safe }}
+  <figcaption class="photo-caption">Photo: {{ item.credit }}, {{ item.title }}{% if item.year %}, {{ item.year }}{% endif %}</figcaption>
+</figure>
+{% endmacro %}

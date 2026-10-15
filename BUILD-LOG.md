@@ -1,5 +1,5 @@
-NEXT: S18 (photos collection)
-LAST COMMIT: 844debf (S16b); this commit = S17
+NEXT: S19 (press collection, fixed pages bio, contact, press)
+LAST COMMIT: 8a210cd (S17); this commit = S18
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -433,6 +433,80 @@ Deviations and notes:
 - Home keeps its section label "Official video" and card meta "Official video, from Running Wild" as fixed text; the H2 and the video come from the newest `featured` entry. If a future featured video is not from Running Wild, that meta line is wrong; S22 can switch it to `description`.
 - `src/variants/home-b.njk` still has the hard-coded Cool Hand Rider card (variants are frozen copies; S24 builds the real Home B from `index.njk`).
 - "Live at New Morning, Paris" keeps the Phase 1 meta "2025" (the show date per thumbnail is 24 Nov 2025, published 17 Jan 2026), so it sorts first in Live by publish date.
+
+## S18 Photos collection
+
+Previous commit: 8a210cd `S17: videos collection (20 entries), videos/music/home read from it`
+Commit: `S18: photos collection (10 entries), photos page from it`
+
+Files: `src/content/photos/*.md` (10 new, file name = photo file name without number, e.g. `weyfest-sorenti.md`), `src/_includes/macros.njk` (new `photoFigure(item, imgHtml)`), `src/photos.njk` (grid from `collections.photosByPublishAt`, only `set == "Live"`, image via the `imageHtml` filter with `sizes "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw"`), `docs/shots/photos_*.jpg`, `docs/shots/measure.json`.
+
+Fields per entry: `title` (place, e.g. "Weyfest Festival, UK"), `image`, `alt` (Phase 1 alt, entities written as characters: "Môles", "Montbéliard"), `credit`, `set: Live`, `download_ok: false`, `draft: false`, `publish_at` staggered from `"2026-10-14T12:00:00"` (01) down to `"2026-10-14T11:51:00"` (10), one minute per index. `year` omitted (unknown; the caption shows it only when set; question for Sari). Caption = "Photo: <credit>, <title>", every caption identical to Phase 1 (Nunjucks escapes `&` to `&amp;` as Phase 1 had it).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.90 seconds (v3.1.6)
+$ grep -c '<figure' _site/photos/index.html
+10
+$ grep -c 'srcset=' _site/photos/index.html
+10
+$ grep -c 'Photo: ' _site/photos/index.html
+20
+$ grep -c 'photo-caption">Photo: ' _site/photos/index.html
+10
+$ git show HEAD:src/photos.njk | grep -c 'Photo: '
+20
+$ grep -o 'photo-caption">[^<]*' _site/photos/index.html
+photo-caption">Photo: Gerald Sorenti, Weyfest Festival, UK
+photo-caption">Photo: Hofsteenge, Grollo, Netherlands
+photo-caption">Photo: Rob Blackham, Alford Rock &amp; Blues, Alford, UK
+photo-caption">Photo: Hofsteenge, Grollo, Netherlands
+photo-caption">Photo: Alain Broeckx, Hook Rock &amp; Blues, UK
+photo-caption">Photo: Michel Petit, Atelier des Môles, Montbéliard, France
+photo-caption">Photo: Charlie Cooper, Alford Rock &amp; Blues Festival, UK
+photo-caption">Photo: Gilles Gauthier, Jazz Club Etoile, Paris, France
+photo-caption">Photo: Michel Petit, Atelier des Môles, Montbéliard, France
+photo-caption">Photo: Frank Nielsen, Godset, Kolding, Denmark
+$ npx @11ty/eleventy --output=<scratch>/site-s18-before     (at HEAD 8a210cd, before the S18 changes)
+[11ty] Copied 32 Wrote 12 files in 0.74 seconds (v3.1.6)
+$ ls <scratch>/site-s18-before/assets/img/opt/*.webp | wc -l
+      16
+$ npx @11ty/eleventy --output=<scratch>/site-s18
+[11ty] Copied 32 Wrote 12 files in 1.63 seconds (135.7ms each, v3.1.6)
+$ ls <scratch>/site-s18/assets/img/opt/*.webp | wc -l
+      40
+$ ls <scratch>/site-s18/assets/img/opt/ | grep -v -- '-400\|-800\|-1600'
+LhKPOUULMD-1066.webp
+NGQ80xwAU0-1066.webp
+RcqLiy5JKE-1021.webp
+$ ls _site/assets/img/opt/*.webp | wc -l
+      41
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+WebP arithmetic (fresh build): 16 before S18. The ten photos give 30 files: seven landscape sources 1600 px wide x 3 (400/800/1600) = 21, three portrait sources (07 and 10 at 1066 px, 08 at 1021 px) x 3 (400/800/<source width>) = 9. Photos 01 and 03 were already in the build at all three widths (S16 variants; Home B hero) and hash to the same files, so 6 are shared: 16 + 30 - 6 = 40. `_site/` shows 41 = 40 + the stale `UPnhIvkG48-1600.webp` from S15 (unreferenced, see S16b).
+
+Shots (executed, `npm run shots -- --pages /photos/`):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+```
+
+Looked at `photos_1440.jpg` and `photos_390.jpg`, and compared 1440 with the S12 shot from HEAD (`git show HEAD:docs/shots/photos_1440.jpg`): same order, same three-column masonry, same captions, all ten images load, no distortion (`width`/`height` attributes plus the global `img { height: auto }`). 390: one column, all ten in order.
+
+Deviations and plan errors:
+- **Plan verify `grep -c 'Photo: '` = 10 is wrong.** The alt texts (kept as Phase 1, as the plan asks) also contain "Photo: ", and each `<img>` is on its own line, so the line count is 20, the same as Phase 1 (20 at HEAD). Counted captions instead: `photo-caption">Photo: ` = 10.
+- **Plan WebP expectation 45 (15 + 30) is wrong.** The base after S16b is 16 in a fresh build, not 15, and photos 01 and 03 were already processed in S16, so 6 of the 30 are shared. Fresh build: 40 (arithmetic above).
+- `publish_at` index: 01 = 12:00:00 (index 0), 10 = 11:51:00. Values quoted strings, Berlin wall clock as per the contract.
+- Seen in the shots, not changed (pre-existing since Phase 1, identical in the S12 shot): every photo sits inset in its column by the browser default `figure` margin (40 px left and right), so at 1440 the images are about 280 px in a 370 px column and at 390 they do not use the full width. A one-line CSS fix (`.photo-item { margin: 0 0 var(--s5); }`) belongs to a design pass (S24 or sighting 5), not to a content step.
 
 ---
 
