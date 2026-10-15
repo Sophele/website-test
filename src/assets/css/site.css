@@ -1275,3 +1275,5 @@ p { margin: 0 0 var(--s4); }
   .epk-album { grid-template-columns: 1fr; }
   .epk-album img { max-width: 320px; }
 }
+/* S30: Home hero meta line breaks at the middle dot, not inside a half. */
+.hero-meta span { white-space: nowrap; }

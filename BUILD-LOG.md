@@ -1,5 +1,5 @@
 NEXT: Phase 3 (Sveltia CMS), after merge of feat/epk
-LAST COMMIT: e35fa01 (S29); this commit = S29 follow-up (Action result)
+LAST COMMIT: 22af93a (S29 follow-up); this commit = S30
 BRANCH: feat/epk
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -13,7 +13,7 @@ Method as in Phase 1: one step = one commit = one push to `feat/sammlungen`, `gi
 
 ## Phase 2 result
 
-State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run. Change requests of 15.10. on branch `feat/epk` (S26 EPK page, S27 EPK redirects, S28 news card image focus, S29 Home hero photo) follow S25.
+State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run. Change requests of 15.10. on branch `feat/epk` (S26 EPK page, S27 EPK redirects, S28 news card image focus, S29 Home hero photo, S30 hero = album announcement) follow S25.
 
 **Pages.** A fresh build writes 68 HTML files: 67 `index.html` (9 pages: Home, Music, Tour, Videos, Photos, Press, Contact, Bio, EPK; 3 news list pages `/news/`, `/news/page/2/`, `/news/page/3/`; 36 news posts; 19 redirect pages) plus `404.html`. No variants (moved to `reference/variants/` in S24). EPK (`/epk/`, hidden: not in nav, not linked, noindex) added 15.10. on Sophie's request (S26, branch `feat/epk`); it replaced the `/epk` redirect page (20 -> 19), so the file count stays 68.
 
@@ -23,7 +23,7 @@ State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after 
 
 **Redirects.** `check:redirects`: `103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled` (since S26/S27: `/epk` is a page; `/epk1`, `/epk-uk`, `/epk-france`, `/epk-france-english` point to `/epk/`); 19 redirect pages in the build (18 from the sitemap + `/store`).
 
-**Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, since S29 the Running Wild press photo by Al Donati, 15.10.; album band below with its own heading); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
+**Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, since S29 the Running Wild press photo by Al Donati, 15.10.; album band below with its own heading, since S30 merged into the hero, no wordmark); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
 
 **Tests.** `test:publish` 12 ok, 0 failed. Full screenshot set in `docs/shots/` (9 pages x 4 widths), `scrollWidth == viewport` everywhere.
 
@@ -1606,6 +1606,68 @@ deploy: skipped
 ```
 
 Image pipeline after S29: 155 WebP files in a fresh build (Phase 2 result: 152; +3 for the new Home hero, 59 sources).
+
+## S30 Home hero without wordmark, album announcement merged into hero
+
+Change request by Sophie, 15.10. (after looking at localhost).
+
+Previous commit: 22af93a `S29 follow-up: action result in build log`
+Commit: `S30: home hero without wordmark, album announcement merged into hero`
+
+Files: `src/index.njk` (wordmark `<img class="hero-photo-wordmark">` removed from the hero; hero text block now: label "New album", H1 "Running Wild", `.hero-meta` "Out now in Europe · 30 October 2026 in the USA", `.hero-credit` "Provogue Records / Artone Label Group", buttons Stream the album / Buy now / Explore the album with the old links; album band `<section class="band album-band" id="album">` with the cover removed), `src/assets/css/site.css` (`.hero-meta span { white-space: nowrap; }`: at 390 the meta line broke inside "in the / USA", now it breaks at the dot), `docs/shots/home_{1440,1050,780,390}.jpg`, `docs/shots/measure.json`.
+
+The cover stays on Music (and on the EPK page); video, press, news bands on Home unchanged. `.hero-meta` and `.hero-credit` already had on-ink colours from the Phase 1 album hero, so no new rules apart from the nowrap. Selectors: wordmark class `hero-photo-wordmark`, band selector `id="album"` / `.album-band`. No link in `src/` pointed to `#album`. Left in `site.css` unused: `.hero-photo-wordmark`, `.album-band*`, `.hero-album-grid` (the last is also used by nothing else now); harmless, removable in Phase 4. `docs/shots/home_1440_bw.jpg` kept as is (photo treatment comparison from S29, old layout with wordmark).
+
+`reference/variants/home-b.njk` not changed: it is the frozen sighting-4 variant (old photo, wordmark, album band with cover and its own markup), not trivially the same markup.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 75 Wrote 68 files in 0.22 seconds (v3.1.6)
+$ grep -c 'hero-photo-wordmark' _site/index.html
+0
+$ grep -n 'logo-white.png' _site/index.html | cut -c1-90
+219:          <img src="/assets/img/logo-white.png" alt="Sari Schorr" width="650" height="
+$ grep -c 'Out now in Europe' _site/index.html
+1
+$ grep -c 'id="album"' _site/index.html
+0
+$ grep -c 'album-band' _site/index.html
+0
+$ grep -c 'Explore the album' _site/index.html
+1
+$ grep -c 'Stream the album' _site/index.html
+1
+$ grep -c 'Provogue Records / Artone Label Group' _site/index.html
+1
+$ grep -rl '#album' src _site --include='*.njk' --include='*.md' --include='*.json' --include=index.html | wc -l
+       0
+$ npx @11ty/eleventy --output=<scratch>/site-s30
+[11ty] Copied 75 Wrote 68 files in 3.85 seconds (56.7ms each, v3.1.6)
+$ ls <scratch>/site-s30/assets/img/opt/*.webp | wc -l
+     155
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run check:redirects
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ npm run shots -- --pages /
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+```
+
+`logo-white.png` = 1: the footer wordmark (line 219), not the hero. WebP count unchanged at 155 (the cover's 400/800 files are still used by the EPK page).
+
+Looked at `home_1440.jpg`, `home_780.jpg`, `home_390.jpg` (top crops):
+- 1440: no wordmark; text block starts with "New album" below the chin line, left of the face; H1, meta, label line and buttons over hair, vest and arm. Face fully free, text readable. Directly below the hero comes "On tour".
+- 780: the block is taller relative to the hero but the label still sits below the chin, left of the face; no min-height or gradient change needed.
+- 390: stacked, photo on top, text on ink below; meta line on two lines, breaking after the dot. No overflow.
+
+Deviations: none in content. The nowrap rule is my addition (see Files).
 
 ---
 
