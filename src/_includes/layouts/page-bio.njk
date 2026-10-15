@@ -1,0 +1,28 @@
+{#- Bio page partial (src/content/pages/bio.md via layouts/page.njk).
+    Title row (S24 turns it into the photo hero), hero_image as a wide 16:9
+    media-thumb above the text, Markdown body (biography + "Key facts" list)
+    in .prose. Alt text of the hero comes from the photos collection entry
+    with the same image (pages have no alt field), else "Sari Schorr". -#}
+{% from "macros.njk" import titleRow %}
+{{ titleRow("About", title, "") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose">
+      {%- if hero_image %}
+      {%- set heroPhoto = collections.photos | whereEq("data.image", hero_image) | first %}
+      {%- set heroImg = hero_image | imageHtml(heroPhoto.data.alt if heroPhoto else "Sari Schorr", "(max-width: 860px) 100vw, 72ch", "", "eager") %}
+      <div class="media-thumb bio-thumb">
+        {{ heroImg | safe }}
+      </div>
+      {%- endif %}
+      <div class="section-head">
+        <h2 class="section-title">Biography</h2>
+        <div class="rule"></div>
+      </div>
+      {{ content | safe }}
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

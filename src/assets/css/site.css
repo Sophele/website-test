@@ -1210,3 +1210,9 @@ p { margin: 0 0 var(--s4); }
   }
   .hero-page--overlay .wrap { padding-block: 40px 34px; }
 }
+
+/* S19: press kit body from pages/press.md renders plain <p>; same look as the
+   Phase 1 .press-box .lede paragraphs. */
+.press-box-body p { color: var(--muted-on-ink); max-width: 62ch; }
+/* S19: Bio hero_image as a wide 16:9 thumb above the text, anchored at the top. */
+.bio-thumb img { object-position: top; }

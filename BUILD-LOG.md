@@ -1,5 +1,5 @@
-NEXT: S19 (press collection, fixed pages bio, contact, press)
-LAST COMMIT: 8a210cd (S17); this commit = S18
+NEXT: S20 (news migration script)
+LAST COMMIT: ee68a72 (S18); this commit = S19
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -507,6 +507,121 @@ Deviations and plan errors:
 - **Plan WebP expectation 45 (15 + 30) is wrong.** The base after S16b is 16 in a fresh build, not 15, and photos 01 and 03 were already processed in S16, so 6 of the 30 are shared. Fresh build: 40 (arithmetic above).
 - `publish_at` index: 01 = 12:00:00 (index 0), 10 = 11:51:00. Values quoted strings, Berlin wall clock as per the contract.
 - Seen in the shots, not changed (pre-existing since Phase 1, identical in the S12 shot): every photo sits inset in its column by the browser default `figure` margin (40 px left and right), so at 1440 the images are about 280 px in a 370 px column and at 390 they do not use the full width. A one-line CSS fix (`.photo-item { margin: 0 0 var(--s5); }`) belongs to a design pass (S24 or sighting 5), not to a content step.
+
+## S19 Press collection and the three fixed pages
+
+Previous commit: ee68a72 `S18: photos collection (10 entries), photos page from it`
+Commit: `S19: press collection (8), pages collection (bio, contact, press) with layouts`
+
+Files: `src/content/press/*.md` (8 new: `metal-planet-music`, `jace-media-music`, `eternal-terror`, `myglobalmind`, `earplugged`, `blues-rock-review`, `metaltalk`, `sonicabuse`), `src/content/pages/bio.md`, `contact.md`, `press.md` (new), `git mv src/{bio,contact,press}.njk src/_includes/layouts/page-{bio,contact,press}.njk` (then rebuilt as partials, front matter removed), `src/_includes/layouts/page.njk` (`ifAsync`, see below), `src/_includes/macros.njk` (new `pressCard(item, label)`; the Phase 1 positional macro renamed `pressCardStatic`), `src/index.njk` and `src/variants/home-b.njk` (import `pressCardStatic as pressCard`, nothing else changed; Home switches to the collection in S22), `eleventy.config.js` (collection `pressFeaturedHome`, filter `whereEq`), `src/assets/css/site.css` (`.press-box-body p`, `.bio-thumb img`), `docs/shots/{press,bio,contact}_*.jpg`, `measure.json`.
+
+Press entries (CoS correction 2 applies): `title` = card headline of the Phase 1 Press page (SonicAbuse: of the Home card), `quote` only where a quote exists (Jace, Metal Planet, MyGlobalMind), `source`, `author` (Ritchie Birnie, Glen Parkes), `url`, `date`, `featured_home: true` for Jace, Metal Planet, MyGlobalMind, `draft: false`, `publish_at` = `date`. Body = the Phase 1 teaser, verbatim (straight apostrophes, curly quotes around "Mr. In The Middle" as in Phase 1). Date flag: Metal Planet has only "September 2026" on the Phase 1 card, entered as `2026-09-01`.
+
+`pressCard(item, label)`: chip = `author` if set; `source · date | berlinDate`; heading = `title`, else the quote in quotation marks; teaser = Markdown body as plain text (`striptags`); link label `label or "Read article"`. Quote band = `collections.pressFeaturedHome` (featured_home and quote, newest three by `date`). Press kit box = body of `press.md` in `.press-box-body`; external Markdown links get `target="_blank" rel="noopener"` in the partial (as Phase 1).
+
+Contact (CoS correction 1): `contact.md` front matter `contacts` = 11 entries with `group`, `territory`, `company`, `person`, `email`, `phone`, `url`, `address`, carrying every value of the Phase 1 `contact.njk` (three top cards and the seven `booking` items). Body = the lede. `page-contact.njk` renders the Phase 1 card markup: first row one card per group Management, Record label, Press & media (entries of the same group share one card: company and icon from the first entry, then person + e-mail per entry, so Elephant Communications is two entries, one card); then "International booking" with one card per `group: Booking` entry. Icons are in the partial (by group). Detail order: person, e-mail, phone (`tel:` = number without "(0)" and spaces, gives the Phase 1 hrefs `+441458210400` and `+46733707607`), address lines, url. Every e-mail gets `<wbr>` after the `@` (Phase 1 had it only on the two Elephant addresses). Bio: `page-bio.njk` = title row, `hero_image` (09 Petit) as 16:9 `media-thumb` with `object-position: top` above the text via `imageHtml`, section head "Biography", body in `.prose` (three paragraphs + `## Key facts` list). Alt of `hero_image` comes from the photos entry with the same `image` (pages have no alt field), fallback "Sari Schorr".
+
+Verify (executed):
+
+```
+$ ls src/content/press/*.md | grep -vc example
+8
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.17 seconds (v3.1.6)
+$ test -f _site/bio/index.html -a -f _site/contact/index.html -a -f _site/press/index.html && echo ok
+ok
+$ grep -c 'news-card' _site/press/index.html
+8
+$ grep -c '<blockquote' _site/press/index.html
+3
+$ grep -c 'mailto:' _site/contact/index.html
+10
+$ grep -c 'class="contact-card"' _site/contact/index.html
+10
+$ grep -c 'contact-prose' _site/contact/index.html
+0
+$ grep -c '<wbr>' _site/contact/index.html
+10
+$ grep -c 'five-octave' _site/bio/index.html
+1
+$ grep -c 'Key facts' _site/bio/index.html
+1
+$ grep -c 'srcset=' _site/bio/index.html
+1
+$ grep -c 'drive.google.com' _site/press/index.html
+2
+$ grep -o 'drive.google.com' _site/press/index.html | wc -l
+       3
+$ test ! -f src/bio.njk && echo moved
+moved
+$ test ! -f src/contact.njk -a ! -f src/press.njk && echo moved
+moved
+$ grep -o 'news-date">[^<]*' _site/press/index.html
+news-date">Eternal Terror &middot; 11 Sep 2026
+news-date">Jace Media Music &middot; 11 Sep 2026
+news-date">SonicAbuse &middot; 11 Sep 2026
+news-date">MyGlobalMind &middot; 7 Sep 2026
+news-date">Metal Planet Music &middot; 1 Sep 2026
+news-date">Earplugged.nl &middot; 20 Aug 2026
+news-date">Blues Rock Review &middot; 14 Aug 2026
+news-date">MetalTalk &middot; 13 Aug 2026
+$ grep -o '<cite>[^<]*' _site/press/index.html
+<cite>Jace Media Music
+<cite>MyGlobalMind
+<cite>Metal Planet Music
+$ grep -o '<title>[^<]*' _site/bio/index.html _site/contact/index.html _site/press/index.html
+_site/bio/index.html:<title>Sari Schorr | Sari Schorr
+_site/press/index.html:<title>Press | Sari Schorr
+_site/contact/index.html:<title>Contact | Sari Schorr
+$ grep -c 'news-card' _site/index.html
+3
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+Comparison with Phase 1 (executed): HEAD ee68a72 checked out as a detached worktree in `<scratch>/wt-s18`, built with `--output=<scratch>/site-s18-head`, then `diff` of the whitespace-stripped HTML of contact, press and bio against `_site/`. Contact: only differences are `<wbr>` in the eight e-mails that had none, and the two link texts named below. Press: order, chips, link labels, Metal Planet date as below; the press kit text is identical, now as Markdown paragraphs. Bio: layout change as planned (hero image above the text, facts as a list).
+
+Shots (executed, `npm run shots -- --pages /press/,/bio/,/contact/`, after the last CSS change):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+```
+
+Looked at `contact_1440.jpg`, `press_1440.jpg`, `bio_390.jpg`:
+- contact 1440: three cards in the first row (Management, Record label, Press & media with both Elephant people), "International booking" 2-column grid with seven cards, all icons render; `wayne@` breaks after the `@` inside the card, as in Phase 1. Nothing broken.
+- press 1440: 8 cards in a 2-column grid, chips on Jace (Glen Parkes) and Metal Planet (Ritchie Birnie), quote band with three quotes, press kit box readable on ink with gold links. Nothing broken.
+- bio 390: title row, 16:9 photo (band and Sari, full width of the text column), "Biography" head, three paragraphs, "Key facts" as an unstyled `h2` with a bulleted list. Readable; the facts lost the Phase 1 card look (uppercase labels in a card), see deviations.
+
+Deviations and plan errors:
+- **Nunjucks: an `{% include %}` inside a plain `{% if %}` renders EMPTY, without any error, when the included template uses an async filter or shortcode.** Bio first built with an empty `<main>` (both with `{% image %}` and with `imageHtml`). Fix: `layouts/page.njk` uses `{% ifAsync pagePartial %}`. Relevant for S22/S24 wherever a partial with images is included conditionally.
+- **Plan verify `grep -c 'drive.google.com' _site/press/index.html` >= 3 does not hold as a line count:** the hi-res and web links now sit on one Markdown line, so the line count is 2; occurrences are 3 (`grep -o ... | wc -l`), same links as Phase 1.
+- **Contact link texts changed:** the contract has no field for a link label, so the `url` renders as its host name. "Visit SKH Music" is now "skhmusic.com", "Visit Provogue Records" is now "mascotlabelgroup.com" (the booking SKH link was already "skhmusic.com"). If Sophie wants the old labels, the contract needs an optional `url_label` (Phase 3 Sveltia schema plus one line in the partial).
+- **Record label description stored in `address`:** "Official record label for Sari Schorr." has no field in the contract; it sits in `address` (renders as a detail line, same markup and position as Phase 1). Field name is a misfit; a `note` field would be cleaner if the contract is touched again.
+- **Press & media card = two list entries** with the same group and company (contract has one person/e-mail per entry). The partial merges them into one card, so the card count is 10.
+- **Card counted:** `class="contact-card"` (exact attribute, avoids matching `contact-card` inside other class names; the CSS has no other class with that prefix in the output, so plain `contact-card` also gives 10 lines).
+- **Press grid order changed:** sorted by `date` descending; the three 11 Sep entries tie and keep file-name order (Eternal Terror, Jace, SonicAbuse). Metal Planet (Phase 1 first, "September 2026") is now fifth as "1 Sep 2026". Quote band order is now Jace, MyGlobalMind, Metal Planet (Phase 1: Jace, Metal Planet, MyGlobalMind).
+- **Press chips and link labels changed per plan:** the Phase 1 chips (Album Review / Review / Interview / News) are gone (no `kind` field), chip = author; all links read "Read article" (Phase 1: "Read review" / "Read interview" / "Read article").
+- **SonicAbuse now appears on the Press page** (plan: grid of all entries, verify expects 8). Phase 1 had it only on Home.
+- **`quote` only on the three entries with a real quote** (brief and section 11; section 2 said "else the teaser sentence"). The macro falls back to the quote only when `title` is missing.
+- **`pressCard` signature change would break Home before S22**, so the Phase 1 macro stays as `pressCardStatic`, imported under its old name in `index.njk` and `variants/home-b.njk`. S22 switches Home to `pressCard(item)` and can drop `pressCardStatic` once home-b is frozen into `reference/`.
+- **Bio `<title>` is now "Sari Schorr | Sari Schorr"** (plan: `title: Sari Schorr`, base layout builds `<title>` as "title | site name"; Phase 1: "Bio | Sari Schorr"). Needs either `title: Bio` with the H1 hard-coded in the partial, or a base-layout rule; left for the CoS.
+- **Bio layout:** Phase 1 photo 08 (square, aside) and the facts card are replaced by photo 09 as 16:9 above the text and a Markdown list, as the plan says. The em dashes in two fact lines ("Running Wild — 2026", "#1 Blues Album — Joyful Sky") are verbatim Phase 1/live text.
+- Title-row label and lede of Press ("Running Wild", "Reviews, interviews and the latest coverage of the new album.") and the label "Get in touch" on Contact stay hard-coded in the partials (no field; the Contact lede comes from the body).
+- Helper additions not in the plan: filter `whereEq(list, key, value)` (dotted keys) and collection `pressFeaturedHome` (a `{% set %}` counter inside a Nunjucks `for` does not survive iterations, so "first three featured" is computed in config; S22 Home can reuse it).
+- Scratch worktree `<scratch>/wt-s18` is still registered (`git worktree list`); not removed because removal deletes a directory tree. `git worktree prune` after the scratchpad is cleared tidies it.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-10-15T08:36:11.115Z",
+  "measuredAt": "2026-10-15T08:42:35.414Z",
   "results": [
     {
       "page": "tour",
@@ -78,82 +78,6 @@
       "notes": []
     },
     {
-      "page": "press",
-      "url": "/press/",
-      "width": 1440,
-      "viewport": 1440,
-      "scrollWidth": 1440,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal",
-        "Libre Baskerville 400 italic"
-      ],
-      "widthOk": true,
-      "file": "press_1440.jpg",
-      "notes": []
-    },
-    {
-      "page": "press",
-      "url": "/press/",
-      "width": 1050,
-      "viewport": 1050,
-      "scrollWidth": 1050,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal",
-        "Libre Baskerville 400 italic"
-      ],
-      "widthOk": true,
-      "file": "press_1050.jpg",
-      "notes": []
-    },
-    {
-      "page": "press",
-      "url": "/press/",
-      "width": 780,
-      "viewport": 780,
-      "scrollWidth": 780,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal",
-        "Libre Baskerville 400 italic"
-      ],
-      "widthOk": true,
-      "file": "press_780.jpg",
-      "notes": []
-    },
-    {
-      "page": "press",
-      "url": "/press/",
-      "width": 390,
-      "viewport": 390,
-      "scrollWidth": 390,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal",
-        "Libre Baskerville 400 italic"
-      ],
-      "widthOk": true,
-      "file": "press_390.jpg",
-      "notes": []
-    },
-    {
       "page": "news",
       "url": "/news/",
       "width": 1440,
@@ -223,154 +147,6 @@
       ],
       "widthOk": true,
       "file": "news_390.jpg",
-      "notes": []
-    },
-    {
-      "page": "contact",
-      "url": "/contact/",
-      "width": 1440,
-      "viewport": 1440,
-      "scrollWidth": 1440,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "contact_1440.jpg",
-      "notes": []
-    },
-    {
-      "page": "contact",
-      "url": "/contact/",
-      "width": 1050,
-      "viewport": 1050,
-      "scrollWidth": 1050,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "contact_1050.jpg",
-      "notes": []
-    },
-    {
-      "page": "contact",
-      "url": "/contact/",
-      "width": 780,
-      "viewport": 780,
-      "scrollWidth": 780,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "contact_780.jpg",
-      "notes": []
-    },
-    {
-      "page": "contact",
-      "url": "/contact/",
-      "width": 390,
-      "viewport": 390,
-      "scrollWidth": 390,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "contact_390.jpg",
-      "notes": []
-    },
-    {
-      "page": "bio",
-      "url": "/bio/",
-      "width": 1440,
-      "viewport": 1440,
-      "scrollWidth": 1440,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "bio_1440.jpg",
-      "notes": []
-    },
-    {
-      "page": "bio",
-      "url": "/bio/",
-      "width": 1050,
-      "viewport": 1050,
-      "scrollWidth": 1050,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "bio_1050.jpg",
-      "notes": []
-    },
-    {
-      "page": "bio",
-      "url": "/bio/",
-      "width": 780,
-      "viewport": 780,
-      "scrollWidth": 780,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "bio_780.jpg",
-      "notes": []
-    },
-    {
-      "page": "bio",
-      "url": "/bio/",
-      "width": 390,
-      "viewport": 390,
-      "scrollWidth": 390,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "bio_390.jpg",
       "notes": []
     },
     {
@@ -692,6 +468,242 @@
       "file": "photos_390.jpg",
       "notes": [],
       "measuredAt": "2026-10-15T08:36:11.115Z"
+    },
+    {
+      "page": "press",
+      "url": "/press/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "press_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "press",
+      "url": "/press/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "press_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "press",
+      "url": "/press/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "press_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "press",
+      "url": "/press/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "press_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "bio",
+      "url": "/bio/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "bio_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "bio",
+      "url": "/bio/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "bio_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "bio",
+      "url": "/bio/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "bio_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "bio",
+      "url": "/bio/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "bio_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "contact",
+      "url": "/contact/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "contact_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "contact",
+      "url": "/contact/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "contact_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "contact",
+      "url": "/contact/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "contact_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
+    },
+    {
+      "page": "contact",
+      "url": "/contact/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "contact_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T08:42:35.414Z"
     }
   ],
   "skipped": []

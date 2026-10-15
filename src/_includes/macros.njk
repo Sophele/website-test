@@ -26,9 +26,10 @@
 </button>
 {% endmacro %}
 
-{#- Press item without image (Home, Press). kind and date are optional:
-    only what the live page shows is passed in. -#}
-{% macro pressCard(source, date, kind, title, teaser, url, label) %}
+{#- Press item from positional values, Phase 1 form. Only Home and the frozen
+    variant home-b still use it (imported as pressCard); S22 switches Home to
+    the collection and pressCard(item) below. -#}
+{% macro pressCardStatic(source, date, kind, title, teaser, url, label) %}
 <article class="news-card">
   <div class="news-body">
     {%- if kind %}
@@ -71,4 +72,24 @@
   {{ imgHtml | safe }}
   <figcaption class="photo-caption">Photo: {{ item.credit }}, {{ item.title }}{% if item.year %}, {{ item.year }}{% endif %}</figcaption>
 </figure>
+{% endmacro %}
+
+{#- Press item from collections.press (Press; Home from S22). item = the
+    collection entry: heading = title if set, else the quote; teaser = the
+    Markdown body as plain text; author as chip when set. -#}
+{% macro pressCard(item, label) %}
+{%- set d = item.data %}
+<article class="news-card">
+  <div class="news-body">
+    {%- if d.author %}
+    <span class="chip">{{ d.author }}</span>
+    {%- endif %}
+    <div class="news-date">{{ d.source }}{% if d.date %} &middot; {{ d.date | berlinDate }}{% endif %}</div>
+    <h3 class="news-title">{% if d.title %}{{ d.title }}{% else %}&ldquo;{{ d.quote }}&rdquo;{% endif %}</h3>
+    <p class="news-teaser">{{ item.content | striptags | trim | safe }}</p>
+    {%- if d.url %}
+    <a class="news-more" href="{{ d.url }}" target="_blank" rel="noopener">{{ label or "Read article" }}</a>
+    {%- endif %}
+  </div>
+</article>
 {% endmacro %}

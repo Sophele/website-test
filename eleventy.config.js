@@ -24,6 +24,14 @@ export default function (eleventyConfig) {
     imageShortcode.call(this, src, ...args).then((html) => cb(null, html), cb);
   });
 
+  // Items of a list whose `key` (dotted path allowed, e.g. "data.image")
+  // equals `value`. Contact: entries of one group; Bio: the photo entry of
+  // hero_image, for its alt text.
+  const at = (obj, key) => key.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
+  eleventyConfig.addFilter("whereEq", (list, key, value) =>
+    (Array.isArray(list) ? list : []).filter((i) => i && at(i, key) === value)
+  );
+
   // "31 May 2024" from a front matter date or page.date, as Berlin wall clock.
   eleventyConfig.addFilter("berlinDate", (value, style = "date") => {
     const t = toInstant(value);
@@ -41,6 +49,15 @@ export default function (eleventyConfig) {
   );
   eleventyConfig.addCollection("pressByDate", (api) =>
     api.getFilteredByTag("press").sort(byDesc((i) => i.data.date ?? i.date))
+  );
+  // Quote band on Press (and Home from S22): the three newest press entries
+  // with featured_home and a quote.
+  eleventyConfig.addCollection("pressFeaturedHome", (api) =>
+    api
+      .getFilteredByTag("press")
+      .filter((i) => i.data.featured_home === true && i.data.quote)
+      .sort(byDesc((i) => i.data.date ?? i.date))
+      .slice(0, 3)
   );
   eleventyConfig.addCollection("photosByPublishAt", (api) =>
     api.getFilteredByTag("photos").sort(byDesc((i) => i.data.publish_at ?? i.date))

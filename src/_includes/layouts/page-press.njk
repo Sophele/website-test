@@ -1,0 +1,40 @@
+{#- Press page partial (src/content/pages/press.md via layouts/page.njk).
+    Grid = all of collections.pressByDate; quote band = collections.pressFeaturedHome
+    (three newest with featured_home); press box = the Markdown body of press.md. -#}
+{% from "macros.njk" import titleRow, pressCard, quote %}
+{{ titleRow("Running Wild", "Press", "Reviews, interviews and the latest coverage of the new album.") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="grid grid-2">
+      {%- for item in collections.pressByDate %}
+      {{ pressCard(item) }}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap">
+    <p class="label">What the press is saying</p>
+    {%- for item in collections.pressFeaturedHome %}
+    {{ quote(item.data.quote, item.data.source) }}
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="press-box">
+      <p class="label">For press</p>
+      <h2 class="section-title">Press kit</h2>
+      <div class="rule"></div>
+      <div class="press-box-body">
+        {#- External links open in a new tab, as in Phase 1 (Markdown links carry no target). #}
+        {{ content | replace('<a href="http', '<a target="_blank" rel="noopener" href="http') | safe }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

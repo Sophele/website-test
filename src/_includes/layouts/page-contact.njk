@@ -1,0 +1,85 @@
+{#- Contact page partial (src/content/pages/contact.md via layouts/page.njk).
+    Cards from the front matter list `contacts` (CoS correction 1):
+    first row = groups Management, Record label, Press & media (entries of the
+    same group share one card, one person + e-mail pair per entry);
+    then "International booking" = one card per Booking entry.
+    Lede = the Markdown body. Icons live here, not in the content file. -#}
+{% from "macros.njk" import titleRow %}
+{%- set icons = {
+  "Management": '<circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3 19c0-4 2.5-6 6-6s6 2 6 6"></path><path d="M15 14c3 0 5 1.7 5 5"></path>',
+  "Record label": '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5"></circle>',
+  "Press & media": '<path d="M4 14V9l12-4v13L4 14z"></path><path d="M16 9c3 1 4 2 4 4s-1 3-4 4"></path><path d="M6 14l1.5 5h3L9 15"></path>',
+  "Booking": '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c3 3 4 6 4 9s-1 6-4 9"></path><path d="M12 3c-3 3-4 6-4 9s1 6 4 9"></path>'
+} %}
+{%- set topGroups = ["Management", "Record label", "Press & media"] %}
+
+{#- Person, e-mail (with a break chance after @), phone, address lines, link
+    (link text = host name). -#}
+{% macro contactDetails(c) %}
+        {%- if c.person %}
+        <div class="contact-person">{{ c.person }}</div>
+        {%- endif %}
+        {%- if c.email %}
+        <div class="contact-detail"><a href="mailto:{{ c.email }}">{{ c.email | escape | replace("@", "@<wbr>") | safe }}</a></div>
+        {%- endif %}
+        {%- if c.phone %}
+        <div class="contact-detail"><a href="tel:{{ c.phone | replace("(0)", "") | replace(" ", "") }}">{{ c.phone }}</a></div>
+        {%- endif %}
+        {%- if c.address %}
+        {%- for line in c.address.trim().split("\n") %}
+        <div class="contact-detail">{{ line }}</div>
+        {%- endfor %}
+        {%- endif %}
+        {%- if c.url %}
+        <div class="contact-detail"><a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.url.split("/")[2] | replace("www.", "") }}</a></div>
+        {%- endif %}
+{% endmacro %}
+
+{{ titleRow("Get in touch", "Contact", content | striptags | trim | safe) }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title">Management, label &amp; press</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-3">
+      {%- for g in topGroups %}
+      {%- set entries = contacts | whereEq("group", g) %}
+      {%- if entries | length %}
+      <div class="contact-card">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons[g] | safe }}</svg></div>
+        <div>
+        <div class="contact-territory">{{ g }}</div>
+        <div class="contact-company">{{ entries[0].company }}</div>
+        {%- for c in entries %}
+        {{- contactDetails(c) }}
+        {%- endfor %}
+        </div>
+      </div>
+      {%- endif %}
+      {%- endfor %}
+    </div>
+
+    <div class="section-head" style="margin-top:var(--s8);">
+      <h2 class="section-title">International booking</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-2">
+      {%- for c in contacts %}
+      {%- if c.group == "Booking" %}
+      <div class="contact-card">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons["Booking"] | safe }}</svg></div>
+        <div>
+        <div class="contact-territory">{{ c.territory }}</div>
+        <div class="contact-company">{{ c.company }}</div>
+        {{- contactDetails(c) }}
+        </div>
+      </div>
+      {%- endif %}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}
