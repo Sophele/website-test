@@ -1,5 +1,5 @@
 NEXT: Phase 3 (Sveltia CMS), after merge of feat/epk
-LAST COMMIT: 22af93a (S29 follow-up); this commit = S30
+LAST COMMIT: 078ccf1 (S30); this commit = S30 follow-up (Action result)
 BRANCH: feat/epk
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -1668,6 +1668,18 @@ Looked at `home_1440.jpg`, `home_780.jpg`, `home_390.jpg` (top crops):
 - 390: stacked, photo on top, text on ink below; meta line on two lines, breaking after the dot. No overflow.
 
 Deviations: none in content. The nowrap rule is my addition (see Files).
+
+### S30 follow-up: Action run
+
+Log-only commit. Run of the S30 push (078ccf1), executed:
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S30: home hero without wordmark, album announcement merged into hero	Build and deploy (GitHub Pages)	feat/epk	push	38723609583	32s	2026-10-15T10:54:50Z
+$ gh run view 38723609583 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
 
 ---
 
