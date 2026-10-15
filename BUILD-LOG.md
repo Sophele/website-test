@@ -1,5 +1,5 @@
 NEXT: Phase 3 (Sveltia CMS), after merge of feat/sammlungen
-LAST COMMIT: 50557a4 (S24); this commit = S25
+LAST COMMIT: f0a4194 (S25); this commit = S25 follow-up (Action result)
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -19,7 +19,7 @@ State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after 
 
 **Collections** (published / files incl. drafts): news 36 / 42 (5 mock-up drafts + `example-draft.md`), videos 20 / 21, photos 10 / 11, press 8 / 9, pages 3 / 4 (bio, contact, press). Every folder keeps an `example-draft.md` (draft, never built).
 
-**Image pipeline.** 58 sources (36 news heroes, 6 news inline images, 10 photos, 5 covers, plus `news-roadhouse.jpg` of a draft post) -> 152 WebP files, 13 MB, in a fresh build; 148 of them are referenced by pages, the other 4 come from draft posts (see S24 flag). 8 files are above the 300 KB target of S15, all at full source width: seven news heroes at 1280/1500 px (largest `WWhUy-9n-X-1500.webp`, 740 KB, the `power-play-magaine` magazine scan; 704 KB is in the same post) and the unreferenced draft cover at 1600 (440 KB). Photos and covers are all below 300 KB. Not changed (quality fixed by the plan); flag for Phase 4: lower quality or cap the width of news heroes. Build duration: local fresh build (pipeline writes everything) 5.72 s, warm 0.27 s (Phase 1: 0.10 s); GitHub Action `build` job 36 s for the S24 push (whole run 40 s, `npm ci` included, sharp from the prebuilt binary), S25 run in the S25 follow-up.
+**Image pipeline.** 58 sources (36 news heroes, 6 news inline images, 10 photos, 5 covers, plus `news-roadhouse.jpg` of a draft post) -> 152 WebP files, 13 MB, in a fresh build; 148 of them are referenced by pages, the other 4 come from draft posts (see S24 flag). 8 files are above the 300 KB target of S15, all at full source width: seven news heroes at 1280/1500 px (largest `WWhUy-9n-X-1500.webp`, 740 KB, the `power-play-magaine` magazine scan; 704 KB is in the same post) and the unreferenced draft cover at 1600 (440 KB). Photos and covers are all below 300 KB. Not changed (quality fixed by the plan); flag for Phase 4: lower quality or cap the width of news heroes. Build duration: local fresh build (pipeline writes everything) 5.72 s, warm 0.27 s (Phase 1: 0.10 s); GitHub Action `build` job 34 s for the S25 push (whole run 39 s, `npm ci` included, sharp from the prebuilt binary; S24 push: 36 s), see the S25 follow-up.
 
 **Redirects.** `check:redirects`: `103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled`; 20 redirect pages in the build (19 from the sitemap + `/store`).
 
@@ -1280,13 +1280,32 @@ Shots (executed, `npm run shots`, full set): all 36 rows `ok yes`, `scrollWidth 
 | press | 390 | 390 | yes | true | true | - | - |
 ```
 
-Action: result of the push of this commit in "S25 follow-up" below (second, log-only commit, plan rule 1).
+Action: see "S25 follow-up" below (second, log-only commit, plan rule 1): `build: success`, `deploy: skipped`, build job 34 s.
 
 Deviations and plan errors:
 - Plan S25 asks to add `tourLede` in S25; S24 already did it with the Tour hero (see above).
 - Plan section 10 lists "Contact as prose" as a Phase 3 flag; obsolete since CoS correction 1 (Contact cards from `contacts`). Not carried over.
 - Puddlefoot flag (plan question 4) closed: spelling fixed, not in the Phase 2 result any more.
 - Plan verify `head -6 BUILD-LOG.md` = `NEXT: Phase 3 (after merge)`; the header uses the brief's wording `NEXT: Phase 3 (Sveltia CMS), after merge of feat/sammlungen`.
+
+### S25 follow-up: Action run
+
+Log-only commit (plan rule 1). Run of the S25 push (f0a4194), executed:
+
+```
+$ gh run list --branch feat/sammlungen --limit 1
+completed	success	S25: readme, build log summary, tour lede from settings, full render set	Build and deploy (GitHub Pages)	feat/sammlungen	push	38712366557	39s	2026-10-15T09:21:46Z
+$ gh run view 38712366557 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+$ gh run view 38712366557 --json jobs -q '.jobs[] | "\(.name) \(.startedAt) \(.completedAt)"'
+build 2026-10-15T09:21:50Z 2026-10-15T09:22:24Z
+deploy 2026-10-15T09:22:25Z 2026-10-15T09:22:25Z
+```
+
+`build` job: 34 s (09:21:50 to 09:22:24), whole run 39 s, inside the plan's expectation of 1 to 2 min. `deploy` skipped as designed (not main, `PAGES_ENABLED` not set). Earlier runs on this branch today: S23 28 s, S24 40 s (whole run), all success.
+
+Sighting 6 for Sophie (blocks the PR): all pages in `docs/shots/` (9 pages x 4 widths), green Action above. Then the CoS opens the PR `feat/sammlungen` -> `main`.
 
 ---
 
