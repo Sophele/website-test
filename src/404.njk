@@ -1,0 +1,18 @@
+---
+layout: layouts/base.njk
+title: Page not found
+permalink: /404.html
+eleventyExcludeFromCollections: true
+---
+{#- Minimal 404 (plan Phase 2, S23). GitHub Pages serves /404.html for every
+    unknown path; the old tour, venue and song pages of the live site land here. -#}
+{% from "macros.njk" import titleRow %}
+{{ titleRow("Error 404", "Page not found", "") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose">
+      <p>The site was rebuilt in 2026 and this address no longer exists. Try the <a href="/tour/">tour dates</a>, the <a href="/music/">music page</a> or the <a href="/news/">news</a>.</p>
+    </div>
+  </div>
+</section>

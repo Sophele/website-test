@@ -1,5 +1,5 @@
-NEXT: S23 (redirects and 404)
-LAST COMMIT: 0486ca4 (S21); this commit = S22
+NEXT: S24 (design rollout)
+LAST COMMIT: d1e213b (S22); this commit = S23
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -975,6 +975,62 @@ Deviations and plan errors:
 - Home "Latest press" is now Jace, MyGlobalMind, Metal Planet (`featured_home` + quote, newest first); Phase 1 had Metal Planet, Jace, SonicAbuse. The Home feature video meta line is still the fixed "Official video, from Running Wild" (S17 note).
 - Newest news is from 31 May 2024 (flag for Sari, as the plan expects).
 - Sighting 5 (not blocking): `docs/shots/` home, news, `news-joyful-sky-in-concert-dvd-amp-blu-ray`, `news-freedom-tour-2023`, press, bio, contact at 1440 and 390.
+
+## S23 Redirects and minimal 404
+
+Previous commit: d1e213b `S22: news list paginated, post layout, home reads news/press/videos from collections`
+Commit: `S23: redirect pages from data file, minimal 404, sitemap coverage check`
+
+Files: `reference/sitemap-live-2026-10-14.txt` (copied from NODEX `work/active/Sari/website/`, header comment line kept), `src/_data/redirects.json` (61 entries: 20 with a target, 41 with `"to": null`, plan section 7), `src/redirects.njk` (pagination size 1, alias `r`, `permalink: "{{ r.from }}/index.html"`, `eleventyExcludeFromCollections: true`; meta refresh 0, canonical, `robots noindex`, one sentence with link; relative targets get `site.url`), `src/redirects.11tydata.js` (`redirectPages` = entries with a target), `src/404.njk` (`/404.html`, title row "Page not found", one sentence with links to tour, music, news), `src/_includes/newsletter.njk` (`id="newsletter"`, target of `/newsletter` and `/sari-newsletter`), `scripts/check-redirects.mjs` + `package.json` script `check:redirects`.
+
+`check:redirects` skips sitemap lines starting with `#`, compares URL-decoded paths, counts `<path>/index.html` with meta refresh as redirect, without as page, `"to": null` entries as deliberate 404, everything else `UNHANDLED <url>` with exit 1. Optional first argument = output directory (default `_site`).
+
+Verify (executed):
+
+```
+$ cp /Users/sophieguenster/Projects/NODEX/work/active/Sari/website/sitemap-live-2026-10-14.txt reference/sitemap-live-2026-10-14.txt
+$ npm run build
+[11ty] Copied 74 Wrote 71 files in 0.29 seconds (v3.1.6)
+$ npm run check:redirects
+103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled
+$ echo "exit $?"
+exit 0
+$ grep -rl 'http-equiv="refresh"' _site --include=index.html | wc -l
+      20
+$ cat _site/epk/index.html | grep -c 'url=https://www.sarischorr.com/press/'
+1
+$ grep -c 'bandcamp.com/merch' _site/shop/index.html
+3
+$ test -f _site/404.html && echo ok
+ok
+$ grep -c 'noindex' _site/epk/index.html
+1
+$ ls _site/news/tag/
+Announcements
+Game+Releases
+Hot+Take
+News
+$ grep -o 'url=[^"]*' _site/newsletter/index.html _site/home/index.html _site/store/index.html
+_site/newsletter/index.html:url=https://www.sarischorr.com/#newsletter
+_site/home/index.html:url=https://www.sarischorr.com/
+_site/store/index.html:url=https://sarischorr.bandcamp.com/merch
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+$ npm run shots -- --pages /404.html --out <scratch>/shots-404 --widths 1440,390
+| 404.html | 1440 | 1440 | yes | true | true | - | - |
+| 404.html | 390 | 390 | yes | true | true | - | - |
+```
+
+Counts match the plan: 103 = 43 pages (7 main pages + 36 posts) + 19 redirects + 41 deliberate 404. 71 files written = 51 (S22: 50 + the new 404.html) + 20 redirect pages (19 from the sitemap + `/store`). First run of the check, before the fix below, printed 19 `UNHANDLED` lines and `0 redirects`, exit 1 (the check works as a negative test).
+
+Looked at `<scratch>/shots-404/404.html_390.jpg`: header, label "Error 404", H1 "Page not found", sentence with three gold links, footer. Nothing broken. The 404 shot is not in `docs/shots/` (not part of the page set).
+
+Deviations and plan errors:
+- **Computed `permalink: false` per entry does not work with pagination.** First version: front matter without permalink, `eleventyComputed.permalink` in `redirects.11tydata.js` returning `"<from>/index.html"` or `false`. Eleventy evaluated it for every entry (debug log: 183 calls, all with `r` set) but wrote none of the 61 pages, so the check printed 19 UNHANDLED. Now `redirects.11tydata.js` reads the JSON and exposes `redirectPages` (entries with a target), the template paginates over that with a plain permalink string. Data file and semantics unchanged (`"to": null` = no page).
+- **Plan verify `grep -c 'bandcamp.com/merch' _site/shop/index.html` = 1 is wrong:** the target appears on three lines (refresh, canonical, link sentence) by the plan's own page spec, so the line count is 3.
+- Meta refresh uses the absolute target too (the plan verify expects `url=https://www.sarischorr.com/press/`), so on a preview host the redirects jump to the live domain. Correct for the final site.
+- `/news/tag/Game+Releases` and `/news/tag/Hot+Take` are written as directories with a literal `+`. Whether GitHub Pages serves `+` as `+` or as a space is unknown: needs live sighting (Phase 5).
+- Label "Error 404" on the 404 title row is my addition (the title row macro takes a label; the plan gives none).
 
 ---
 
