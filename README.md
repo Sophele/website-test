@@ -44,7 +44,7 @@ All editable content lives in Markdown files with front matter under `src/conten
 | videos | `src/content/videos/` | no own pages; Videos, Music and Home read them |
 | photos | `src/content/photos/` | no own pages; the Photos page and the photo heroes read them |
 | press | `src/content/press/` | no own pages; Press and Home read them |
-| pages | `src/content/pages/` | the fixed pages `bio.md`, `contact.md`, `press.md` at `/<name>/` |
+| pages | `src/content/pages/` | the fixed pages `bio.md`, `contact.md`, `press.md`, `epk.md` at `/<name>/` (`epk` is hidden: `noindex`, not in nav, not linked) |
 
 The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts). Templates use no other fields. Each folder has an `example-draft.md` (never built) showing the fields.
 
@@ -90,7 +90,7 @@ src/
   _includes/macros.njk         titleRow, videoCard, pressCard, newsCard, photoFigure, albumCard, quote
   _includes/hero-page.njk      photo hero of Tour, Videos, Press, Bio (+ hero-style.njk for the focal point)
   _includes/layouts/news.njk   one news post
-  _includes/layouts/page.njk   fixed pages; pulls in page-bio/-contact/-press.njk
+  _includes/layouts/page.njk   fixed pages; pulls in page-bio/-contact/-press/-epk.njk
   index.njk music.njk tour.njk videos.njk photos.njk news.njk (paginated list)
   redirects.njk                one redirect page per entry of redirects.json with a target
   404.njk                      /404.html

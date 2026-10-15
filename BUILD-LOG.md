@@ -1,5 +1,5 @@
-NEXT: S27 (EPK redirects), then S28 (news card image focus), on feat/epk
-LAST COMMIT: caed344 (merge of PR #2); this commit = S26
+NEXT: S28 (news card image focus), then S29 (home hero press photo), on feat/epk
+LAST COMMIT: 65b1646 (S26); this commit = S27
 BRANCH: feat/epk
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -15,13 +15,13 @@ Method as in Phase 1: one step = one commit = one push to `feat/sammlungen`, `gi
 
 State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run.
 
-**Pages.** A fresh build writes 68 HTML files: 67 `index.html` (8 pages: Home, Music, Tour, Videos, Photos, Press, Contact, Bio; 3 news list pages `/news/`, `/news/page/2/`, `/news/page/3/`; 36 news posts; 20 redirect pages) plus `404.html`. No variants (moved to `reference/variants/` in S24).
+**Pages.** A fresh build writes 68 HTML files: 67 `index.html` (9 pages: Home, Music, Tour, Videos, Photos, Press, Contact, Bio, EPK; 3 news list pages `/news/`, `/news/page/2/`, `/news/page/3/`; 36 news posts; 19 redirect pages) plus `404.html`. No variants (moved to `reference/variants/` in S24). EPK (`/epk/`, hidden: not in nav, not linked, noindex) added 15.10. on Sophie's request (S26, branch `feat/epk`); it replaced the `/epk` redirect page (20 -> 19), so the file count stays 68.
 
-**Collections** (published / files incl. drafts): news 36 / 42 (5 mock-up drafts + `example-draft.md`), videos 20 / 21, photos 10 / 11, press 8 / 9, pages 3 / 4 (bio, contact, press). Every folder keeps an `example-draft.md` (draft, never built).
+**Collections** (published / files incl. drafts): news 36 / 42 (5 mock-up drafts + `example-draft.md`), videos 20 / 21, photos 10 / 11, press 8 / 9, pages 4 / 5 (bio, contact, press, epk; epk added 15.10., S26). Every folder keeps an `example-draft.md` (draft, never built).
 
 **Image pipeline.** 58 sources (36 news heroes, 6 news inline images, 10 photos, 5 covers, plus `news-roadhouse.jpg` of a draft post) -> 152 WebP files, 13 MB, in a fresh build; 148 of them are referenced by pages, the other 4 come from draft posts (see S24 flag). 8 files are above the 300 KB target of S15, all at full source width: seven news heroes at 1280/1500 px (largest `WWhUy-9n-X-1500.webp`, 740 KB, the `power-play-magaine` magazine scan; 704 KB is in the same post) and the unreferenced draft cover at 1600 (440 KB). Photos and covers are all below 300 KB. Not changed (quality fixed by the plan); flag for Phase 4: lower quality or cap the width of news heroes. Build duration: local fresh build (pipeline writes everything) 5.72 s, warm 0.27 s (Phase 1: 0.10 s); GitHub Action `build` job 34 s for the S25 push (whole run 39 s, `npm ci` included, sharp from the prebuilt binary; S24 push: 36 s), see the S25 follow-up.
 
-**Redirects.** `check:redirects`: `103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled`; 20 redirect pages in the build (19 from the sitemap + `/store`).
+**Redirects.** `check:redirects`: `103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled` (since S26/S27: `/epk` is a page; `/epk1`, `/epk-uk`, `/epk-france`, `/epk-france-english` point to `/epk/`); 19 redirect pages in the build (18 from the sitemap + `/store`).
 
 **Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, album band below with its own heading); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
 
@@ -37,7 +37,8 @@ State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after 
 - Click-to-play videos and the Bandsintown tour list (as Phase 1).
 
 **Flags for Phase 3 (Sveltia CMS):**
-- Config values (plan section 10): one folder collection per `src/content/<name>`, `format: YYYY-MM-DDTHH:mm:ss` for `publish_at` and `date`, `picker_utc: false` (Berlin wall clock, no offset), `media_folder: src/assets/img/uploads`, `pages` as a file collection (bio, contact, press), preview templates.
+- Config values (plan section 10): one folder collection per `src/content/<name>`, `format: YYYY-MM-DDTHH:mm:ss` for `publish_at` and `date`, `picker_utc: false` (Berlin wall clock, no offset), `media_folder: src/assets/img/uploads`, `pages` as a file collection (bio, contact, press, epk), preview templates.
+- EPK (S26): body = album text before the first `## `, then one `## ` section per kit box (markdown widget, keep the `## ` headings); `noindex` and `hidden` are fixed flags, not for editing. Press body is empty now (no widget needed, or hide it).
 - Contact is structured, not prose (CoS correction 1): `contacts` needs a `list` widget with `group`, `territory`, `company`, `person`, `email`, `phone`, `url`, `address`, plus the optional `url_label` and `note` from S19b.
 - Press: optional `title` (CoS correction 2).
 - A new hero photo chosen in the CMS (Press, Bio `hero_image`) gets the default focal point; for a good crop it needs an entry in `src/_data/heroFocus.json` (code, not CMS).
@@ -1393,6 +1394,48 @@ Deviations:
 - Label "Latest single · New album" merges the two live blocks (both are Running Wild). Title-row lede "Official electronic press kit: music, photos, logo, biography and press contacts." is my UI text.
 - The footer change touches every page; only epk and press shots were re-taken (brief), the other `docs/shots/*` still show the old footer with "Press kit".
 - `grep -rl 'Press kit' _site` still finds `_site/variants/*` (stale output from Phase 2, nothing in `_site/` is deleted); not in a fresh build.
+
+## S27 EPK redirects updated, sitemap check
+
+Previous commit: 65b1646 `S26: epk page (hidden), press kit box removed from press`
+Commit: `S27: epk redirects updated, sitemap check`
+
+Files: `src/_data/redirects.json` (`/epk1`, `/epk-uk`, `/epk-france`, `/epk-france-english` -> `/epk/`; the `/epk` entry was already removed in S26), `BUILD-LOG.md` ("Phase 2 result": EPK in the page list, pages collection 4 / 5, redirect counts, Phase 3 flag for the EPK body), `README.md` (pages row and folder map name `epk.md`), `src/_includes/layouts/page.njk` (comment only).
+
+Verify (executed):
+
+```
+$ npm run build && npm run check:redirects
+[11ty] Copied 74 Wrote 68 files in 0.29 seconds (v3.1.6)
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ test ! -f _site/epk/index.html || grep -c 'http-equiv="refresh"' _site/epk/index.html
+0
+$ grep -c 'url=https://www.sarischorr.com/epk/' _site/epk-uk/index.html
+1
+$ grep -o 'url=[^"]*' _site/epk1/index.html _site/epk-uk/index.html _site/epk-france/index.html _site/epk-france-english/index.html
+_site/epk1/index.html:url=https://www.sarischorr.com/epk/
+_site/epk-france-english/index.html:url=https://www.sarischorr.com/epk/
+_site/epk-uk/index.html:url=https://www.sarischorr.com/epk/
+_site/epk-france/index.html:url=https://www.sarischorr.com/epk/
+$ grep -c '"/epk"' src/_data/redirects.json
+0
+$ npm run test:publish
+12 ok, 0 failed
+```
+
+Counts: 103 = 44 pages (7 main pages of the sitemap + `/epk` + 36 posts) + 18 redirects + 41 deliberate 404. The sitemap has `/epk` as a URL; since S26 it is a page, so pages 43 -> 44 and redirects 19 -> 18, as the brief expects. The brief's `grep -rl '/epk/' ... | wc -l = 0` (S26) no longer holds after S27: the four redirect pages now link `/epk/` (refresh, canonical, link sentence); they are `noindex` redirect pages, not linked from any page.
+
+Action of the S26 push (executed):
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S26: epk page (hidden), press kit box removed from press	Build and deploy (GitHub Pages)	feat/epk	push	38718516326	32s	2026-10-15T10:11:46Z
+$ gh run view 38718516326 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
+
+Deviations: none beyond S26 (the `/epk` removal moved there).
 
 ---
 
