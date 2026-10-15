@@ -1,5 +1,5 @@
-NEXT: S20 (news migration script)
-LAST COMMIT: d526508 (S19); this commit = S19b
+NEXT: S21 (news migration complete)
+LAST COMMIT: d8a77db (S19b); this commit = S20
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -659,6 +659,78 @@ $ grep -o '<h1[^>]*>[^<]*' _site/bio/index.html
 ```
 
 Deviations: none. Contract addition for Phase 3 (Sveltia `list` widget of `contacts`): two optional string fields `url_label` and `note`.
+
+## S20 News migration script, dry run on three posts
+
+Previous commit: d8a77db `S19b: contact link labels, bio page title`
+Commit: `S20: news migration script (squarespace json to markdown), dry run on three posts`
+
+Files: `scripts/migrate-news.mjs` (new), `package.json` (script `migrate:news`, devDependency `turndown` ^7.2.4, the only new package; it brings `@mixmark-io/domino`), `package-lock.json`, `lib/berlin.js` (new export `berlinWallClock(ms)` -> `"YYYY-MM-DDTHH:mm:ss"`, Berlin wall clock, for `date`/`publish_at`).
+
+Script (plan section 6): reads `https://www.sarischorr.com/news?format=json` and follows `pagination.nextPageUrl` (page 1: 20 items, page 2: 16, then no `nextPage`), `fetch` with `User-Agent: Mozilla/5.0`. Options `--only <slug,slug>`, `--out <dir>` (writes `<dir>/content/news` + `<dir>/assets/img/news`), `--dry-run` (lists slug, date, hero URL, body length; writes nothing). Front matter order: `title`, `slug`, `date`, `publish_at`, `draft: false`, `teaser`, `image`, `image_alt`, `tags` (only when non-empty); strings JSON-quoted (valid YAML), `image` unquoted as in the plan example. Body: regex pre-clean (`<style>`, `<script>`, `<noscript>` removed; Instagram embed -> "View this post on Instagram" link; video blocks: the iframe hidden in `data-html` is unwrapped; iframes -> Facebook "Watch the video on Facebook" with the decoded `href` parameter, YouTube embed -> `youtube.com/watch?v=<id>` "Watch the video on YouTube", Vimeo player -> `vimeo.com/<id>` + flag, other -> link to `src` + flag; images -> tokens; `data-*`, `class`, `id`, `style` etc. stripped), then turndown (atx headings, `-` bullets, `*` em, `**` strong; extra rules: `figcaption` -> italic line, `<br><br>` -> paragraph break), then post-clean (`&nbsp;` -> space, whitespace-only lines emptied, max one blank line, Nunjucks guard `{{`/`{%`/`{#` -> masked + flag). Inline images -> `{% image "/assets/img/news/<slug>/<n>.<ext>", "<post title>" %}`. Teaser: `excerpt` as plain text, else the first text paragraph of the cleaned body (skipping image tokens and the generated embed links), cut at a word end to at most 200 characters with "…" appended when cut.
+
+Verify (executed; `<scratch>` = session scratchpad):
+
+```
+$ node scripts/migrate-news.mjs --dry-run --only joyful-sky-in-concert-dvd-amp-blu-ray,freedom-tour-2023,robin-trower-recruits-sari-schorr-for-joyful-sky
+joyful-sky-in-concert-dvd-amp-blu-ray	2024-05-31T21:43:22	https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/1717184625364-6GFJMY7VUER7HS83ZKLT/Joyful+Sky+DVD+Cover.jpg	8782
+LIST robin-trower-recruits-sari-schorr-for-joyful-sky: numbered list typed as one paragraph turned into a list (10 items)
+robin-trower-recruits-sari-schorr-for-joyful-sky	2023-08-21T01:50:00	https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/1700182455498-IT9TEHQMJNWBIXB1TFSS/RobinSari.jpg	12462
+freedom-tour-2023	2023-03-03T16:12:00	https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/a12608a6-d53c-4919-b0bd-f0b6ef38fe9b/Sari+Schorr+Freedom+Tour+2023.jpg	12212
+items 36, selected 3 (dry run, nothing written)
+$ node scripts/migrate-news.mjs --only joyful-sky-in-concert-dvd-amp-blu-ray,freedom-tour-2023,robin-trower-recruits-sari-schorr-for-joyful-sky --out <scratch>/mig-s20d
+LIST robin-trower-recruits-sari-schorr-for-joyful-sky: numbered list typed as one paragraph turned into a list (10 items)
+items 36, selected 3, written 3, heroes 3, inline images 0, flags 1
+$ ls <scratch>/mig-s20d/content/news/*.md | wc -l
+       3
+$ head -14 <scratch>/mig-s20d/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md
+---
+title: "Joyful Sky In Concert DVD & Blu-Ray"
+slug: "joyful-sky-in-concert-dvd-amp-blu-ray"
+date: "2024-05-31T21:43:22"
+publish_at: "2024-05-31T21:43:22"
+draft: false
+teaser: "Joyful Sky In Concert available on DVD and Blue Ray"
+image: /assets/img/news/joyful-sky-in-concert-dvd-amp-blu-ray/hero.jpg
+image_alt: "Joyful Sky In Concert DVD & Blu-Ray"
+---
+> “I’ve worked with some great vocalists over the years, but working with Sari Schorr and her expressive vocal range has inspired me to write a new album just for her voice.”
+
+*— Robin Trower*
+
+$ grep -c '<div\|<style\|sqs-' <scratch>/mig-s20d/content/news/*.md
+<scratch>/mig-s20d/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md:0
+<scratch>/mig-s20d/content/news/freedom-tour-2023.md:0
+<scratch>/mig-s20d/content/news/robin-trower-recruits-sari-schorr-for-joyful-sky.md:0
+$ grep -c 'I’ve worked with some great vocalists' <scratch>/mig-s20d/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md
+1
+$ grep -c '^1\. ' <scratch>/mig-s20d/content/news/robin-trower-recruits-sari-schorr-for-joyful-sky.md
+1
+$ grep -c '](http' <scratch>/mig-s20d/content/news/freedom-tour-2023.md
+26
+$ ls <scratch>/mig-s20d/assets/img/news/*/hero.jpg | wc -l
+       3
+$ git status --short
+ M lib/berlin.js
+ M package-lock.json
+ M package.json
+?? scripts/migrate-news.mjs
+```
+
+Not committed from the scratch run: nothing (`git status` above shows only the script, lib and package files).
+
+Spot-check by reading the three files in full:
+- `joyful-sky-in-concert-dvd-amp-blu-ray`: Robin Trower quote verbatim as a blockquote with curly quotes, caption "*— Robin Trower*" (em dash verbatim from the live site), then the three text paragraphs verbatim ("Please visit:  https://..." stays plain text as on the live site). The inline DVD cover image is dropped as a duplicate of the hero (see below).
+- `freedom-tour-2023`: four bold intro paragraphs, "FREEDOM TOUR", 26 tour dates each with a Markdown link (26 >= 20).
+- `robin-trower-recruits-sari-schorr-for-joyful-sky`: 21 paragraphs of article text, then the track list as a real numbered list 1 to 10 (typo "Flatter To Decieve" kept verbatim).
+
+Deviations and plan errors:
+- **Plan: the Robin Trower post has a numbered list. It does not.** The source has the track list typed into ONE paragraph ("1. Burn2. I’ll Be Moving On3. The Distance...") plus an empty `<ol><li></li></ol>`. Straight turndown gives one escaped line `1\. Burn2. I’ll...`, so `^1\. ` = 0. The script now turns a paragraph whose numbers run 1, 2, 3, ... glued to the previous word into a real list (flag `LIST`); only this post matches.
+- **Plan: hero file `hero.jpg` for all.** The CDN answers `?format=1500w` for some images with WebP regardless of the `Accept` header (first probe run: all three heroes came back as WebP; a second fetch of the same URL gave JPEG). The script now sends `Accept: image/jpeg,image/png,image/gif;q=0.9`, takes the extension from the file signature (header as fallback) and, when the 1500w variant is still WebP, downloads the original upload instead. Full scratch run of all 36 (`<scratch>/mig-full2`): 32 `hero.jpg` + 4 `hero.png` (four PNG sources), so `ls .../hero.jpg | wc -l` will be 32 in S21, not 36; count `hero.*` there.
+- **Inline images that repeat the hero are dropped.** 27 `<img>` in the 36 bodies; 21 of them have the same file name as the post's `assetUrl` (Squarespace lists show `assetUrl`, the post page shows the inline copy once). With the hero above the text in the post layout they would show twice. Full scratch run: 6 inline images remain (time-to-unite 2, never-say-never, staying-positive, skytar-wins-in-storytelling-7r4j8, power-play-magaine), not the plan's 13. The one linked image (joyful-sky-in-concert flyer -> robintrower.com/watch) is a hero duplicate; the same link is also in its text.
+- **Inline image alt = post title, not the Squarespace alt.** Squarespace alts are empty, file names (`IMG_8925.jpg`) or leftovers from the Squarespace demo template ("How Sand Dunes Saved Fall Releases", "Preview of two OtroQuest branded t-shirts in merch store", "Game Review: Skytar Lacked Storytelling").
+- Probe output directories: the first two probe runs went to `<scratch>/mig-s20` (WebP heroes) and `<scratch>/mig-s20b` (before the list fix); the verify above is from a fresh `<scratch>/mig-s20d`. Nothing deleted.
+- Flags from the full scratch run (for S21): `NATIVE VIDEO ill-be-moving-on` (a 37-second Squarespace-hosted clip, no public URL, dropped; needs a decision from Sari: re-upload to YouTube or leave out), `IFRAME joyful-sky-concert` (Vimeo teaser -> link), `LIST` (above), `EMPTY TEASER` for `rnr-magazine`, `power-play-magaine`, `fireworks-magazine` (their bodies are only magazine scans; `rnr-magazine` and `fireworks-magazine` have an empty body after the hero duplicate is dropped). Teasers are empty strings there; question for Sari.
 
 ---
 
