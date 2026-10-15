@@ -52,6 +52,8 @@ Publish rule: an entry is published when `draft` is not `true` and its `publish_
 
 Images: templates send photos through the image pipeline (`lib/images.js`, eleventy-img), which writes WebP files at 400/800/1600 px into `_site/assets/img/opt/`. Focal points of the photo heroes are in `src/_data/heroFocus.json`.
 
+Image notes: `src/assets/img/running-wild-press-2026.jpg`: Al Donati, press photo, hero only (Home hero since S29; not in the photos collection, so it does not appear on the Photos page).
+
 Old URLs: `src/_data/redirects.json` maps each old Squarespace path to its new target (one small redirect page per entry, `src/redirects.njk`); entries with `"to": null` are deliberate 404s and get the 404 page.
 
 ## Pages

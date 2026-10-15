@@ -1,5 +1,5 @@
-NEXT: S29 (home hero press photo), on feat/epk
-LAST COMMIT: a65bf9e (S27); this commit = S28
+NEXT: Phase 3 (Sveltia CMS), after merge of feat/epk
+LAST COMMIT: 1df0b50 (S28); this commit = S29
 BRANCH: feat/epk
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -13,7 +13,7 @@ Method as in Phase 1: one step = one commit = one push to `feat/sammlungen`, `gi
 
 ## Phase 2 result
 
-State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run.
+State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run. Change requests of 15.10. on branch `feat/epk` (S26 EPK page, S27 EPK redirects, S28 news card image focus, S29 Home hero photo) follow S25.
 
 **Pages.** A fresh build writes 68 HTML files: 67 `index.html` (9 pages: Home, Music, Tour, Videos, Photos, Press, Contact, Bio, EPK; 3 news list pages `/news/`, `/news/page/2/`, `/news/page/3/`; 36 news posts; 19 redirect pages) plus `404.html`. No variants (moved to `reference/variants/` in S24). EPK (`/epk/`, hidden: not in nav, not linked, noindex) added 15.10. on Sophie's request (S26, branch `feat/epk`); it replaced the `/epk` redirect page (20 -> 19), so the file count stays 68.
 
@@ -23,7 +23,7 @@ State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after 
 
 **Redirects.** `check:redirects`: `103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled` (since S26/S27: `/epk` is a page; `/epk1`, `/epk-uk`, `/epk-france`, `/epk-france-english` point to `/epk/`); 19 redirect pages in the build (18 from the sitemap + `/store`).
 
-**Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, album band below with its own heading); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
+**Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, since S29 the Running Wild press photo by Al Donati, 15.10.; album band below with its own heading); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
 
 **Tests.** `test:publish` 12 ok, 0 failed. Full screenshot set in `docs/shots/` (9 pages x 4 widths), `scrollWidth == viewport` everywhere.
 
@@ -1506,6 +1506,92 @@ Deviations and notes:
 - **First build escaped the overridden card images** (`&lt;img style=...` as text): in `{{ a if cond else b | safe }}` the `safe` filter binds only to `b`. Fixed with parentheses around the whole conditional; `grep -c '&lt;img'` = 0 above.
 - The post hero (`.post-hero img`) is not cropped (`width: auto`, `max-height: 75vh`, no `object-fit`), so the inline `object-position` there has no visible effect today; it is written as asked, ready for a cropped hero.
 - Home shots not re-taken in this step (S29 re-shoots Home at all widths).
+
+## S29 Home hero uses the Running Wild press photo
+
+Change request by Sophie, 15.10.
+
+Previous commit: 1df0b50 `S28: news card image focus (default and per-post override)`
+Commit: `S29: home hero uses the Running Wild press photo`
+
+Files: `src/assets/img/running-wild-press-2026.jpg` (new, plain copy of the JPEG the CoS prepared from Sari's promo material "261129_Sari-Schorr_Press_1920x1080", 1920x1080, 684 KB), `src/index.njk` (`heroImage` = the new file, `heroAlt` = "Sari Schorr, Running Wild press photo. Photo: Al Donati"), `src/_data/heroFocus.json` (new entry, first line), `scripts/shots.mjs` (options `--css` and `--suffix` for comparison shots), `README.md` (image note), `BUILD-LOG.md`, `docs/shots/home_{1440,1050,780,390}.jpg`, `docs/shots/home_1440_bw.jpg` (comparison only), `docs/shots/measure.json`.
+
+Image note: `running-wild-press-2026.jpg`: Al Donati, press photo, hero only. No photos collection entry (not a live photo, must not appear on the Photos page), so the alt text is set in `index.njk`; `hero-style.njk` reads the focal point from `heroFocus.json` by path as before. `03-alford-blackham.jpg` stays in the repo and on the Photos page.
+
+Focal point: `{ "desktop": "35% 30%", "mobile": "35% 35%", "zoom": 1.5 }`. Face at about 35% x / 30-40% y of the source. Mobile 3:2 frame at 390 px with zoom 1.5 around 35% 35%: face large and fully inside, only the top of the hair touches the frame edge.
+
+Text placement: **kept bottom-left with the existing gradient** (option 1, no CSS change). At 1440, 1050 and 780 the text block (wordmark, label, H1, buttons) sits below and left of the face, over the dark hair, the left arm and the lower vest; the existing bottom gradient (72% to 95% ink) already darkens the vest enough for white text, so no stronger gradient was needed. Option 2 (text right over the sky with a gradient from the right) was not taken: the bright sky is the only open area of the photo, a dark gradient over it would turn it grey, and it would break the shared hero layout of Home B. Side effect seen: the existing top part of the gradient (55% ink at the top) dims the bright sky to grey; the photo reads moodier than the source. If Sophie wants the brighter look, lowering the first stop for `.hero-home-b::after` is a one-line change (not done, not asked).
+
+Colour is the default. B&W comparison only: `docs/shots/home_1440_bw.jpg`, taken with the new shots option `--css '.hero-home-b img.hero-photo-bg { filter: grayscale(1); }' --suffix _bw` (style injected into the page for the shot, nothing in the build changes; with `--suffix` the script does not write `measure.json`). To switch to B&W permanently: add `.hero-home-b img.hero-photo-bg { filter: grayscale(1); }` to the additions block of `src/assets/css/site.css`.
+
+Verify (executed):
+
+```
+$ cp <scratch>/hero/running-wild-press-2026.jpg src/assets/img/running-wild-press-2026.jpg
+$ npm run build
+[11ty] Copied 75 Wrote 68 files in 0.28 seconds (v3.1.6)
+$ grep -c 'running-wild-press-2026' _site/index.html
+0
+$ grep -o 'alt="Sari Schorr, Running Wild press photo[^"]*"' _site/index.html
+alt="Sari Schorr, Running Wild press photo. Photo: Al Donati"
+$ grep -c 'alford-blackham' _site/index.html
+0
+$ grep -o 'style="--focus[^"]*"' _site/index.html
+style="--focus: 35% 30%; --focus-m: 35% 35%; --zoom-m: 1.5"
+$ ls _site/assets/img/opt/EziwslQfkG*
+_site/assets/img/opt/EziwslQfkG-1600.webp
+_site/assets/img/opt/EziwslQfkG-400.webp
+_site/assets/img/opt/EziwslQfkG-800.webp
+$ grep -c 'EziwslQfkG' _site/index.html
+1
+$ test -f _site/assets/img/running-wild-press-2026.jpg && echo passthrough-copy
+passthrough-copy
+$ grep -c 'Blackham' _site/photos/index.html _site/index.html
+_site/photos/index.html:2
+_site/index.html:0
+$ npx @11ty/eleventy --output=<scratch>/site-s29
+[11ty] Copied 75 Wrote 68 files in 5.80 seconds (85.3ms each, v3.1.6)
+$ ls <scratch>/site-s29/assets/img/opt/*.webp | wc -l
+     155
+$ ls <scratch>/site-s29/assets/img/opt/EziwslQfkG*  | wc -l
+       3
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run check:redirects
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ npm run shots -- --pages /
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+$ npm run shots -- --pages / --widths 1440 --suffix _bw --css '.hero-home-b img.hero-photo-bg { filter: grayscale(1); }'
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+```
+
+Looked at `home_1440.jpg`, `home_390.jpg` (and `home_1050.jpg`, `home_780.jpg`, `home_1440_bw.jpg`), top of each:
+- 1440: face fully visible, upper third centre-left; wordmark starts below the chin level, left of the face; H1 and buttons over the vest/arm, readable. No overflow.
+- 1050 and 780: same arrangement; the wordmark comes closest to the face (left of the chin, over hair), does not touch it.
+- 390: 3:2 frame zoomed 1.5, face fully in and large, hair top at the frame edge; text below on ink. No overflow.
+- 1440 B&W: same crop in grayscale; reads like the old Blackham hero in tone.
+- The album band below shows the cover, which uses a photo from the same shoot; on Home the two now look alike (same person, same vest). Seen, not changed.
+
+Action of the S28 push (executed):
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S28: news card image focus (default and per-post override)	Build and deploy (GitHub Pages)	feat/epk	push	38718884243	43s	2026-10-15T10:14:49Z
+$ gh run view 38718884243 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
+
+Deviations and plan errors:
+- **Brief verify `grep -c 'running-wild-press-2026' _site/index.html` >= 1 cannot hold:** the image pipeline writes hashed WebP names (`EziwslQfkG-{400,800,1600}.webp`), the source file name does not appear in the HTML. Checked instead: the alt text (Al Donati), `grep -c 'EziwslQfkG'` = 1 line (the `<img>` with its srcset), the three new WebP files exist only since S29 (fresh build 152 -> 155), and the hero focus style carries the new entry.
+- `grep -c 'alford-blackham' _site/index.html` = 0 holds trivially for the same reason (hashed names); `Blackham` (alt text) = 0 on Home, 2 on Photos (the photo still shows there).
+- The source JPEG is also passthrough-copied to `_site/assets/img/` (as every image under `src/assets/img/`); not referenced.
+- `scripts/shots.mjs` options `--css` and `--suffix` are my addition (the brief allowed a shots option).
 
 ---
 

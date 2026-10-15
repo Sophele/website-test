@@ -4,15 +4,18 @@ title: Home
 ---
 {% from "macros.njk" import videoCard, pressCard, newsCard %}
 
-{#- Home, design decision B (S24): photo hero (03 Blackham), album band below.
+{#- Home, design decision B (S24): photo hero, album band below. Hero photo since
+    S29: the Running Wild press photo (Al Donati, press photo, hero only; not in the
+    photos collection, so the alt text is set here).
     The band carries a different heading than the hero H1, so "Running Wild"
     does not appear twice in a row. Focal point and mobile zoom:
     src/_data/heroFocus.json. -#}
-{%- set heroImage = "/assets/img/photos/03-alford-blackham.jpg" %}
+{%- set heroImage = "/assets/img/running-wild-press-2026.jpg" %}
+{%- set heroAlt = "Sari Schorr, Running Wild press photo. Photo: Al Donati" %}
 {%- set heroPhoto = collections.photos | whereEq("data.image", heroImage) | first %}
 <section class="hero-photo hero-home-b"{% include "hero-style.njk" %}>
   <div class="hero-photo-media">
-    {% image heroImage, heroPhoto.data.alt if heroPhoto else "Sari Schorr", "100vw", "hero-photo-bg", "eager" %}
+    {% image heroImage, heroPhoto.data.alt if heroPhoto else heroAlt, "100vw", "hero-photo-bg", "eager" %}
   </div>
   <div class="wrap">
     <img class="hero-photo-wordmark" src="/assets/img/logo-white.png" alt="Sari Schorr" width="650" height="225">
