@@ -1,0 +1,22 @@
+---
+layout: layouts/base.njk
+title: Tour (variant photo hero, mobile stacked)
+description: Sari Schorr tour dates, venues and ticket links, updated automatically from Bandsintown.
+permalink: /variants/tour-hero/
+eleventyExcludeFromCollections: true
+---
+{#- Design variant for sighting 4 (plan Phase 2, S16). Not linked anywhere.
+    Tour page with the photo hero (mobile: stacked). Removed by git mv after S24. -#}
+{% set hero = {
+  image: "/assets/img/photos/01-weyfest-sorenti.jpg",
+  alt: "Sari Schorr and band live at Weyfest Festival, UK. Photo: Gerald Sorenti",
+  label: "On the road",
+  h1: "Tour",
+  lede: settings.tourLede,
+  mobile: "stacked"
+} %}
+{% include "hero-page.njk" %}
+
+{% include "tour-table.njk" %}
+
+{% include "newsletter.njk" %}

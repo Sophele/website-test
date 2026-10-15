@@ -8,7 +8,7 @@ description: Running Wild, the new album by Sari Schorr, plus track listing, lat
 <section class="hero-album">
   <div class="wrap">
     <div class="hero-album-grid">
-      <img src="/assets/img/cover.jpg" alt="Sari Schorr, Running Wild, album cover" width="1600" height="1600">
+      {% image "/assets/img/cover.jpg", "Sari Schorr, Running Wild, album cover", "(max-width: 860px) 320px, 420px", "", "eager", [400, 800] %}
       <div>
         <p class="label">New album</p>
         <h1>Running Wild</h1>
@@ -60,17 +60,12 @@ description: Running Wild, the new album by Sari Schorr, plus track listing, lat
         </div>
         <div class="grid grid-2">
 
-          {{ videoCard("mx_EO6SQFTA", "Mr. In The Middle", "Official music video") }}
-
-          <a class="media-card" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">
-            <div class="media-thumb">
-              <img src="/assets/img/cover.jpg" alt="Running Wild, title track" loading="lazy">
-            </div>
-            <div class="media-title">Running Wild</div>
-            <div class="media-meta">Title track</div>
-          </a>
-
-          {{ videoCard("9mBCZkYWZFQ", "Cool Hand Rider", "Official music video") }}
+          {#- The three featured videos, newest first (collections.videosByDate). -#}
+          {%- for v in collections.videosByDate %}
+          {%- if v.data.featured %}
+          {{ videoCard(v.data.youtube_id, v.data.title, "Official music video") }}
+          {%- endif %}
+          {%- endfor %}
 
         </div>
         <p class="media-meta" style="margin-top:var(--s5);">
@@ -99,10 +94,14 @@ description: Running Wild, the new album by Sari Schorr, plus track listing, lat
       <div class="rule"></div>
     </div>
     <div class="grid grid-4">
-      {{ albumCard("/assets/img/cover-joyful-sky.jpg", "Sari Schorr, Joyful Sky, album cover", "Joyful Sky", "2023, Robin Trower featuring Sari Schorr", "https://www.mascotlabelgroup.com/collections/robin-trower") }}
-      {{ albumCard("/assets/img/cover-live-in-europe.jpg", "Sari Schorr, Live in Europe, album cover", "Live in Europe", "2020", "https://smarturl.it/SariLive") }}
-      {{ albumCard("/assets/img/cover-never-say-never.jpg", "Sari Schorr, Never Say Never, album cover", "Never Say Never", "2018", "https://smarturl.it/SariSchorr") }}
-      {{ albumCard("/assets/img/cover-force-of-nature.jpg", "Sari Schorr, A Force of Nature, album cover", "A Force of Nature", "2016", "https://smarturl.it/ssafon") }}
+      {% set img_cover_joyful_sky = "/assets/img/cover-joyful-sky.jpg" | imageHtml("Sari Schorr, Joyful Sky, album cover", "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 25vw") %}
+      {{ albumCard(img_cover_joyful_sky, "Joyful Sky", "2023, Robin Trower featuring Sari Schorr", "https://www.mascotlabelgroup.com/collections/robin-trower") }}
+      {% set img_cover_live_in_europe = "/assets/img/cover-live-in-europe.jpg" | imageHtml("Sari Schorr, Live in Europe, album cover", "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 25vw") %}
+      {{ albumCard(img_cover_live_in_europe, "Live in Europe", "2020", "https://smarturl.it/SariLive") }}
+      {% set img_cover_never_say_never = "/assets/img/cover-never-say-never.jpg" | imageHtml("Sari Schorr, Never Say Never, album cover", "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 25vw") %}
+      {{ albumCard(img_cover_never_say_never, "Never Say Never", "2018", "https://smarturl.it/SariSchorr") }}
+      {% set img_cover_force_of_nature = "/assets/img/cover-force-of-nature.jpg" | imageHtml("Sari Schorr, A Force of Nature, album cover", "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 25vw") %}
+      {{ albumCard(img_cover_force_of_nature, "A Force of Nature", "2016", "https://smarturl.it/ssafon") }}
     </div>
   </div>
 </section>

@@ -1,0 +1,27 @@
+{#- Bio page partial (src/content/pages/bio.md via layouts/page.njk).
+    Photo hero from hero_image (S24; replaces the S19 title row and 16:9
+    media-thumb), title row if hero_image is unset. Markdown body (biography +
+    "Key facts" list) in .prose. Hero alt text comes from the photos
+    collection entry with the same image (hero-page.njk). -#}
+{% from "macros.njk" import titleRow %}
+{#- H1 fixed: `title` (Bio) feeds only the <title>. -#}
+{%- ifAsync hero_image %}
+{% set hero = { image: hero_image, label: "About", h1: "Sari Schorr", lede: "", mobile: "stacked" } %}
+{% include "hero-page.njk" %}
+{%- else %}
+{{ titleRow("About", "Sari Schorr", "") }}
+{%- endif %}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose">
+      <div class="section-head">
+        <h2 class="section-title">Biography</h2>
+        <div class="rule"></div>
+      </div>
+      {{ content | safe }}
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

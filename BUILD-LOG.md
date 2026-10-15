@@ -1,8 +1,1317 @@
-NEXT: Phase 2 (after merge of feat/geruest)
-LAST COMMIT: 2b7554a (S12: readme, build log summary, reference variant B, full render set); this commit = S12 follow-up (build log with final workflow run)
-BRANCH: feat/geruest
+NEXT: Phase 3 (Sveltia CMS), after merge of feat/sammlungen
+LAST COMMIT: f0a4194 (S25); this commit = S25 follow-up (Action result)
+BRANCH: feat/sammlungen
+DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
-# Build log, Phase 1 "Geruest"
+# Build log, Phase 2 "Sammlungen"
+
+Spec: NODEX `work/active/Sari/website/bauplan-phase2-2026-10-14.md` (section 11, CoS corrections, overrides sections 2 and 3). Phase 1 history is kept below under "Phase 1 (history)".
+
+Method as in Phase 1: one step = one commit = one push to `feat/sammlungen`, `git add` with explicit paths, verify before commit, output pasted verbatim. "Executed" = run, output pasted. "Code-reviewed" = only read. Trial builds and negative tests go to a fresh scratch output directory (`<scratch>` = the agent's session scratchpad), never into `_site/`. Fresh session: `cd ~/Projects/sarischorr-site && git status && git log -1 --oneline && head -6 BUILD-LOG.md`, then continue with NEXT.
+
+---
+
+## Phase 2 result
+
+State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run.
+
+**Pages.** A fresh build writes 68 HTML files: 67 `index.html` (8 pages: Home, Music, Tour, Videos, Photos, Press, Contact, Bio; 3 news list pages `/news/`, `/news/page/2/`, `/news/page/3/`; 36 news posts; 20 redirect pages) plus `404.html`. No variants (moved to `reference/variants/` in S24).
+
+**Collections** (published / files incl. drafts): news 36 / 42 (5 mock-up drafts + `example-draft.md`), videos 20 / 21, photos 10 / 11, press 8 / 9, pages 3 / 4 (bio, contact, press). Every folder keeps an `example-draft.md` (draft, never built).
+
+**Image pipeline.** 58 sources (36 news heroes, 6 news inline images, 10 photos, 5 covers, plus `news-roadhouse.jpg` of a draft post) -> 152 WebP files, 13 MB, in a fresh build; 148 of them are referenced by pages, the other 4 come from draft posts (see S24 flag). 8 files are above the 300 KB target of S15, all at full source width: seven news heroes at 1280/1500 px (largest `WWhUy-9n-X-1500.webp`, 740 KB, the `power-play-magaine` magazine scan; 704 KB is in the same post) and the unreferenced draft cover at 1600 (440 KB). Photos and covers are all below 300 KB. Not changed (quality fixed by the plan); flag for Phase 4: lower quality or cap the width of news heroes. Build duration: local fresh build (pipeline writes everything) 5.72 s, warm 0.27 s (Phase 1: 0.10 s); GitHub Action `build` job 34 s for the S25 push (whole run 39 s, `npm ci` included, sharp from the prebuilt binary; S24 push: 36 s), see the S25 follow-up.
+
+**Redirects.** `check:redirects`: `103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled`; 20 redirect pages in the build (19 from the sitemap + `/store`).
+
+**Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, album band below with its own heading); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
+
+**Tests.** `test:publish` 12 ok, 0 failed. Full screenshot set in `docs/shots/` (9 pages x 4 widths), `scrollWidth == viewport` everywhere.
+
+**Needs live sighting** (not provable by build or screenshot):
+- News pagination links (Newer / Older) and the post links, clicked in a browser.
+- Redirect pages: meta refresh actually jumps (they point at the absolute `https://www.sarischorr.com/...` targets, so on a preview host they leave the preview).
+- `/news/tag/Game+Releases` and `/news/tag/Hot+Take`: whether GitHub Pages maps `+` to the directory with a literal `+` (Phase 5, with the domain).
+- 404 page on GitHub Pages (served only once Pages is on, Phase 5).
+- `/newsletter` -> `/#newsletter`: lands on the newsletter band on Home.
+- Mobile photo heroes on a real phone: sharpness of the zoomed images (`sizes="100vw"`, see S24) and faces in frame on other phone widths than 390.
+- Click-to-play videos and the Bandsintown tour list (as Phase 1).
+
+**Flags for Phase 3 (Sveltia CMS):**
+- Config values (plan section 10): one folder collection per `src/content/<name>`, `format: YYYY-MM-DDTHH:mm:ss` for `publish_at` and `date`, `picker_utc: false` (Berlin wall clock, no offset), `media_folder: src/assets/img/uploads`, `pages` as a file collection (bio, contact, press), preview templates.
+- Contact is structured, not prose (CoS correction 1): `contacts` needs a `list` widget with `group`, `territory`, `company`, `person`, `email`, `phone`, `url`, `address`, plus the optional `url_label` and `note` from S19b.
+- Press: optional `title` (CoS correction 2).
+- A new hero photo chosen in the CMS (Press, Bio `hero_image`) gets the default focal point; for a good crop it needs an entry in `src/_data/heroFocus.json` (code, not CMS).
+- Optional fields Sophie may want (plan section 10): `group` for videos, nothing else open.
+- Old news heroes are partly small: `sari-sells-out-london` is 273 px wide (no srcset, upscaled); replace in the CMS when Sari has time.
+- Home feature video meta line is fixed text "Official video, from Running Wild" (S17); fine while the feature is from Running Wild.
+
+**Content questions for Sari** (from S18, S21, S22; none blocks anything):
+- News: keep all 36 old posts or archive some (plan question 5)? Newest post is from 31 May 2024.
+- `ill-be-moving-on` lost its 37-second Squarespace-hosted video (no public URL): re-upload to YouTube or leave out?
+- `rnr-magazine`, `power-play-magaine`, `fireworks-magazine`: empty teaser; `rnr-magazine` and `fireworks-magazine` have no body text (only the magazine scan).
+- Four posts carry Squarespace demo tags (`Announcements`, `Game Releases`, `Hot Take`, `News`), and three inline images have demo alt texts: drop them?
+- 21 posts without a Squarespace excerpt repeat their first paragraph as the lede: write teasers, or drop the lede when it equals the start of the body (code, one line)?
+- Photos: year of each photo unknown (`year` empty), new tour photos and credits (plan question 6).
+- Em-dashes in live texts (press titles, key facts, old posts) kept verbatim; clean up when Sari edits them.
+
+## S13 Publish hook with Europe/Berlin and test matrix
+
+Previous commit: 072f034 (merge of PR #1)
+Commit: `S13: publish hook with Europe/Berlin wall clock, test matrix`
+
+Files: `lib/berlin.js` (new: `offsetAt`, `wallClockToInstant`, `toInstant`, `formatBerlin`), `lib/publish.js` (final rule), `scripts/test-publish.mjs` (new), `package.json` (script `test:publish`).
+
+Verify (executed):
+
+```
+$ npm run test:publish
+
+> sarischorr-site@1.0.0 test:publish
+> node scripts/test-publish.mjs
+
+ok    1 draft: true, publish_at 2020: now 2026-10-14T10:00:00.000Z expect false got false
+ok    2 draft: false, no publish_at: now 2026-10-14T10:00:00.000Z expect true got true
+ok    3 no draft, no publish_at: now 2026-10-14T10:00:00.000Z expect true got true
+ok    4 string "2026-10-14T11:59:00": now 2026-10-14T10:00:00.000Z expect true got true
+ok    5 string "2026-10-14T12:01:00": now 2026-10-14T10:00:00.000Z expect false got false
+ok    6 string "2026-10-14" (date only): now 2026-10-13T22:00:30.000Z expect true got true
+ok    7 Date from js-yaml for 2026-10-14T12:00:00: now 2026-10-14T10:00:00.000Z expect true got true; now 2026-10-14T09:59:59.000Z expect false got false
+ok    8 string "2026-10-14T10:00:00Z": now 2026-10-14T09:59:00.000Z expect false got false; now 2026-10-14T10:00:00.000Z expect true got true
+ok    9 string "2026-03-29T02:30:00" (spring gap): now 2026-03-29T01:29:00.000Z expect false got false; now 2026-03-29T01:30:00.000Z expect true got true
+ok   10 string "2026-10-25T02:30:00" (autumn overlap): now 2026-10-25T00:30:00.000Z expect false got false; now 2026-10-25T01:30:00.000Z expect true got true
+[publish] unparsable publish_at "gestern" in test-matrix/row-11.md; not published
+ok   11 string "gestern" (warning on stderr expected): now 2026-10-14T10:00:00.000Z expect false got false
+ok   12 draft: false, publish_at 2020, now 2026: now 2026-10-14T10:00:00.000Z expect true got true
+12 ok, 0 failed
+$ echo $?
+0
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.10 seconds (v3.1.6)
+```
+
+The `[publish] unparsable ...` line is the expected stderr warning of row 11 (checked separately: `node scripts/test-publish.mjs 2>/dev/null` does not print it, `2>&1 >/dev/null` prints only it).
+
+Deviations:
+- `wallClockToInstant` does not iterate twice. It takes the offsets in force one day before and one day after the estimate, keeps those that round-trip (`offsetAt(guess - o) === o`), and returns the later instant (smallest offset). Same results as the planned two iterations for Berlin, but the DST rules (gap = one hour later, overlap = later instant, CET) are explicit in code instead of a side effect of the iteration order. Rows 9 and 10 prove both.
+- Added `toInstant(value)` in `lib/berlin.js` (shared parser for `publish_at` and, from S14, the `berlinDate` filter) so the wall-clock rule exists once.
+- `formatBerlin` builds "31 May 2024" from a fixed English month list instead of `Intl` `month: "short"`: current ICU writes "Sept" for en-GB, Phase 1 pages show "Sep".
+- Unparsable warning is deduplicated per file and value (Eleventy evaluates the computed data more than once per file).
+
+## S14 Per-collection permalinks, layouts, directory data
+
+Previous commit: 77bfa3e `S13: publish hook with Europe/Berlin wall clock, test matrix`
+Commit: `S14: per-collection permalinks, news and page layouts, sorted collections`
+
+Files: `src/content/{news,videos,photos,press,pages}/<name>.11tydata.js` (new), `src/_includes/layouts/news.njk`, `src/_includes/layouts/page.njk` (new), `eleventy.config.js` (filter `berlinDate`, sorted collections), `src/assets/css/site.css` (new "Phase 2 additions" block with `.prose`).
+
+What the folder files set: `tags` = collection name; news `layout: layouts/news.njk`, permalink `/news/<slug or file name>/`; pages `layout: layouts/page.njk`, permalink `/<file name>/`, `description` from `seo_description`; videos, photos, press permalink `false`. `content.11tydata.js` is unchanged and still sets `eleventyExcludeFromCollections` (the folder files only override `eleventyComputed.permalink`, Eleventy deep-merges the computed object). The field list per collection is a comment at the top of each folder file; it already includes `contacts` for pages and `title` for press (plan section 11, CoS corrections 1 and 2).
+
+Sorted collections (all descending): `newsByDate` (field `date`), `videosByDate` (`date`), `pressByDate` (`date`), `photosByPublishAt` (`publish_at`). The sort key goes through `toInstant` (Berlin wall clock rule).
+
+Verify (executed). The test entries were NOT created in `src/`: `src`, `lib`, `eleventy.config.js`, `package.json` were copied to `<scratch>/repo-s14` (with a symlink to `node_modules`), the test files added there, and that copy built into `<scratch>/site-s14`. So no untracked test file exists in the repo. Test files: `news/zz-test.md` (`draft: false`, `slug: hello`, `date: "2026-01-01"`, teaser), `news/zz-future.md` (`slug: future`, `publish_at: "2099-01-01T00:00:00"`), `pages/zz-page.md` (`seo_description`).
+
+```
+$ cd <scratch>/repo-s14 && npx @11ty/eleventy --output=<scratch>/site-s14
+[11ty] Writing <scratch>/site-s14/news/hello/index.html from ./src/content/news/zz-test.md (njk)
+[11ty] Writing <scratch>/site-s14/zz-page/index.html from ./src/content/pages/zz-page.md (njk)
+[11ty] Copied 32 Wrote 11 files in 0.11 seconds (v3.1.6)
+$ test -f <scratch>/site-s14/news/hello/index.html && echo ok
+ok
+$ grep -c 'site-header' <scratch>/site-s14/news/hello/index.html
+2
+$ grep -n 'site-header' <scratch>/site-s14/news/hello/index.html
+13:<header class="site-header">
+14:  <div class="wrap site-header-inner">
+$ grep -c '<html' <scratch>/site-s14/news/hello/index.html
+1
+$ test ! -d <scratch>/site-s14/content && echo ok
+ok
+$ test ! -d <scratch>/site-s14/news/future && echo ok
+ok
+$ grep -o '<p class="label">[^<]*</p>' <scratch>/site-s14/news/hello/index.html
+<p class="label">1 Jan 2026</p>
+<p class="label">Elsewhere</p>
+<p class="label">Join the mailing list</p>
+$ grep -c 'class="prose"' <scratch>/site-s14/news/hello/index.html <scratch>/site-s14/zz-page/index.html
+<scratch>/site-s14/news/hello/index.html:1
+<scratch>/site-s14/zz-page/index.html:1
+$ grep -o '<meta name="description"[^>]*>' <scratch>/site-s14/zz-page/index.html
+<meta name="description" content="Page test description">
+```
+
+Back in the repo:
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.10 seconds (v3.1.6)
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+Deviations and plan errors:
+- Plan expects `grep -c 'site-header'` = `1`. Every page has 2 matching lines (`site-header` and `site-header-inner`, also on `_site/tour/index.html` from Phase 1). The layout is applied once: `grep -c '<html'` = 1. Plan value is wrong, not the build.
+- Test files built from a scratch copy of the repo instead of `src/content/news/zz-test.md` (the plan allows this). Reason: an untracked file that the agent may not delete would be built by every later `npm run build` and break the `Wrote 9 files` checks of S14 to S16.
+- Extra checks beyond the plan: future `publish_at` produces no page; `seo_description` reaches `<meta name="description">`; `berlinDate` renders the label.
+- Three more sorted collections than the plan names (`videosByDate`, `pressByDate`, `photosByPublishAt`), for S17 to S19, same reason as `newsByDate` (no sorting in templates).
+- `page.njk` decides with a computed `pagePartial` (set in `pages.11tydata.js` by checking whether `layouts/page-<file name>.njk` exists) instead of `include ... ignore missing`, because the fallback (title row plus prose) must not render when the partial exists. Computed, not front matter, so the field contract is untouched.
+- `news.njk` label = `page.date | berlinDate` already now (S22 makes the layout final).
+
+## S15 Image pipeline
+
+Previous commit: 0cf2be7 `S14: per-collection permalinks, news and page layouts, sorted collections`
+Commit: `S15: eleventy-img pipeline, covers as webp 400/800/1600`
+
+Files: `package.json`, `package-lock.json` (devDependency `@11ty/eleventy-img` ^7.0.0, brings `sharp` 0.35.5), `lib/images.js` (new: shortcode), `eleventy.config.js` (shortcode `image` plus async filter `imageHtml`), `src/_includes/macros.njk` (`albumCard(imgHtml, name, sub, url)`), `src/index.njk` and `src/music.njk` (hero cover through the pipeline, `loading="eager"`), `src/music.njk` (four back catalogue covers), `scripts/shots.mjs` (options `--pages`, `--out`, `--widths`; measure.json merged), `docs/shots/home_*.jpg`, `music_*.jpg`, `measure.json`.
+
+Verify (executed):
+
+```
+$ npm i -D @11ty/eleventy-img
+npm warn allow-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn allow-scripts   fsevents@2.3.3 (install: (install scripts present))
+$ node -e 'import("sharp").then(s=>console.log(s.default.versions))'
+{ aom: '3.15.1', ..., vips: '8.18.7', webp: '1.6.0', ..., sharp: '0.35.5' }   (shortened here; full object printed, native binary present)
+$ npm ls @11ty/eleventy-img sharp
+sarischorr-site@1.0.0 /Users/sophieguenster/Projects/sarischorr-site
+└─┬ @11ty/eleventy-img@7.0.0
+  └── sharp@0.35.5
+$ npm run build
+[11ty] Copied 32 Wrote 9 files in 0.13 seconds (v3.1.6)
+$ ls _site/assets/img/opt/*.webp | wc -l
+      11
+$ grep -c 'srcset=' _site/index.html
+1
+$ grep -c 'srcset=' _site/music/index.html
+5
+$ grep -c '/assets/img/cover.jpg' _site/index.html
+0
+$ grep -c '/assets/img/cover.jpg' _site/music/index.html
+1
+$ ls -S _site/assets/img/opt | head -1
+UPnhIvkG48-1600.webp
+$ du -k _site/assets/img/opt/UPnhIvkG48-1600.webp
+440	_site/assets/img/opt/UPnhIvkG48-1600.webp
+$ ls -l _site/assets/img/opt | awk ...  (bytes, name)
+34454 5HLKgXLPRA-400.webp
+111680 5HLKgXLPRA-800.webp
+12082 ILt2DowpOG-400.webp
+27118 ILt2DowpOG-800.webp
+448512 UPnhIvkG48-1600.webp
+23914 UPnhIvkG48-400.webp
+114536 UPnhIvkG48-800.webp
+20278 b2xB4esGuT-400.webp
+47400 b2xB4esGuT-800.webp
+25302 uHvqipRHYF-400.webp
+78700 uHvqipRHYF-800.webp
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+Build duration (the comparison value for CI): first local build that generated all 11 WebP files into the empty `_site/assets/img/opt/`: `[11ty] Copied 32 Wrote 9 files in 0.36 seconds (v3.1.6)`. Cold build into a fresh directory (`npx @11ty/eleventy --output=<scratch>/site-s15`, 11 WebP written there, nothing into `_site/`): `[11ty] Copied 32 Wrote 9 files in 0.54 seconds (v3.1.6)`. Warm build (files exist, skipped): 0.13 s. Phase 1 was 0.10 s.
+
+Shots (executed, `npm run shots -- --pages /,/music/`, four widths; measure.json rows for the other pages kept):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+```
+
+Looked at `music_1440.jpg` and `home_390.jpg`: hero cover and all four back catalogue covers render (no "image(s) not loaded" note). `home_1440.jpg`/`home_390.jpg` are the variant A reference for sighting 4.
+
+Deviations and plan errors:
+- **WebP count 11, not 15.** The four back catalogue covers are 800 px wide; eleventy-img skips widths above the source, so they get 400 and 800 only (4 x 2 + cover 3 = 11). Plan section 5 describes this rule, the S15 expected value did not apply it.
+- **Largest WebP 440 KB, plan target under 300 KB: missed.** It is `cover.jpg` at 1600 px, quality 80 (default, as planned). Measured alternatives for that file with sharp: q75 342 KB, q70 310 KB, q65 290 KB. All other files are under 115 KB; for comparison the photos S16 uses at 1600/q80: 01 Sorenti 106 KB, 03 Blackham 142 KB, 05 Broeckx 293 KB. Not changed (quality is fixed in the plan); decision for the CoS: accept, or lower quality for all, or drop 1600 for the hero cover (display slot is max 420 CSS px, so a 2x screen picks the 1600 file). Still less than half of the 960 KB original.
+- **`{% set img %}{% image %}{% endset %}` does not work.** Nunjucks returns an empty string when a set-block captures an async shortcode (tested in a scratch project: captured block empty, also outside macros and loops). An async Nunjucks filter in a plain `set` works, also inside `for` loops. So there is a second entry point: `{% set img = "/assets/img/x.jpg" | imageHtml("alt", sizes) %}{{ albumCard(img, ...) }}`. Same function, same output. S18 and S22 (`photoFigure`, `newsCard`) should use the filter; the plan's capture pattern in sections 2 and 3 is wrong.
+- `outputDir` follows the Eleventy output directory (`this.eleventy.directories.output`), not a fixed `_site/assets/img/opt/`, so scratch builds with `--output` do not write into `_site/`. `urlPath` unchanged. No `sharpOptions` set (none needed).
+- Shortcode takes a fifth parameter `loading` (default `lazy`); hero covers pass `eager` (plan section 5).
+- Sizes: hero cover `(max-width: 860px) 320px, 420px` (the CSS slot), album cards `(max-width: 620px) 100vw, (max-width: 900px) 50vw, 25vw` (grid-4 steps).
+- Music "Latest music" still has the Running Wild link card with the original `cover.jpg` (lazy). Kept so the plan's count of 5 holds; S17 replaces that card with the video card.
+- `scripts/shots.mjs` got `--pages`/`--out` already in S15 (plan: S16), because S15 shoots only home and music. Added `--widths` and merging of `measure.json` so a partial run does not wipe the other pages' rows.
+- npm prints an `allow-scripts` warning for `fsevents` (optional macOS dependency, install script not run); sharp needs no install script (prebuilt binary, versions above).
+
+## S16 Design variants rendered (sighting 4)
+
+Previous commit: 3625773 `S15: eleventy-img pipeline, covers as webp 400/800/1600`
+Commit: `S16: design variants rendered (home B, page hero stacked and overlay)`
+
+Files: `src/variants/home-b.njk`, `src/variants/tour-hero.njk`, `src/variants/tour-hero-overlay.njk` (new; `eleventyExcludeFromCollections: true`, `permalink: /variants/<name>/`, not in `nav.json`), `src/_includes/hero-page.njk` (new), `src/_data/settings.json` (+ `tourLede`), `src/assets/css/site.css` (Phase 2 block: `.hero-home-b`, `.album-band`, `.hero-page`, `--stacked`, `--overlay`; `.hero-photo` itself unchanged), `docs/shots/variants/` (9 jpg + measure.json).
+
+Photos:
+- Home B hero: `03-alford-blackham.jpg` (Rob Blackham, Alford Rock & Blues), `object-position: 64% 26%` from the mock-up (inherited from `.hero-photo-bg`), `sizes "100vw"`, `loading="eager"`. Mobile under 700 px: photo as a 4:3 block on top (`object-position: 64% 0`), text below on `--ink`, no gradient.
+- Album band `#album` below it: `cover.jpg` through the pipeline, texts on live state ("Out now in Europe · 30 October 2026 in the USA", Stream the album / Buy now). The inline styles of `reference/index-b.html` became classes.
+- Tour hero (both variants): `01-weyfest-sorenti.jpg` (Gerald Sorenti, Weyfest, whole band and lights), label "On the road", H1 "Tour", lede `settings.tourLede`. Desktop 21:9, `object-position: 50% 40%`, gradient only from below (transparent to 45%), text bottom left. Under 900 px the 21:9 box would get too short for label, H1 and lede, so it becomes `min-height: 420px`. Mobile under 700 px: `tour-hero` stacked like Home B; `tour-hero-overlay` keeps the photo behind the text (`min-height: 560px`, anchored at the top, `object-position: 58% 0`), gradient from below with the stops of `mobile-hero-2026-09-24/home.css` (0 to 38% clear, .6 at 62%, .92 at 100%), padding 40/34 px as there.
+
+Proposed photo assignment for the rollout (plan section 8, Sophie may swap): Tour `01-weyfest-sorenti` (Sorenti), Videos `05-hookrock-broeckx` (Alain Broeckx, face close; photographer watermark bottom right, under the gradient), Press `06-montbeliard-petit-a` (Michel Petit, hair in motion), Bio `09-montbeliard-petit-b` (Michel Petit, full figure, laughing), Contact `04-grollo-hofsteenge-b` (Hofsteenge, band with audience). The portrait photos 07 Cooper, 08 Gauthier, 10 Nielsen do not fit 21:9 and stay on the photos page. Only 01 and 03 are rendered in S16.
+
+Verify (executed):
+
+```
+$ npm run shots -- --pages /variants/home-b/,/variants/tour-hero/,/variants/tour-hero-overlay/ --out docs/shots/variants --widths 1440,780,390
+measured 2026-10-14T14:43:36.244Z
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| variants-home-b | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| variants-home-b | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| variants-home-b | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| variants-tour-hero | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero-overlay | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero-overlay | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+| variants-tour-hero-overlay | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei \| 🇩🇪Germany \| TICKETS | - |
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.14 seconds (v3.1.6)
+$ ls docs/shots/variants/*.jpg | wc -l
+       9
+$ ls docs/shots/variants/
+measure.json
+variants-home-b_1440.jpg
+variants-home-b_390.jpg
+variants-home-b_780.jpg
+variants-tour-hero-overlay_1440.jpg
+variants-tour-hero-overlay_390.jpg
+variants-tour-hero-overlay_780.jpg
+variants-tour-hero_1440.jpg
+variants-tour-hero_390.jpg
+variants-tour-hero_780.jpg
+$ node -e '<rows in docs/shots/variants/measure.json where scrollWidth != viewport>'
+rows 9 scrollWidth != viewport 0 notes 0
+$ grep -c 'srcset=' _site/variants/home-b/index.html _site/variants/tour-hero/index.html _site/variants/tour-hero-overlay/index.html
+_site/variants/tour-hero-overlay/index.html:1
+_site/variants/home-b/index.html:2
+_site/variants/tour-hero/index.html:1
+$ grep -c '/variants/' _site/index.html _site/tour/index.html
+_site/index.html:0
+_site/tour/index.html:0
+$ grep -rl '/variants/' _site --include='*.html' | grep -v '^_site/variants/' | wc -l
+       0
+$ grep -c 'variants' src/_data/nav.json
+0
+$ grep -o 'hero-page--[a-z]*' _site/variants/tour-hero/index.html _site/variants/tour-hero-overlay/index.html
+_site/variants/tour-hero-overlay/index.html:hero-page--overlay
+_site/variants/tour-hero/index.html:hero-page--stacked
+$ ls _site/assets/img/opt/*.webp | wc -l
+      17
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+(The table above is the script's printed table, regenerated from `measure.json` with the same format. The cross-link check first ran without quotes around `*.html` and zsh refused the glob; the quoted re-run is what is pasted.)
+
+`_site` page count is now 12 (9 pages + 3 variants). WebP count 17 = 11 (S15) + 3 (photo 03) + 3 (photo 01).
+
+Comparison for sighting 4, same content state: variant A = `docs/shots/home_1440.jpg`, `home_390.jpg` (shot in S15 after the pipeline); variant B = `docs/shots/variants/variants-home-b_1440.jpg`, `_390.jpg`.
+
+Looked at (top of page, executed by viewing the images): `variants-home-b_1440`, `variants-home-b_780`, `variants-home-b_390`, `variants-tour-hero_1440`, `variants-tour-hero_780`, `variants-tour-hero_390`, `variants-tour-hero-overlay_390`.
+- home-b 1440 and 780: face, mic and hand fully in frame, top right; wordmark, label, H1 and buttons sit bottom left over the bass headstock and drums, not over the face. Nothing cut, no overflow.
+- home-b 390: stacked; photo block 4:3 shows the whole scene (face in the upper right third, smallish because the full 5:4 photo is shown); text below on ink, buttons wrap to two rows. No text over the photo.
+- tour-hero 1440: whole band, all four faces and the lights visible; "On the road / Tour / lede" over the guitar bodies, below all faces. 780: same, text over the guitars and the lower bodies, faces free.
+- tour-hero 390 (stacked): band in a 4:3 block; the keyboarder on the right edge is cut at about half (the photo is 3:2, block 4:3). Faces of the other three free.
+- tour-hero-overlay 390: Sari centred, face in the upper half, guitarist cut at the left edge; the text block sits over her legs and the stage, not over a face; text readable on the gradient.
+- Home B shows "Running Wild" twice in a row (hero H1, then the album band H2), as in `index-b.html`. A content point for the sighting, not a rendering error.
+
+Deviations and plan errors:
+- Plan is inconsistent on the widths of `tour-hero-overlay`: section 8 says 1440 and 390, the S16 verify expects 9 files (3 x 3). All three pages were shot at 1440, 780 and 390 (9 files), which satisfies both.
+- `scripts/shots.mjs` options were added in S15 already (see there); here only used.
+- Variant pages copy the rest of Home (from the tour strip) and of Tour verbatim instead of including them, so the variant files do not change the live templates; they go to `reference/variants/` after S24.
+- `hero-page.njk` reads its values from a `hero` object set in the calling template (`{% set hero = {...} %}{% include %}`), because an include cannot take parameters and a macro cannot call the async image shortcode.
+- Breakpoint 900 px for the 21:9 box (`min-height: 420px` below it) is my addition; at 780 the 21:9 box would be 334 px high, too short for label, H1 and two lines of lede.
+
+**Sighting 4 for Sophie (blocks only S24):** three questions, answer to the CoS, who writes it into `DESIGN DECISION:` in the header.
+1. Home: A (cover, `docs/shots/home_1440.jpg` / `home_390.jpg`) or B (photo, `docs/shots/variants/variants-home-b_1440.jpg` / `_390.jpg`)?
+2. Photo heroes on Tour, Videos, Press, Bio, Contact with the assignment above: yes for all, only some, or none? (Swaps of single photos welcome.)
+3. Mobile: stacked (`variants-tour-hero_390.jpg`) or overlay from below (`variants-tour-hero-overlay_390.jpg`)?
+Without an answer until S24: default A, no heroes, variants stay built and unlinked.
+
+## S16b Design decision recorded, cover without 1600 variant
+
+Previous commit: 88e54e5 `S16: design variants rendered (home B, page hero stacked and overlay)`
+Commit: `S16b: design decision recorded, cover without 1600 variant`
+
+**Design decision (Sophie, 14.10.2026, via the CoS), binding for S24:**
+- Home: variant B (photo hero `03-alford-blackham`, Rob Blackham).
+- Photo heroes on Tour, Videos, Press, Bio, with the mapping proposed in S16: Tour `01-weyfest-sorenti` (Sorenti), Videos `05-hookrock-broeckx` (Broeckx), Press `06-montbeliard-petit-a` (Petit), Bio `09-montbeliard-petit-b` (Petit). Contact gets no hero and keeps the title row.
+- Mobile: stacked (photo block on top, text below on ink).
+
+Notes for S24:
+- On mobile the stacked hero block should crop tighter than a 4:3 view of the full photo, so the subject is larger at 390 px (for example `aspect-ratio: 3 / 2` or `16 / 10`, with `object-position` at the focal point of each photo). In S16 the face on home-b 390 came out small and the keyboarder on tour-hero 390 was cut at the edge.
+- Home B shows "Running Wild" twice (hero H1 and album band H2). S24 resolves this by giving the album band a different heading (for example eyebrow "The new album", H2 "Out now") and keeping the hero H1.
+
+Files: `lib/images.js` (optional sixth parameter `widths`, default `[400, 800, 1600]`; the `imageHtml` filter passes it through, it shares the function), `eleventy.config.js` (comment only), `src/index.njk`, `src/music.njk`, `src/variants/home-b.njk` (the three `cover.jpg` calls pass `[400, 800]`; the slot is at most 420 CSS px, so 800 covers 2x screens).
+
+Verify (executed). Fresh output directory, because `_site/` still holds the old `UPnhIvkG48-1600.webp` from S15 (nothing is deleted there):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/site-s16b
+[11ty] Copied 32 Wrote 12 files in 0.65 seconds (v3.1.6)
+$ ls <scratch>/site-s16b/assets/img/opt/*.webp | wc -l
+      16
+$ ls -S <scratch>/site-s16b/assets/img/opt | head -1
+e__qGvyKBe-1600.webp
+$ du -k <scratch>/site-s16b/assets/img/opt/e__qGvyKBe-1600.webp
+144	<scratch>/site-s16b/assets/img/opt/e__qGvyKBe-1600.webp
+$ grep -o 'srcset="[^"]*"' <scratch>/site-s16b/index.html
+srcset="/assets/img/opt/UPnhIvkG48-400.webp 400w, /assets/img/opt/UPnhIvkG48-800.webp 800w"
+```
+
+Back in the repo:
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.14 seconds (v3.1.6)
+$ ls _site/assets/img/opt/*.webp | wc -l
+      17
+$ ls _site/assets/img/opt/UPnhIvkG48-*
+_site/assets/img/opt/UPnhIvkG48-1600.webp
+_site/assets/img/opt/UPnhIvkG48-400.webp
+_site/assets/img/opt/UPnhIvkG48-800.webp
+$ grep -rl 'UPnhIvkG48-1600' _site --include='*.html' | wc -l
+       0
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+16 in a fresh build (17 minus the cover at 1600). `_site/` shows 17 because the stale S15 file lingers; no page references it. Largest file now 144 KB (photo 03 Blackham at 1600, the Home B hero), under the 300 KB target; the S15 flag is closed.
+
+Deviation: `e__qGvyKBe` is photo 03 by its hash; S16 measured that photo at 142 KB with sharp directly, the pipeline writes 144 KB.
+
+## S17 Videos collection
+
+Previous commit: 844debf `S16b: design decision recorded, cover without 1600 variant`
+Commit: `S17: videos collection (20 entries), videos/music/home read from it`
+
+Files: `src/content/videos/*.md` (20 new, file name = title slug; the two "Interview" and two "Damn the Reason" entries get a suffix: `interview-myglobalmind`, `interview-metaltalk`, `damn-the-reason-live-in-holland`, `damn-the-reason-unplugged`), `src/videos.njk` (front matter list removed; three groups by `kind` from `collections.videosByDate`), `src/music.njk` ("Latest music" = the `featured` videos, newest first), `src/index.njk` (feature video = newest `featured`).
+
+Fields per entry: `title`, `youtube_id`, `date`, `kind`, `description` (only where the Phase 1 card meta said more than the kind), `featured`, `draft: false`, `publish_at` = `date`. Kinds: Official 11 (incl. the two Joyful Sky videos, `description: "Joyful Sky, with Robin Trower"`), Live 7 (incl. Work No More with Walter Trout), Interview 2. Card meta on /videos/ = `description`, else "Official video" / "Live" / "Interview"; so every Phase 1 meta line is unchanged except the Joyful Sky pair (was "Joyful Sky", now the plan's description).
+
+Dates (executed, read-only, one `curl -sL -A "Mozilla/5.0" "https://www.youtube.com/watch?v=<id>"` per ID; `"publishDate"` and `itemprop="datePublished"` agree for all 20). `date` = the calendar day of that timestamp as YouTube gives it (Pacific offset), no zone in front matter:
+
+```
+9mBCZkYWZFQ | "publishDate":"2026-10-09T06:58:41-07:00" | itemprop="datePublished" content="2026-10-09T06:58:41-07:00"
+-dyri3e_Uis | "publishDate":"2026-09-18T07:00:28-07:00" | itemprop="datePublished" content="2026-09-18T07:00:28-07:00"
+mx_EO6SQFTA | "publishDate":"2026-08-13T06:10:07-07:00" | itemprop="datePublished" content="2026-08-13T06:10:07-07:00"
+LOQwQEpgN8o | "publishDate":"2026-09-07T09:45:11-07:00" | itemprop="datePublished" content="2026-09-07T09:45:11-07:00"
+har2V0QTM3w | "publishDate":"2026-08-13T06:37:45-07:00" | itemprop="datePublished" content="2026-08-13T06:37:45-07:00"
+G0mnQIpraeo | "publishDate":"2017-04-12T08:23:31-07:00" | itemprop="datePublished" content="2017-04-12T08:23:31-07:00"
+HDxUze7WOEY | "publishDate":"2024-07-01T09:00:23-07:00" | itemprop="datePublished" content="2024-07-01T09:00:23-07:00"
+qTupOo0ev84 | "publishDate":"2026-01-17T07:03:20-08:00" | itemprop="datePublished" content="2026-01-17T07:03:20-08:00"
+Mm9qUmxf-Yw | "publishDate":"2020-01-24T05:47:37-08:00" | itemprop="datePublished" content="2020-01-24T05:47:37-08:00"
+oXWq-WLk2ag | "publishDate":"2020-03-05T23:54:38-08:00" | itemprop="datePublished" content="2020-03-05T23:54:38-08:00"
+OmdVswTGKEI | "publishDate":"2017-02-22T08:31:01-08:00" | itemprop="datePublished" content="2017-02-22T08:31:01-08:00"
+YvgURLsX52M | "publishDate":"2023-04-04T01:20:10-07:00" | itemprop="datePublished" content="2023-04-04T01:20:10-07:00"
+ZQvPQ6svPkA | "publishDate":"2023-09-22T07:00:26-07:00" | itemprop="datePublished" content="2023-09-22T07:00:26-07:00"
+xOvJnmK-vFA | "publishDate":"2023-08-18T07:00:44-07:00" | itemprop="datePublished" content="2023-08-18T07:00:44-07:00"
+3I7oFsevr-I | "publishDate":"2020-04-30T08:50:50-07:00" | itemprop="datePublished" content="2020-04-30T08:50:50-07:00"
+5_K_rwcKjbk | "publishDate":"2022-01-22T10:03:04-08:00" | itemprop="datePublished" content="2022-01-22T10:03:04-08:00"
+ZLaFOgMmasM | "publishDate":"2021-08-05T16:32:13-07:00" | itemprop="datePublished" content="2021-08-05T16:32:13-07:00"
+1vQmb2ZYckc | "publishDate":"2020-07-08T04:18:02-07:00" | itemprop="datePublished" content="2020-07-08T04:18:02-07:00"
+bNKneR1yCls | "publishDate":"2016-07-28T05:58:23-07:00" | itemprop="datePublished" content="2016-07-28T05:58:23-07:00"
+RYBmMBAR5Po | "publishDate":"2020-06-03T15:25:56-07:00" | itemprop="datePublished" content="2020-06-03T15:25:56-07:00"
+```
+
+Date flags: none, 0 entries with `2000-01-01`.
+
+Verify (executed):
+
+```
+$ ls src/content/videos/*.md | grep -vc example
+20
+$ grep -l 'featured: true' src/content/videos/*.md | wc -l
+       3
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.16 seconds (v3.1.6)
+$ grep -c 'data-video=' _site/videos/index.html
+20
+$ grep -o 'data-video="[^"]*"' _site/videos/index.html | sort | uniq -d
+$ grep -c 'class="video-group"' _site/videos/index.html
+3
+$ grep -c 'data-video=' _site/music/index.html
+3
+$ grep -c 'data-video="9mBCZkYWZFQ"' _site/index.html
+1
+$ grep -c 'date: "2000-01-01"' src/content/videos/*.md | grep -v ':0' | wc -l
+       0
+$ grep -c '/assets/img/cover.jpg' _site/music/index.html
+0
+$ grep -c 'srcset=' _site/music/index.html
+5
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+(The duplicate check prints nothing = no duplicate IDs.)
+
+Shots (executed, `npm run shots -- --pages /videos/,/music/,/`):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| home | 1440 | 1440 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 OCT 2026 \| BREMEN \| Meisenfrei, Germany \| TICKETS | - |
+```
+
+Looked at `videos_1440.jpg`: three groups "Official videos" (11), "Live" (7), "Interviews" (2), all 20 thumbnails load, newest first inside each group, meta lines as listed above. Nothing broken.
+
+Deviations and notes:
+- Music "Latest music" loses the Running Wild link card (cover image to lnk.to, meta "Title track"); Running Wild is now a video card, as the plan says. Order is now newest first (Cool Hand Rider, Running Wild, Mr. In The Middle; Phase 1 had Mr. In The Middle first). The `srcset` count on Music stays 5 (hero cover + 4 back catalogue), the unoptimised `cover.jpg` is gone from the page.
+- Home keeps its section label "Official video" and card meta "Official video, from Running Wild" as fixed text; the H2 and the video come from the newest `featured` entry. If a future featured video is not from Running Wild, that meta line is wrong; S22 can switch it to `description`.
+- `src/variants/home-b.njk` still has the hard-coded Cool Hand Rider card (variants are frozen copies; S24 builds the real Home B from `index.njk`).
+- "Live at New Morning, Paris" keeps the Phase 1 meta "2025" (the show date per thumbnail is 24 Nov 2025, published 17 Jan 2026), so it sorts first in Live by publish date.
+
+## S18 Photos collection
+
+Previous commit: 8a210cd `S17: videos collection (20 entries), videos/music/home read from it`
+Commit: `S18: photos collection (10 entries), photos page from it`
+
+Files: `src/content/photos/*.md` (10 new, file name = photo file name without number, e.g. `weyfest-sorenti.md`), `src/_includes/macros.njk` (new `photoFigure(item, imgHtml)`), `src/photos.njk` (grid from `collections.photosByPublishAt`, only `set == "Live"`, image via the `imageHtml` filter with `sizes "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw"`), `docs/shots/photos_*.jpg`, `docs/shots/measure.json`.
+
+Fields per entry: `title` (place, e.g. "Weyfest Festival, UK"), `image`, `alt` (Phase 1 alt, entities written as characters: "Môles", "Montbéliard"), `credit`, `set: Live`, `download_ok: false`, `draft: false`, `publish_at` staggered from `"2026-10-14T12:00:00"` (01) down to `"2026-10-14T11:51:00"` (10), one minute per index. `year` omitted (unknown; the caption shows it only when set; question for Sari). Caption = "Photo: <credit>, <title>", every caption identical to Phase 1 (Nunjucks escapes `&` to `&amp;` as Phase 1 had it).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.90 seconds (v3.1.6)
+$ grep -c '<figure' _site/photos/index.html
+10
+$ grep -c 'srcset=' _site/photos/index.html
+10
+$ grep -c 'Photo: ' _site/photos/index.html
+20
+$ grep -c 'photo-caption">Photo: ' _site/photos/index.html
+10
+$ git show HEAD:src/photos.njk | grep -c 'Photo: '
+20
+$ grep -o 'photo-caption">[^<]*' _site/photos/index.html
+photo-caption">Photo: Gerald Sorenti, Weyfest Festival, UK
+photo-caption">Photo: Hofsteenge, Grollo, Netherlands
+photo-caption">Photo: Rob Blackham, Alford Rock &amp; Blues, Alford, UK
+photo-caption">Photo: Hofsteenge, Grollo, Netherlands
+photo-caption">Photo: Alain Broeckx, Hook Rock &amp; Blues, UK
+photo-caption">Photo: Michel Petit, Atelier des Môles, Montbéliard, France
+photo-caption">Photo: Charlie Cooper, Alford Rock &amp; Blues Festival, UK
+photo-caption">Photo: Gilles Gauthier, Jazz Club Etoile, Paris, France
+photo-caption">Photo: Michel Petit, Atelier des Môles, Montbéliard, France
+photo-caption">Photo: Frank Nielsen, Godset, Kolding, Denmark
+$ npx @11ty/eleventy --output=<scratch>/site-s18-before     (at HEAD 8a210cd, before the S18 changes)
+[11ty] Copied 32 Wrote 12 files in 0.74 seconds (v3.1.6)
+$ ls <scratch>/site-s18-before/assets/img/opt/*.webp | wc -l
+      16
+$ npx @11ty/eleventy --output=<scratch>/site-s18
+[11ty] Copied 32 Wrote 12 files in 1.63 seconds (135.7ms each, v3.1.6)
+$ ls <scratch>/site-s18/assets/img/opt/*.webp | wc -l
+      40
+$ ls <scratch>/site-s18/assets/img/opt/ | grep -v -- '-400\|-800\|-1600'
+LhKPOUULMD-1066.webp
+NGQ80xwAU0-1066.webp
+RcqLiy5JKE-1021.webp
+$ ls _site/assets/img/opt/*.webp | wc -l
+      41
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+WebP arithmetic (fresh build): 16 before S18. The ten photos give 30 files: seven landscape sources 1600 px wide x 3 (400/800/1600) = 21, three portrait sources (07 and 10 at 1066 px, 08 at 1021 px) x 3 (400/800/<source width>) = 9. Photos 01 and 03 were already in the build at all three widths (S16 variants; Home B hero) and hash to the same files, so 6 are shared: 16 + 30 - 6 = 40. `_site/` shows 41 = 40 + the stale `UPnhIvkG48-1600.webp` from S15 (unreferenced, see S16b).
+
+Shots (executed, `npm run shots -- --pages /photos/`):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+```
+
+Looked at `photos_1440.jpg` and `photos_390.jpg`, and compared 1440 with the S12 shot from HEAD (`git show HEAD:docs/shots/photos_1440.jpg`): same order, same three-column masonry, same captions, all ten images load, no distortion (`width`/`height` attributes plus the global `img { height: auto }`). 390: one column, all ten in order.
+
+Deviations and plan errors:
+- **Plan verify `grep -c 'Photo: '` = 10 is wrong.** The alt texts (kept as Phase 1, as the plan asks) also contain "Photo: ", and each `<img>` is on its own line, so the line count is 20, the same as Phase 1 (20 at HEAD). Counted captions instead: `photo-caption">Photo: ` = 10.
+- **Plan WebP expectation 45 (15 + 30) is wrong.** The base after S16b is 16 in a fresh build, not 15, and photos 01 and 03 were already processed in S16, so 6 of the 30 are shared. Fresh build: 40 (arithmetic above).
+- `publish_at` index: 01 = 12:00:00 (index 0), 10 = 11:51:00. Values quoted strings, Berlin wall clock as per the contract.
+- Seen in the shots, not changed (pre-existing since Phase 1, identical in the S12 shot): every photo sits inset in its column by the browser default `figure` margin (40 px left and right), so at 1440 the images are about 280 px in a 370 px column and at 390 they do not use the full width. A one-line CSS fix (`.photo-item { margin: 0 0 var(--s5); }`) belongs to a design pass (S24 or sighting 5), not to a content step.
+
+## S19 Press collection and the three fixed pages
+
+Previous commit: ee68a72 `S18: photos collection (10 entries), photos page from it`
+Commit: `S19: press collection (8), pages collection (bio, contact, press) with layouts`
+
+Files: `src/content/press/*.md` (8 new: `metal-planet-music`, `jace-media-music`, `eternal-terror`, `myglobalmind`, `earplugged`, `blues-rock-review`, `metaltalk`, `sonicabuse`), `src/content/pages/bio.md`, `contact.md`, `press.md` (new), `git mv src/{bio,contact,press}.njk src/_includes/layouts/page-{bio,contact,press}.njk` (then rebuilt as partials, front matter removed), `src/_includes/layouts/page.njk` (`ifAsync`, see below), `src/_includes/macros.njk` (new `pressCard(item, label)`; the Phase 1 positional macro renamed `pressCardStatic`), `src/index.njk` and `src/variants/home-b.njk` (import `pressCardStatic as pressCard`, nothing else changed; Home switches to the collection in S22), `eleventy.config.js` (collection `pressFeaturedHome`, filter `whereEq`), `src/assets/css/site.css` (`.press-box-body p`, `.bio-thumb img`), `docs/shots/{press,bio,contact}_*.jpg`, `measure.json`.
+
+Press entries (CoS correction 2 applies): `title` = card headline of the Phase 1 Press page (SonicAbuse: of the Home card), `quote` only where a quote exists (Jace, Metal Planet, MyGlobalMind), `source`, `author` (Ritchie Birnie, Glen Parkes), `url`, `date`, `featured_home: true` for Jace, Metal Planet, MyGlobalMind, `draft: false`, `publish_at` = `date`. Body = the Phase 1 teaser, verbatim (straight apostrophes, curly quotes around "Mr. In The Middle" as in Phase 1). Date flag: Metal Planet has only "September 2026" on the Phase 1 card, entered as `2026-09-01`.
+
+`pressCard(item, label)`: chip = `author` if set; `source · date | berlinDate`; heading = `title`, else the quote in quotation marks; teaser = Markdown body as plain text (`striptags`); link label `label or "Read article"`. Quote band = `collections.pressFeaturedHome` (featured_home and quote, newest three by `date`). Press kit box = body of `press.md` in `.press-box-body`; external Markdown links get `target="_blank" rel="noopener"` in the partial (as Phase 1).
+
+Contact (CoS correction 1): `contact.md` front matter `contacts` = 11 entries with `group`, `territory`, `company`, `person`, `email`, `phone`, `url`, `address`, carrying every value of the Phase 1 `contact.njk` (three top cards and the seven `booking` items). Body = the lede. `page-contact.njk` renders the Phase 1 card markup: first row one card per group Management, Record label, Press & media (entries of the same group share one card: company and icon from the first entry, then person + e-mail per entry, so Elephant Communications is two entries, one card); then "International booking" with one card per `group: Booking` entry. Icons are in the partial (by group). Detail order: person, e-mail, phone (`tel:` = number without "(0)" and spaces, gives the Phase 1 hrefs `+441458210400` and `+46733707607`), address lines, url. Every e-mail gets `<wbr>` after the `@` (Phase 1 had it only on the two Elephant addresses). Bio: `page-bio.njk` = title row, `hero_image` (09 Petit) as 16:9 `media-thumb` with `object-position: top` above the text via `imageHtml`, section head "Biography", body in `.prose` (three paragraphs + `## Key facts` list). Alt of `hero_image` comes from the photos entry with the same `image` (pages have no alt field), fallback "Sari Schorr".
+
+Verify (executed):
+
+```
+$ ls src/content/press/*.md | grep -vc example
+8
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.17 seconds (v3.1.6)
+$ test -f _site/bio/index.html -a -f _site/contact/index.html -a -f _site/press/index.html && echo ok
+ok
+$ grep -c 'news-card' _site/press/index.html
+8
+$ grep -c '<blockquote' _site/press/index.html
+3
+$ grep -c 'mailto:' _site/contact/index.html
+10
+$ grep -c 'class="contact-card"' _site/contact/index.html
+10
+$ grep -c 'contact-prose' _site/contact/index.html
+0
+$ grep -c '<wbr>' _site/contact/index.html
+10
+$ grep -c 'five-octave' _site/bio/index.html
+1
+$ grep -c 'Key facts' _site/bio/index.html
+1
+$ grep -c 'srcset=' _site/bio/index.html
+1
+$ grep -c 'drive.google.com' _site/press/index.html
+2
+$ grep -o 'drive.google.com' _site/press/index.html | wc -l
+       3
+$ test ! -f src/bio.njk && echo moved
+moved
+$ test ! -f src/contact.njk -a ! -f src/press.njk && echo moved
+moved
+$ grep -o 'news-date">[^<]*' _site/press/index.html
+news-date">Eternal Terror &middot; 11 Sep 2026
+news-date">Jace Media Music &middot; 11 Sep 2026
+news-date">SonicAbuse &middot; 11 Sep 2026
+news-date">MyGlobalMind &middot; 7 Sep 2026
+news-date">Metal Planet Music &middot; 1 Sep 2026
+news-date">Earplugged.nl &middot; 20 Aug 2026
+news-date">Blues Rock Review &middot; 14 Aug 2026
+news-date">MetalTalk &middot; 13 Aug 2026
+$ grep -o '<cite>[^<]*' _site/press/index.html
+<cite>Jace Media Music
+<cite>MyGlobalMind
+<cite>Metal Planet Music
+$ grep -o '<title>[^<]*' _site/bio/index.html _site/contact/index.html _site/press/index.html
+_site/bio/index.html:<title>Sari Schorr | Sari Schorr
+_site/press/index.html:<title>Press | Sari Schorr
+_site/contact/index.html:<title>Contact | Sari Schorr
+$ grep -c 'news-card' _site/index.html
+3
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+Comparison with Phase 1 (executed): HEAD ee68a72 checked out as a detached worktree in `<scratch>/wt-s18`, built with `--output=<scratch>/site-s18-head`, then `diff` of the whitespace-stripped HTML of contact, press and bio against `_site/`. Contact: only differences are `<wbr>` in the eight e-mails that had none, and the two link texts named below. Press: order, chips, link labels, Metal Planet date as below; the press kit text is identical, now as Markdown paragraphs. Bio: layout change as planned (hero image above the text, facts as a list).
+
+Shots (executed, `npm run shots -- --pages /press/,/bio/,/contact/`, after the last CSS change):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+```
+
+Looked at `contact_1440.jpg`, `press_1440.jpg`, `bio_390.jpg`:
+- contact 1440: three cards in the first row (Management, Record label, Press & media with both Elephant people), "International booking" 2-column grid with seven cards, all icons render; `wayne@` breaks after the `@` inside the card, as in Phase 1. Nothing broken.
+- press 1440: 8 cards in a 2-column grid, chips on Jace (Glen Parkes) and Metal Planet (Ritchie Birnie), quote band with three quotes, press kit box readable on ink with gold links. Nothing broken.
+- bio 390: title row, 16:9 photo (band and Sari, full width of the text column), "Biography" head, three paragraphs, "Key facts" as an unstyled `h2` with a bulleted list. Readable; the facts lost the Phase 1 card look (uppercase labels in a card), see deviations.
+
+Deviations and plan errors:
+- **Nunjucks: an `{% include %}` inside a plain `{% if %}` renders EMPTY, without any error, when the included template uses an async filter or shortcode.** Bio first built with an empty `<main>` (both with `{% image %}` and with `imageHtml`). Fix: `layouts/page.njk` uses `{% ifAsync pagePartial %}`. Relevant for S22/S24 wherever a partial with images is included conditionally.
+- **Plan verify `grep -c 'drive.google.com' _site/press/index.html` >= 3 does not hold as a line count:** the hi-res and web links now sit on one Markdown line, so the line count is 2; occurrences are 3 (`grep -o ... | wc -l`), same links as Phase 1.
+- **Contact link texts changed:** the contract has no field for a link label, so the `url` renders as its host name. "Visit SKH Music" is now "skhmusic.com", "Visit Provogue Records" is now "mascotlabelgroup.com" (the booking SKH link was already "skhmusic.com"). If Sophie wants the old labels, the contract needs an optional `url_label` (Phase 3 Sveltia schema plus one line in the partial).
+- **Record label description stored in `address`:** "Official record label for Sari Schorr." has no field in the contract; it sits in `address` (renders as a detail line, same markup and position as Phase 1). Field name is a misfit; a `note` field would be cleaner if the contract is touched again.
+- **Press & media card = two list entries** with the same group and company (contract has one person/e-mail per entry). The partial merges them into one card, so the card count is 10.
+- **Card counted:** `class="contact-card"` (exact attribute, avoids matching `contact-card` inside other class names; the CSS has no other class with that prefix in the output, so plain `contact-card` also gives 10 lines).
+- **Press grid order changed:** sorted by `date` descending; the three 11 Sep entries tie and keep file-name order (Eternal Terror, Jace, SonicAbuse). Metal Planet (Phase 1 first, "September 2026") is now fifth as "1 Sep 2026". Quote band order is now Jace, MyGlobalMind, Metal Planet (Phase 1: Jace, Metal Planet, MyGlobalMind).
+- **Press chips and link labels changed per plan:** the Phase 1 chips (Album Review / Review / Interview / News) are gone (no `kind` field), chip = author; all links read "Read article" (Phase 1: "Read review" / "Read interview" / "Read article").
+- **SonicAbuse now appears on the Press page** (plan: grid of all entries, verify expects 8). Phase 1 had it only on Home.
+- **`quote` only on the three entries with a real quote** (brief and section 11; section 2 said "else the teaser sentence"). The macro falls back to the quote only when `title` is missing.
+- **`pressCard` signature change would break Home before S22**, so the Phase 1 macro stays as `pressCardStatic`, imported under its old name in `index.njk` and `variants/home-b.njk`. S22 switches Home to `pressCard(item)` and can drop `pressCardStatic` once home-b is frozen into `reference/`.
+- **Bio `<title>` is now "Sari Schorr | Sari Schorr"** (plan: `title: Sari Schorr`, base layout builds `<title>` as "title | site name"; Phase 1: "Bio | Sari Schorr"). Needs either `title: Bio` with the H1 hard-coded in the partial, or a base-layout rule; left for the CoS.
+- **Bio layout:** Phase 1 photo 08 (square, aside) and the facts card are replaced by photo 09 as 16:9 above the text and a Markdown list, as the plan says. The em dashes in two fact lines ("Running Wild — 2026", "#1 Blues Album — Joyful Sky") are verbatim Phase 1/live text.
+- Title-row label and lede of Press ("Running Wild", "Reviews, interviews and the latest coverage of the new album.") and the label "Get in touch" on Contact stay hard-coded in the partials (no field; the Contact lede comes from the body).
+- Helper additions not in the plan: filter `whereEq(list, key, value)` (dotted keys) and collection `pressFeaturedHome` (a `{% set %}` counter inside a Nunjucks `for` does not survive iterations, so "first three featured" is computed in config; S22 Home can reuse it).
+- Scratch worktree `<scratch>/wt-s18` is still registered (`git worktree list`); not removed because removal deletes a directory tree. `git worktree prune` after the scratchpad is cleared tidies it.
+
+## S19b Contact link labels, bio page title
+
+Previous commit: d526508 `S19: press collection (8), pages collection (bio, contact, press) with layouts`
+Commit: `S19b: contact link labels, bio page title`
+
+Files: `src/content/pages/contact.md`, `src/_includes/layouts/page-contact.njk`, `src/content/pages/pages.11tydata.js` (contract comment), `src/content/pages/bio.md`, `src/_includes/layouts/page-bio.njk`.
+
+Contact contract: two optional fields per `contacts` entry. `url_label` = link text of `url` (default: host name without `www.`, as in S19). `note` = a free text line, rendered after the address lines and before the link (Phase 1 position). Management entry: `url_label: "Visit SKH Music"`. Record label: "Official record label for Sari Schorr." moved from `address` to `note`, `url_label: "Visit Provogue Records"`. The booking SKH entry keeps the host name "skhmusic.com", as in Phase 1 (`git show main:src/contact.njk`: "Visit SKH Music" appears once, on the Management card only), so the expected count is 1.
+
+Bio: `title: Bio` in `bio.md` (feeds `<title>`); the H1 "Sari Schorr" with label "About" is hard-coded in `page-bio.njk`.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.18 seconds (v3.1.6)
+$ grep -c 'Visit SKH Music' _site/contact/index.html
+1
+$ grep -c 'Visit Provogue Records' _site/contact/index.html
+1
+$ grep -c 'Official record label' _site/contact/index.html
+1
+$ grep -c 'mailto:' _site/contact/index.html
+10
+$ grep -c 'class="contact-card"' _site/contact/index.html
+10
+$ grep -o 'contact-detail"><a href="https://skhmusic.com"[^<]*<' _site/contact/index.html
+contact-detail"><a href="https://skhmusic.com" target="_blank" rel="noopener">Visit SKH Music<
+contact-detail"><a href="https://skhmusic.com" target="_blank" rel="noopener">skhmusic.com<
+$ grep -o '<title>[^<]*' _site/bio/index.html
+<title>Bio | Sari Schorr
+$ grep -o '<h1[^>]*>[^<]*' _site/bio/index.html
+<h1>Sari Schorr
+```
+
+Deviations: none. Contract addition for Phase 3 (Sveltia `list` widget of `contacts`): two optional string fields `url_label` and `note`.
+
+## S20 News migration script, dry run on three posts
+
+Previous commit: d8a77db `S19b: contact link labels, bio page title`
+Commit: `S20: news migration script (squarespace json to markdown), dry run on three posts`
+
+Files: `scripts/migrate-news.mjs` (new), `package.json` (script `migrate:news`, devDependency `turndown` ^7.2.4, the only new package; it brings `@mixmark-io/domino`), `package-lock.json`, `lib/berlin.js` (new export `berlinWallClock(ms)` -> `"YYYY-MM-DDTHH:mm:ss"`, Berlin wall clock, for `date`/`publish_at`).
+
+Script (plan section 6): reads `https://www.sarischorr.com/news?format=json` and follows `pagination.nextPageUrl` (page 1: 20 items, page 2: 16, then no `nextPage`), `fetch` with `User-Agent: Mozilla/5.0`. Options `--only <slug,slug>`, `--out <dir>` (writes `<dir>/content/news` + `<dir>/assets/img/news`), `--dry-run` (lists slug, date, hero URL, body length; writes nothing). Front matter order: `title`, `slug`, `date`, `publish_at`, `draft: false`, `teaser`, `image`, `image_alt`, `tags` (only when non-empty); strings JSON-quoted (valid YAML), `image` unquoted as in the plan example. Body: regex pre-clean (`<style>`, `<script>`, `<noscript>` removed; Instagram embed -> "View this post on Instagram" link; video blocks: the iframe hidden in `data-html` is unwrapped; iframes -> Facebook "Watch the video on Facebook" with the decoded `href` parameter, YouTube embed -> `youtube.com/watch?v=<id>` "Watch the video on YouTube", Vimeo player -> `vimeo.com/<id>` + flag, other -> link to `src` + flag; images -> tokens; `data-*`, `class`, `id`, `style` etc. stripped), then turndown (atx headings, `-` bullets, `*` em, `**` strong; extra rules: `figcaption` -> italic line, `<br><br>` -> paragraph break), then post-clean (`&nbsp;` -> space, whitespace-only lines emptied, max one blank line, Nunjucks guard `{{`/`{%`/`{#` -> masked + flag). Inline images -> `{% image "/assets/img/news/<slug>/<n>.<ext>", "<post title>" %}`. Teaser: `excerpt` as plain text, else the first text paragraph of the cleaned body (skipping image tokens and the generated embed links), cut at a word end to at most 200 characters with "…" appended when cut.
+
+Verify (executed; `<scratch>` = session scratchpad):
+
+```
+$ node scripts/migrate-news.mjs --dry-run --only joyful-sky-in-concert-dvd-amp-blu-ray,freedom-tour-2023,robin-trower-recruits-sari-schorr-for-joyful-sky
+joyful-sky-in-concert-dvd-amp-blu-ray	2024-05-31T21:43:22	https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/1717184625364-6GFJMY7VUER7HS83ZKLT/Joyful+Sky+DVD+Cover.jpg	8782
+LIST robin-trower-recruits-sari-schorr-for-joyful-sky: numbered list typed as one paragraph turned into a list (10 items)
+robin-trower-recruits-sari-schorr-for-joyful-sky	2023-08-21T01:50:00	https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/1700182455498-IT9TEHQMJNWBIXB1TFSS/RobinSari.jpg	12462
+freedom-tour-2023	2023-03-03T16:12:00	https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/a12608a6-d53c-4919-b0bd-f0b6ef38fe9b/Sari+Schorr+Freedom+Tour+2023.jpg	12212
+items 36, selected 3 (dry run, nothing written)
+$ node scripts/migrate-news.mjs --only joyful-sky-in-concert-dvd-amp-blu-ray,freedom-tour-2023,robin-trower-recruits-sari-schorr-for-joyful-sky --out <scratch>/mig-s20d
+LIST robin-trower-recruits-sari-schorr-for-joyful-sky: numbered list typed as one paragraph turned into a list (10 items)
+items 36, selected 3, written 3, heroes 3, inline images 0, flags 1
+$ ls <scratch>/mig-s20d/content/news/*.md | wc -l
+       3
+$ head -14 <scratch>/mig-s20d/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md
+---
+title: "Joyful Sky In Concert DVD & Blu-Ray"
+slug: "joyful-sky-in-concert-dvd-amp-blu-ray"
+date: "2024-05-31T21:43:22"
+publish_at: "2024-05-31T21:43:22"
+draft: false
+teaser: "Joyful Sky In Concert available on DVD and Blue Ray"
+image: /assets/img/news/joyful-sky-in-concert-dvd-amp-blu-ray/hero.jpg
+image_alt: "Joyful Sky In Concert DVD & Blu-Ray"
+---
+> “I’ve worked with some great vocalists over the years, but working with Sari Schorr and her expressive vocal range has inspired me to write a new album just for her voice.”
+
+*— Robin Trower*
+
+$ grep -c '<div\|<style\|sqs-' <scratch>/mig-s20d/content/news/*.md
+<scratch>/mig-s20d/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md:0
+<scratch>/mig-s20d/content/news/freedom-tour-2023.md:0
+<scratch>/mig-s20d/content/news/robin-trower-recruits-sari-schorr-for-joyful-sky.md:0
+$ grep -c 'I’ve worked with some great vocalists' <scratch>/mig-s20d/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md
+1
+$ grep -c '^1\. ' <scratch>/mig-s20d/content/news/robin-trower-recruits-sari-schorr-for-joyful-sky.md
+1
+$ grep -c '](http' <scratch>/mig-s20d/content/news/freedom-tour-2023.md
+26
+$ ls <scratch>/mig-s20d/assets/img/news/*/hero.jpg | wc -l
+       3
+$ git status --short
+ M lib/berlin.js
+ M package-lock.json
+ M package.json
+?? scripts/migrate-news.mjs
+```
+
+Not committed from the scratch run: nothing (`git status` above shows only the script, lib and package files).
+
+Spot-check by reading the three files in full:
+- `joyful-sky-in-concert-dvd-amp-blu-ray`: Robin Trower quote verbatim as a blockquote with curly quotes, caption "*— Robin Trower*" (em dash verbatim from the live site), then the three text paragraphs verbatim ("Please visit:  https://..." stays plain text as on the live site). The inline DVD cover image is dropped as a duplicate of the hero (see below).
+- `freedom-tour-2023`: four bold intro paragraphs, "FREEDOM TOUR", 26 tour dates each with a Markdown link (26 >= 20).
+- `robin-trower-recruits-sari-schorr-for-joyful-sky`: 21 paragraphs of article text, then the track list as a real numbered list 1 to 10 (typo "Flatter To Decieve" kept verbatim).
+
+Deviations and plan errors:
+- **Plan: the Robin Trower post has a numbered list. It does not.** The source has the track list typed into ONE paragraph ("1. Burn2. I’ll Be Moving On3. The Distance...") plus an empty `<ol><li></li></ol>`. Straight turndown gives one escaped line `1\. Burn2. I’ll...`, so `^1\. ` = 0. The script now turns a paragraph whose numbers run 1, 2, 3, ... glued to the previous word into a real list (flag `LIST`); only this post matches.
+- **Plan: hero file `hero.jpg` for all.** The CDN answers `?format=1500w` for some images with WebP regardless of the `Accept` header (first probe run: all three heroes came back as WebP; a second fetch of the same URL gave JPEG). The script now sends `Accept: image/jpeg,image/png,image/gif;q=0.9`, takes the extension from the file signature (header as fallback) and, when the 1500w variant is still WebP, downloads the original upload instead. Full scratch run of all 36 (`<scratch>/mig-full2`): 32 `hero.jpg` + 4 `hero.png` (four PNG sources), so `ls .../hero.jpg | wc -l` will be 32 in S21, not 36; count `hero.*` there.
+- **Inline images that repeat the hero are dropped.** 27 `<img>` in the 36 bodies; 21 of them have the same file name as the post's `assetUrl` (Squarespace lists show `assetUrl`, the post page shows the inline copy once). With the hero above the text in the post layout they would show twice. Full scratch run: 6 inline images remain (time-to-unite 2, never-say-never, staying-positive, skytar-wins-in-storytelling-7r4j8, power-play-magaine), not the plan's 13. The one linked image (joyful-sky-in-concert flyer -> robintrower.com/watch) is a hero duplicate; the same link is also in its text.
+- **Inline image alt = post title, not the Squarespace alt.** Squarespace alts are empty, file names (`IMG_8925.jpg`) or leftovers from the Squarespace demo template ("How Sand Dunes Saved Fall Releases", "Preview of two OtroQuest branded t-shirts in merch store", "Game Review: Skytar Lacked Storytelling").
+- Probe output directories: the first two probe runs went to `<scratch>/mig-s20` (WebP heroes) and `<scratch>/mig-s20b` (before the list fix); the verify above is from a fresh `<scratch>/mig-s20d`. Nothing deleted.
+- Flags from the full scratch run (for S21): `NATIVE VIDEO ill-be-moving-on` (a 37-second Squarespace-hosted clip, no public URL, dropped; needs a decision from Sari: re-upload to YouTube or leave out), `IFRAME joyful-sky-concert` (Vimeo teaser -> link), `LIST` (above), `EMPTY TEASER` for `rnr-magazine`, `power-play-magaine`, `fireworks-magazine` (their bodies are only magazine scans; `rnr-magazine` and `fireworks-magazine` have an empty body after the hero duplicate is dropped). Teasers are empty strings there; question for Sari.
+
+## S21 News migration complete
+
+Previous commit: 2a15940 `S20: news migration script (squarespace json to markdown), dry run on three posts`
+Commit: `S21: 36 news posts migrated with images, five mock-up drafts as draft: true`
+
+Files: `src/content/news/*.md` (36 migrated posts, file name = `urlId`), `src/content/news/draft-*.md` (5 mock-up drafts), `src/assets/img/news/<slug>/` (36 heroes + 6 inline images).
+
+Run (executed, default targets):
+
+```
+$ npm run migrate:news
+NATIVE VIDEO ill-be-moving-on: Squarespace-hosted video clip dropped (no public URL)
+IFRAME joyful-sky-concert: Vimeo player -> link https://vimeo.com/861347099
+LIST robin-trower-recruits-sari-schorr-for-joyful-sky: numbered list typed as one paragraph turned into a list (10 items)
+EMPTY TEASER rnr-magazine
+EMPTY TEASER power-play-magaine
+EMPTY TEASER fireworks-magazine
+items 36, selected 36, written 36, heroes 36, inline images 6, flags 6
+```
+
+No `MISSING IMAGE`, no `NUNJUCKS` flag.
+
+Drafts (text 1:1 from the Phase 1 `news.njk` cards, `draft: true`, `date` = card date, `publish_at` = `date`, `slug` without the `draft-` prefix so a published draft gets a clean URL; body = the card teaser):
+- `draft-running-wild-roadhouse-playlist.md`: `image: /assets/img/news-roadhouse.jpg`, alt from the card, `external_link` = the Apple Music playlist (card link "Listen on Apple Music").
+- `draft-running-wild-album-announcement.md`: `image: /assets/img/cover.jpg`, `external_link: https://lnk.to/sarischorr`.
+- `draft-mr-in-the-middle-single.md`: no `image` (the card used the remote YouTube thumbnail, which cannot go through the image pipeline), body ends with `[Read more](/videos/)`.
+- `draft-running-wild-european-tour-2026.md`: photo 07, body ends with `[Read more](/tour/)`.
+- `draft-provogue-signing.md`: photo 03, body ends with `[Read more](/music/)`.
+The "Draft copy" chip is not carried over (`draft: true` does that job).
+
+Verify (executed):
+
+```
+$ ls src/content/news/*.md | grep -v example | grep -vc '^src/content/news/draft-'
+36
+$ ls src/content/news/draft-*.md | wc -l
+       5
+$ grep -L 'draft: false' $(ls src/content/news/*.md | grep -v draft- | grep -v example)
+$ grep -l 'draft: true' src/content/news/draft-*.md | wc -l
+       5
+$ ls src/assets/img/news/*/hero.jpg | wc -l
+      32
+$ ls src/assets/img/news/*/hero.* | wc -l
+      36
+$ ls src/assets/img/news/*/hero.png
+src/assets/img/news/1-billboard-blues-chart/hero.png
+src/assets/img/news/international-artist-of-the-year-n4gh2/hero.png
+src/assets/img/news/sari-chases-dreams-on-back-to-la/hero.png
+src/assets/img/news/tour-postponed-due-to-covid-19/hero.png
+$ ls src/assets/img/news/*/[0-9]*.* | wc -l
+       6
+$ file src/assets/img/news/*/* | grep -vc "JPEG\|PNG"
+0
+$ du -sh src/assets/img/news
+ 12M	src/assets/img/news
+$ grep -c '{{\|{%' src/content/news/*.md | grep -v ':0'
+src/content/news/never-say-never.md:1
+src/content/news/skytar-wins-in-storytelling-7r4j8.md:1
+src/content/news/staying-positive.md:1
+src/content/news/power-play-magaine.md:1
+src/content/news/time-to-unite.md:2
+$ grep -h '{{\|{%' src/content/news/*.md | grep -vc '^{% image '
+0
+$ npm run build
+[11ty] Copied 74 Wrote 48 files in 0.22 seconds (v3.1.6)
+$ for s in $(grep '^/news/' <NODEX>/work/active/Sari/website/sitemap-live-2026-10-14.txt | grep -v '/tag/' | sed 's#^/news/##'); do test -f "_site/news/$s/index.html" || echo "MISSING $s"; done
+$ grep '^/news/' <NODEX>/.../sitemap-live-2026-10-14.txt | grep -vc '/tag/'
+36
+$ ls -d _site/news/*/ | wc -l
+      36
+$ ls _site/news/ | grep -c 'draft\|running-wild\|provogue\|mr-in-the-middle'
+0
+$ grep -l '<div class="sqs\|{{\|{%' _site/news/*/index.html | wc -l
+       0
+$ grep -c 'srcset=' _site/news/time-to-unite/index.html
+2
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+$ git add src/content/news src/assets/img/news
+$ npm run migrate:news   (second run)
+items 36, selected 36, written 36, heroes 36, inline images 6, flags 6
+$ git status --short | grep -v "^A " | wc -l
+       0
+$ git diff --stat | wc -l
+       0
+$ git status --short | grep -c "^A "
+83
+```
+
+(`<NODEX>` = `/Users/sophieguenster/Projects/NODEX`. The coverage loop prints nothing = all 36 post URLs of the live sitemap exist in `_site/`. 83 staged = 41 Markdown files + 42 images.)
+
+Counts: 36 posts, 5 drafts, 36 heroes (32 JPEG + 4 PNG), 6 inline images, 12 MB of originals, 0 missing images, second run = no diff (and no image downloads: existing files are skipped), sitemap loop = 0 missing, build `Wrote 48 files` (12 pages + 36 posts; drafts and `example-draft.md` write nothing).
+
+Deviations and plan errors:
+- **Plan: `Wrote 45 files` (9 + 36).** The base after S19 is 12 files (S19 added bio, contact, press as content pages and the verify of S17 to S19 already shows 12), so 12 + 36 = 48.
+- **Plan: `ls src/assets/img/news/*/hero.jpg` = 36.** 32; four sources are PNG (`1-billboard-blues-chart`, `international-artist-of-the-year-n4gh2`, `sari-chases-dreams-on-back-to-la`, `tour-postponed-due-to-covid-19`), extension from the file signature as the plan says. `hero.*` = 36.
+- **Plan: 13 inline images.** 6 (S20: the 21 inline images that repeat the hero are dropped).
+- **Plan: `reference/sitemap-live-2026-10-14.txt` does not exist in the site repo.** The file is in NODEX `work/active/Sari/website/sitemap-live-2026-10-14.txt` (German header line, 103 URLs); the loop read it from there. S23 (redirects) needs it; copy it into `reference/` there (or the plan path changes).
+- **Plan idempotency check `git status --short | wc -l` = 0 only works after a commit.** Checked with the new files staged instead: no unstaged change and no untracked file after the second run.
+- Tags from the export (`Announcements`, `News`, `Game Releases`, `Hot Take`, on 4 posts) are in front matter as the contract says; Eleventy merges them with the folder tag `news`, so `collections.News` etc. exist but nothing uses them (no tag pages in Phase 2). These four tags come from the Squarespace demo template, as do three of the inline alts; question for Sari whether to drop them.
+- The template uses for now the S14 news layout (no hero image yet); S22 builds the final post layout.
+- Content flags for Sari (also in S20): `ill-be-moving-on` lost its 37-second Squarespace-hosted video; three magazine posts (`rnr-magazine`, `power-play-magaine`, `fireworks-magazine`) have an empty teaser, and `rnr-magazine` and `fireworks-magazine` have no body text (the hero scan is the whole post).
+
+## S22 News list paginated, post layout, Home from collections (sighting 5)
+
+Previous commit: 0486ca4 `S21: 36 news posts migrated with images, five mock-up drafts as draft: true`
+Commit: `S22: news list paginated, post layout, home reads news/press/videos from collections`
+
+Files: `src/news.njk` (pagination over `collections.newsByDate`, size 12, alias `posts`, permalink `/news/` and `/news/page/<n>/`; title row label "Latest" on page 1, "Page n of 3" after; "Newer" / "Older" bar `.news-pagination` with `rel="prev"`/`"next"`; draft cards and archive list gone), `src/_includes/layouts/news.njk` (final post layout: title row label = date via `berlinDate`, H1 = title, lede = teaser; hero via `imageHtml` 400/800/1600, `sizes "(max-width: 1200px) 100vw, 1200px"`, `loading="eager"`; body in `.prose`; `external_link` -> button "Read on <host>"; "All news" button; tags not rendered), `src/_includes/macros.njk` (new `newsCard(item, imgHtml)`; `pressCardStatic` removed, nothing uses it any more), `src/index.njk` (new "Latest news" band after the video band and before press: three newest posts as `newsCard`, button "All news"; "Latest press" = `collections.pressFeaturedHome` via `pressCard(item)`; feature video unchanged, newest `featured`), `src/variants/home-b.njk` (press band switched to `pressFeaturedHome` + `pressCard(item)` too, so the static macro could go; no news band added to the frozen variant), `src/content/news/news.11tydata.js` (computed `description` = teaser for `<meta name="description">`; computed, no new front matter field), `src/assets/css/site.css` (S22 block: `.news-title a`, `.news-pagination`, `.post-hero` with `max-height: 75vh` so portrait covers and flyers do not fill the screen), `scripts/shots.mjs` (waits for `img.decode()`, see below), `docs/shots/*`.
+
+Card images: `imageHtml` with widths `[400, 800]`; news list `sizes "(max-width: 620px) 100vw, 50vw"` (plan), Home `"(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw"` (three columns there).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 74 Wrote 50 files in 0.26 seconds (v3.1.6)
+$ test -f _site/news/page/3/index.html && echo ok
+ok
+$ test ! -e _site/news/page/4 && echo "no page 4"
+no page 4
+$ grep -c 'news-card' _site/news/index.html
+12
+$ grep -c 'news-card' _site/news/page/2/index.html
+12
+$ grep -c 'news-card' _site/news/page/3/index.html
+12
+$ grep -c 'Draft copy' _site/news/index.html
+0
+$ grep -c 'archive-list' _site/news/index.html
+0
+$ grep -c 'news-card' _site/index.html
+6
+$ grep -c 'Joyful Sky In Concert DVD' _site/index.html
+2
+$ grep -c 'srcset=' _site/news/joyful-sky-in-concert-dvd-amp-blu-ray/index.html
+1
+$ grep -rc 'sarischorr.com/news' _site/index.html _site/news/index.html | grep -v ':0'
+$ grep -o 'news-title"><a href="[^"]*' _site/index.html
+news-title"><a href="/news/joyful-sky-in-concert-dvd-amp-blu-ray/
+news-title"><a href="/news/sari-sells-out-london/
+news-title"><a href="/news/sari-sells-out-shows-across-europe/
+$ grep -o '<cite>[^<]*\|news-date">[^<]*' _site/index.html
+news-date">31 May 2024
+news-date">30 Apr 2024
+news-date">1 Mar 2024
+news-date">Jace Media Music &middot; 11 Sep 2026
+news-date">MyGlobalMind &middot; 7 Sep 2026
+news-date">Metal Planet Music &middot; 1 Sep 2026
+$ grep -c 'srcset=' _site/news/index.html
+11
+$ grep -o 'rel="\(prev\|next\)"' _site/news/index.html _site/news/page/2/index.html _site/news/page/3/index.html
+_site/news/index.html:href="/news/page/2/" rel="next"
+_site/news/page/3/index.html:href="/news/page/2/" rel="prev"
+_site/news/page/2/index.html:href="/news/" rel="prev"
+_site/news/page/2/index.html:href="/news/page/3/" rel="next"
+$ grep -c 'pressCardStatic' -r src
+       0
+$ grep -c 'news-card' _site/variants/home-b/index.html
+3
+$ grep -l '&lt;div\|<div class="sqs\|{{\|{%' _site/news/*/index.html | wc -l
+       0
+$ grep -o 'Read on [^<]*' _site/news/*/index.html | wc -l
+       0
+$ grep -o '<title>[^<]*' _site/news/freedom-tour-2023/index.html _site/news/page/2/index.html
+_site/news/page/2/index.html:<title>News | Sari Schorr
+_site/news/freedom-tour-2023/index.html:<title>Freedom Tour 2023 | Sari Schorr
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+Shots (executed, `npm run shots`, then `npm run shots -- --pages /news/joyful-sky-in-concert-dvd-amp-blu-ray/,/news/freedom-tour-2023/`, both after the `shots.mjs` fix):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 1050 | 1050 | yes | true | true | - | - |
+| news | 780 | 780 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| news-joyful-sky-in-concert-dvd-amp-blu-ray | 1440 | 1440 | yes | true | true | - | - |
+| news-joyful-sky-in-concert-dvd-amp-blu-ray | 1050 | 1050 | yes | true | true | - | - |
+| news-joyful-sky-in-concert-dvd-amp-blu-ray | 780 | 780 | yes | true | true | - | - |
+| news-joyful-sky-in-concert-dvd-amp-blu-ray | 390 | 390 | yes | true | true | - | - |
+| news-freedom-tour-2023 | 1440 | 1440 | yes | true | true | - | - |
+| news-freedom-tour-2023 | 1050 | 1050 | yes | true | true | - | - |
+| news-freedom-tour-2023 | 780 | 780 | yes | true | true | - | - |
+| news-freedom-tour-2023 | 390 | 390 | yes | true | true | - | - |
+```
+
+Looked at:
+- `news_1440.jpg`: 12 cards in two columns, every image loads, dates and teasers readable, "Page 1 of 3" and "Older" at the bottom. Nothing broken. Portrait heroes are cropped to the 16:10 card (e.g. the "#1 Billboard" graphic loses its top line, the DVD cover shows only Robin Trower); that is the Phase 1 card format.
+- `news_390.jpg`: one column, 12 cards, all images, pagination bar fits.
+- `news-joyful-sky-in-concert-dvd-amp-blu-ray_390.jpg`: date label, H1, lede, the DVD cover as hero (full width, aspect kept), quote with left rule, "— Robin Trower" italic, three paragraphs, long URL wraps inside the column, "All news". No literal `<div`, `{{` or Markdown syntax visible.
+- `news-freedom-tour-2023_1440.jpg`: poster hero 600 px wide on the left, bold intro, 26 date lines with gold links. Fine.
+- `home_1440.jpg`: album hero, tour strip, Cool Hand Rider, "Latest news" (31 May 2024, 30 Apr 2024, 1 Mar 2024) with images, "Latest press" (Jace, MyGlobalMind, Metal Planet with chips), newsletter. Nothing broken, no empty boxes.
+
+Counts: 50 files written (12 pages + 36 posts + news pages 2 and 3), 3 list pages with 12 cards each, 6 cards on Home (3 news + 3 press), 0 links to the old `sarischorr.com/news`, 11 of 12 list cards with `srcset` (see below), 0 posts with `<div class="sqs`, `&lt;div`, `{{` or `{%` in the output.
+
+Deviations and plan errors:
+- **Plan: `grep -c 'Joyful Sky In Concert DVD' _site/index.html` = 1.** 2: the card title and the image `alt` (= `image_alt` = title, the migration default) are on separate lines. One card, as intended.
+- **Plan: shots without a decode wait.** The first `npm run shots` showed empty image boxes in 7 of the 12 news cards although Chromium reported every image loaded (checked separately: all 12 `complete`, `naturalWidth` > 0). Images with `decoding="async"` below the fold were not yet decoded when the full-page shot was taken. `shots.mjs` now awaits `img.decode()` for all images (max 8 s) before the shot; all shots above are from the fixed script. Earlier sightings could have had the same blind spot; no other page looked affected (photos, press, bio unchanged byte for byte).
+- **One card without `srcset`:** the hero of `sari-sells-out-london` is only 273 px wide (the CDN has nothing bigger), so eleventy-img makes one 273 px WebP. It is upscaled in the card and on the post page; Sari may want a better photo there.
+- **Lede and first paragraph repeat** on the 21 posts without a Squarespace excerpt (the teaser is the first paragraph, cut at 200 characters), e.g. Freedom Tour 2023. Accepted for now; Sari can write teasers in the CMS. Alternative for S25 or later: no lede when the teaser is the start of the body.
+- `variants/home-b.njk` press band now reads from the collection (Jace, MyGlobalMind, Metal Planet instead of the Phase 1 trio Metal Planet, Jace, SonicAbuse), same as Home. The variant stays a reference for S24.
+- Home "Latest press" is now Jace, MyGlobalMind, Metal Planet (`featured_home` + quote, newest first); Phase 1 had Metal Planet, Jace, SonicAbuse. The Home feature video meta line is still the fixed "Official video, from Running Wild" (S17 note).
+- Newest news is from 31 May 2024 (flag for Sari, as the plan expects).
+- Sighting 5 (not blocking): `docs/shots/` home, news, `news-joyful-sky-in-concert-dvd-amp-blu-ray`, `news-freedom-tour-2023`, press, bio, contact at 1440 and 390.
+
+## S23 Redirects and minimal 404
+
+Previous commit: d1e213b `S22: news list paginated, post layout, home reads news/press/videos from collections`
+Commit: `S23: redirect pages from data file, minimal 404, sitemap coverage check`
+
+Files: `reference/sitemap-live-2026-10-14.txt` (copied from NODEX `work/active/Sari/website/`, header comment line kept), `src/_data/redirects.json` (61 entries: 20 with a target, 41 with `"to": null`, plan section 7), `src/redirects.njk` (pagination size 1, alias `r`, `permalink: "{{ r.from }}/index.html"`, `eleventyExcludeFromCollections: true`; meta refresh 0, canonical, `robots noindex`, one sentence with link; relative targets get `site.url`), `src/redirects.11tydata.js` (`redirectPages` = entries with a target), `src/404.njk` (`/404.html`, title row "Page not found", one sentence with links to tour, music, news), `src/_includes/newsletter.njk` (`id="newsletter"`, target of `/newsletter` and `/sari-newsletter`), `scripts/check-redirects.mjs` + `package.json` script `check:redirects`.
+
+`check:redirects` skips sitemap lines starting with `#`, compares URL-decoded paths, counts `<path>/index.html` with meta refresh as redirect, without as page, `"to": null` entries as deliberate 404, everything else `UNHANDLED <url>` with exit 1. Optional first argument = output directory (default `_site`).
+
+Verify (executed):
+
+```
+$ cp /Users/sophieguenster/Projects/NODEX/work/active/Sari/website/sitemap-live-2026-10-14.txt reference/sitemap-live-2026-10-14.txt
+$ npm run build
+[11ty] Copied 74 Wrote 71 files in 0.29 seconds (v3.1.6)
+$ npm run check:redirects
+103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled
+$ echo "exit $?"
+exit 0
+$ grep -rl 'http-equiv="refresh"' _site --include=index.html | wc -l
+      20
+$ cat _site/epk/index.html | grep -c 'url=https://www.sarischorr.com/press/'
+1
+$ grep -c 'bandcamp.com/merch' _site/shop/index.html
+3
+$ test -f _site/404.html && echo ok
+ok
+$ grep -c 'noindex' _site/epk/index.html
+1
+$ ls _site/news/tag/
+Announcements
+Game+Releases
+Hot+Take
+News
+$ grep -o 'url=[^"]*' _site/newsletter/index.html _site/home/index.html _site/store/index.html
+_site/newsletter/index.html:url=https://www.sarischorr.com/#newsletter
+_site/home/index.html:url=https://www.sarischorr.com/
+_site/store/index.html:url=https://sarischorr.bandcamp.com/merch
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+$ npm run shots -- --pages /404.html --out <scratch>/shots-404 --widths 1440,390
+| 404.html | 1440 | 1440 | yes | true | true | - | - |
+| 404.html | 390 | 390 | yes | true | true | - | - |
+```
+
+Counts match the plan: 103 = 43 pages (7 main pages + 36 posts) + 19 redirects + 41 deliberate 404. 71 files written = 51 (S22: 50 + the new 404.html) + 20 redirect pages (19 from the sitemap + `/store`). First run of the check, before the fix below, printed 19 `UNHANDLED` lines and `0 redirects`, exit 1 (the check works as a negative test).
+
+Looked at `<scratch>/shots-404/404.html_390.jpg`: header, label "Error 404", H1 "Page not found", sentence with three gold links, footer. Nothing broken. The 404 shot is not in `docs/shots/` (not part of the page set).
+
+Deviations and plan errors:
+- **Computed `permalink: false` per entry does not work with pagination.** First version: front matter without permalink, `eleventyComputed.permalink` in `redirects.11tydata.js` returning `"<from>/index.html"` or `false`. Eleventy evaluated it for every entry (debug log: 183 calls, all with `r` set) but wrote none of the 61 pages, so the check printed 19 UNHANDLED. Now `redirects.11tydata.js` reads the JSON and exposes `redirectPages` (entries with a target), the template paginates over that with a plain permalink string. Data file and semantics unchanged (`"to": null` = no page).
+- **Plan verify `grep -c 'bandcamp.com/merch' _site/shop/index.html` = 1 is wrong:** the target appears on three lines (refresh, canonical, link sentence) by the plan's own page spec, so the line count is 3.
+- Meta refresh uses the absolute target too (the plan verify expects `url=https://www.sarischorr.com/press/`), so on a preview host the redirects jump to the live domain. Correct for the final site.
+- `/news/tag/Game+Releases` and `/news/tag/Hot+Take` are written as directories with a literal `+`. Whether GitHub Pages serves `+` as `+` or as a space is unknown: needs live sighting (Phase 5).
+- Label "Error 404" on the 404 title row is my addition (the title row macro takes a label; the plan gives none).
+
+## S24 Design rollout
+
+Previous commit: f23638e `S23: redirect pages from data file, minimal 404, sitemap coverage check`
+Commit: `S24: design rollout (home B, photo heroes on tour, videos, press, bio, mobile stacked)`
+
+Decision applied (header line, S16b): `B; heroes: tour, videos, press, bio; mobile: stacked`.
+
+Files: `src/index.njk` (photo hero 03 Blackham with wordmark, label "New album", H1 "Running Wild", three buttons; album band `#album` below with label "The new album", H2 "Out now in Europe", meta "30 October 2026 in the USA", credit, two buttons), `src/tour.njk` (hero 01 Sorenti, lede `settings.tourLede`), `src/videos.njk` (hero 05 Broeckx), `src/_includes/layouts/page-press.njk` + `src/content/pages/press.md` (`hero_image: /assets/img/photos/06-montbeliard-petit-a.jpg`), `src/_includes/layouts/page-bio.njk` (hero from `hero_image` 09 Petit-b, replaces title row and 16:9 media-thumb), `src/_includes/hero-page.njk` (alt from the photos collection, photo inside `.hero-photo-media`, focus variables), `src/_includes/hero-style.njk` (new: inline `--focus`, `--focus-m`, `--zoom-m`), `src/_data/heroFocus.json` (new: focal points per photo), `src/assets/css/site.css` (S24 hero rules, `.photo-item` margin fix, `.bio-thumb` rule removed), `git mv src/variants/{home-b,tour-hero,tour-hero-overlay}.njk reference/variants/`, `docs/shots/*` (full run).
+
+Unchanged by decision: Contact (title row), Music (cover hero), Photos and News (title row). `docs/shots/variants/` stays as the record of sighting 4.
+
+Hero details:
+- Alt text = `alt` of the photos collection entry with the same image, which already has the required form, e.g. "Sari Schorr live. Photo: Gerald Sorenti, Weyfest Festival, UK" (fallback `hero.alt`, then "Sari Schorr"). All hero images go through the pipeline with `sizes="100vw"`, `loading="eager"` (one hero per page, so the first hero is always eager); the Home album cover is now `lazy`, since it is no longer above the fold.
+- Focal points live in `src/_data/heroFocus.json`, keyed by image path (a data file, not front matter, so the content contract is unchanged; an image swapped in the CMS later falls back to the CSS defaults `50% 40%` desktop, `50% 30%` mobile, zoom 1):
+
+| photo | desktop object-position | mobile focus (3:2 frame) | mobile zoom |
+|---|---|---|---|
+| 03 Blackham (Home) | 64% 26% | 69% 25% | 1.35 |
+| 01 Sorenti (Tour) | 50% 40% | 50% 50% | 1 (band shot, keeps all five people) |
+| 05 Broeckx (Videos) | 50% 30% | 60% 30% | 1 (near-square close-up, already large) |
+| 06 Petit-a (Press) | 50% 35% | 45% 40% | 1.25 |
+| 09 Petit-b (Bio) | 50% 5% | 39% 13% | 1.4 |
+
+- Mobile under 700 px: photo frame `aspect-ratio: 3 / 2` on top, text below on ink, no gradient; the image is scaled by `--zoom-m` around `--focus-m` inside the frame (`overflow: hidden`).
+- Photos page: `.photo-item { margin: 0 0 var(--s5); }` in the additions block (the S18 note), images now fill their columns.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 74 Wrote 68 files in 0.27 seconds (v3.1.6)
+$ grep -c 'hero-page' _site/tour/index.html
+1
+$ grep -c 'hero-page' _site/videos/index.html
+1
+$ grep -c 'hero-page' _site/press/index.html
+1
+$ grep -c 'hero-page' _site/bio/index.html
+1
+$ grep -c 'hero-page' _site/contact/index.html
+0
+$ grep -c 'hero-photo' _site/index.html
+4
+$ grep -c 'class="hero-photo ' _site/index.html
+1
+$ grep -c '<h1>Running Wild' _site/index.html
+1
+$ grep -c 'album-band-title">Running Wild' _site/index.html
+0
+$ grep -c 'title-row' _site/music/index.html _site/photos/index.html _site/contact/index.html _site/news/index.html
+_site/music/index.html:0
+_site/photos/index.html:1
+_site/contact/index.html:1
+_site/news/index.html:1
+$ grep -c 'bio-thumb' _site/bio/index.html
+0
+$ test ! -d _site/variants && echo ok
+(no output: _site/variants is stale output from S16 to S23, nothing in _site/ is deleted; fresh build below)
+$ npx @11ty/eleventy --output=<scratch>/site-s24
+[11ty] Copied 74 Wrote 68 files in 5.73 seconds (84.3ms each, v3.1.6)
+$ test ! -d <scratch>/site-s24/variants && echo ok
+ok
+$ ls <scratch>/site-s24/assets/img/opt/*.webp | wc -l
+     152
+$ git archive HEAD | tar -x -C <scratch>/head-s23   (S23 state; node_modules symlinked)
+$ npx @11ty/eleventy --output=<scratch>/site-s24-before   (run inside <scratch>/head-s23)
+[11ty] Copied 74 Wrote 71 files in 5.71 seconds (80.4ms each, v3.1.6)
+$ ls <scratch>/site-s24-before/assets/img/opt/*.webp | wc -l
+     152
+$ comm -3 <(ls <scratch>/site-s24-before/assets/img/opt) <(ls <scratch>/site-s24/assets/img/opt)
+(no output: identical file lists)
+$ ls _site/assets/img/opt/*.webp | wc -l
+     152
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+$ npm run check:redirects 2>/dev/null | tail -1
+103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled
+```
+
+Shots (executed, `npm run shots`, full set):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 1050 | 1050 | yes | true | true | - | - |
+| news | 780 | 780 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+```
+
+`scrollWidth == viewport` in all 36 rows. Shots of music, news and contact came out byte-identical to S22 (git shows them unchanged), as expected for pages the rollout does not touch.
+
+Looked at (top 1300 to 1400 px of each, executed by viewing the images): `home_1440`, `home_390`, `tour_390`, `videos_390`, `bio_390`, `press_1440`, plus `tour_1440`, `videos_1440`, `bio_1440`, `press_390`, `photos_1440`.
+- home_1440: face, open mouth, mic and hand top right, fully in frame; wordmark, "New album", H1 and buttons bottom left over the bass headstock and drums, not over the face. Album band below: "The new album" / "Out now in Europe", no repeated "Running Wild". Nothing cut, no overflow.
+- home_390: 3:2 frame, zoomed 1.35 at the face; face and mic clearly larger than in the S16 4:3 shot, hair top just inside the frame, face not cut. Text below on ink, buttons on two rows. The album band below repeats "Stream the album" / "Buy now" (as the variant did); heading differs.
+- tour_390: whole band in the 3:2 frame, the keyboarder on the right edge now fully visible (cut at half in S16). The band is small at this width (zoom 1 on purpose: a zoom would cut him again).
+- videos_390: face, mouth and mic large, nothing cut; the photographer watermark (bottom right of the source) is outside the 3:2 frame.
+- bio_390: zoomed 1.4 at the face: face to knees, face fully in, drummer partly at the right edge.
+- press_1440: face and raised arm top centre, "Running Wild / Press / lede" bottom left over the jacket, not over the face; "© Michel PETIT" watermark is outside the 21:9 crop.
+- press_390: face fully in; the hand on the head touches the top edge of the frame (not a face cut).
+- tour_1440, videos_1440, bio_1440: all faces above the text block; on Videos the two-line lede sits over the arm and mic cable, not over the face.
+- photos_1440: images fill their columns now (were inset 40 px each side).
+- Seen, not changed (content): the press card titles keep the em-dashes from the live site ("Sari Schorr — Running Wild"), as the plan says for verbatim live texts.
+
+WebP arithmetic: 152 in a fresh build, before and after S24, identical file lists. The plan formula ("S18 value + 3 per new hero photo") does not apply: the photos page already runs all ten photos through the pipeline at 400/800/1600, and eleventy-img names files by source plus options, so the five hero photos reuse those files. Removing the variants removes nothing either (their images, 01, 03 and the cover, are used elsewhere). `_site/` also shows 152 (same file list as the fresh build). The 152 include an unreferenced `UPnhIvkG48-1600.webp`, see the last flag below.
+
+Deviations and plan errors:
+- **A 3:2 frame alone does not make the subject larger.** The S16b note and the brief ask for "aspect-ratio 3:2 or 16:10 with object-position at the focal point so the subject is larger". For a full-width frame, a wider aspect ratio only trims top and bottom (the photo is still scaled to the frame width), so the subject keeps its size. The frame is 3:2 as asked, and the photo is additionally scaled per photo (`--zoom-m`) around its focal point. That needed a wrapper element (`.hero-photo-media`) in the hero markup, so the zoomed image is clipped to the frame and does not cover the text below.
+- **`sizes="100vw"` kept although the mobile image is zoomed.** At 390 px and DPR 2 the browser picks the 800 w file and shows it up to 1.4x larger (Bio). Kept as specified; the correct value would be `(max-width: 700px) 140vw, 100vw`. Flag for Phase 4 if the mobile heroes look soft on a real phone (needs live sighting).
+- **Plan verify `grep -c 'hero-photo' _site/index.html` = 1 is wrong for any build:** the class prefix also matches `hero-photo-bg`, `hero-photo-wordmark` and `hero-photo-media` on their own lines (4). The exact hero section count `class="hero-photo ` is 1.
+- `test ! -d _site/variants` cannot pass in `_site/`, because nothing there is deleted (plan rule 5); checked against the fresh build instead.
+- The album band heading "Out now in Europe" moved the first half of the old meta line into the H2; the meta keeps "30 October 2026 in the USA". Label "The new album".
+- Hero focus data in `src/_data/heroFocus.json` is my addition (plan: none). Without it, Press and Bio (images from content) would have no per-photo focal point.
+- `src/variants/` is now an empty directory on disk (git does not track it; not removed, plan rule 5). Eleventy ignores it.
+- Flag: a fresh build still writes `UPnhIvkG48-1600.webp` (the cover at 1600, unreferenced). Source: the draft post `src/content/news/draft-running-wild-album-announcement.md` (`draft: true`) uses `cover.jpg` as its image; Eleventy renders unpublished templates (it only skips writing them), so the news layout still runs the pipeline for its hero. Harmless (one unused file); it disappears when the draft is published or its image changes.
+
+## S25 Wrap-up and sighting 6
+
+Previous commit: 50557a4 `S24: design rollout (home B, photo heroes on tour, videos, press, bio, mobile stacked)`
+Commit: `S25: readme, build log summary, tour lede from settings, full render set`
+
+Files: `README.md` (intro, Phase 2 plan link, scripts `test:publish`, `check:redirects`, `migrate:news` with the note that it only works while Squarespace is online, new section "Content": five collections, link to the field list in the plan, publish rule, `publish_at` as Europe/Berlin wall clock without offset, images, redirects; folder map extended), `src/content/pages/press.md` ("Lee Puddlefoot" -> "Lee Puddefoot", Sophie 15.10., answer to open question 4), `BUILD-LOG.md` ("Phase 2 result" above S13, this block, header), `docs/shots/press_*.jpg`, `measure.json` (full run; only Press changed).
+
+`tourLede` from settings: already in place since S24 (`src/tour.njk` hero `lede: settings.tourLede`; `settings.json` has carried `tourLede` since S16). No change in S25.
+
+Spelling: `Puddlefoot` appeared once in `src/` (press kit box of `press.md`). `reference/live-2026-10-14/epk.html` still has "Lee Puddlefoot": that is the frozen live HTML and stays verbatim.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/site-s25
+[11ty] Copied 74 Wrote 68 files in 5.72 seconds (84.1ms each, v3.1.6)
+$ find <scratch>/site-s25 -name index.html | wc -l
+      67
+$ test -f <scratch>/site-s25/404.html && echo ok
+ok
+$ find <scratch>/site-s25 -name '*.html' | wc -l
+      68
+$ find <scratch>/site-s25 -name index.html -exec grep -l 'http-equiv="refresh"' {} + | wc -l
+      20
+$ find <scratch>/site-s25/news -mindepth 2 -name index.html -not -path '*/page/*' -not -path '*/tag/*' | wc -l
+      36
+$ ls <scratch>/site-s25/assets/img/opt/*.webp | wc -l
+     152
+$ ls <scratch>/site-s25/assets/img/opt | sed 's/-[0-9]*\.webp$//' | sort -u | wc -l
+      58
+$ du -sh <scratch>/site-s25 <scratch>/site-s25/assets/img/opt
+ 32M	<scratch>/site-s25
+ 13M	<scratch>/site-s25/assets/img/opt
+$ npm run build
+[11ty] Copied 74 Wrote 68 files in 0.27 seconds (v3.1.6)
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+$ npm run check:redirects 2>/dev/null | tail -1
+103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled
+$ grep -rc 'Puddlefoot' src/ | grep -v ':0'
+$ grep -c 'Puddefoot' _site/press/index.html
+1
+```
+
+Page arithmetic: 67 `index.html` = 8 pages (Home, Music, Tour, Videos, Photos, Press, Contact, Bio) + 3 news lists + 36 posts + 20 redirects + 0 variants; with `404.html` 68 HTML files, which is also the "Wrote 68 files". This equals the plan's 67.
+
+Unreferenced WebP files in the fresh build (each file name checked with `grep -rl -e <name>` against the HTML): `UPnhIvkG48-1600.webp` (cover at 1600) and `lN_N3PLXoF-{400,800,1200}.webp` (`news-roadhouse.jpg`), both only from draft news posts (S24 flag). 152 - 4 = 148 referenced.
+
+Shots (executed, `npm run shots`, full set): all 36 rows `ok yes`, `scrollWidth == viewport` (table identical in form to S24; the only changed images are `press_*.jpg`, from the spelling fix).
+
+```
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+```
+
+Action: see "S25 follow-up" below (second, log-only commit, plan rule 1): `build: success`, `deploy: skipped`, build job 34 s.
+
+Deviations and plan errors:
+- Plan S25 asks to add `tourLede` in S25; S24 already did it with the Tour hero (see above).
+- Plan section 10 lists "Contact as prose" as a Phase 3 flag; obsolete since CoS correction 1 (Contact cards from `contacts`). Not carried over.
+- Puddlefoot flag (plan question 4) closed: spelling fixed, not in the Phase 2 result any more.
+- Plan verify `head -6 BUILD-LOG.md` = `NEXT: Phase 3 (after merge)`; the header uses the brief's wording `NEXT: Phase 3 (Sveltia CMS), after merge of feat/sammlungen`.
+
+### S25 follow-up: Action run
+
+Log-only commit (plan rule 1). Run of the S25 push (f0a4194), executed:
+
+```
+$ gh run list --branch feat/sammlungen --limit 1
+completed	success	S25: readme, build log summary, tour lede from settings, full render set	Build and deploy (GitHub Pages)	feat/sammlungen	push	38712366557	39s	2026-10-15T09:21:46Z
+$ gh run view 38712366557 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+$ gh run view 38712366557 --json jobs -q '.jobs[] | "\(.name) \(.startedAt) \(.completedAt)"'
+build 2026-10-15T09:21:50Z 2026-10-15T09:22:24Z
+deploy 2026-10-15T09:22:25Z 2026-10-15T09:22:25Z
+```
+
+`build` job: 34 s (09:21:50 to 09:22:24), whole run 39 s, inside the plan's expectation of 1 to 2 min. `deploy` skipped as designed (not main, `PAGES_ENABLED` not set). Earlier runs on this branch today: S23 28 s, S24 40 s (whole run), all success.
+
+Sighting 6 for Sophie (blocks the PR): all pages in `docs/shots/` (9 pages x 4 widths), green Action above. Then the CoS opens the PR `feat/sammlungen` -> `main`.
+
+---
+
+# Phase 1 (history)
+
+## Build log, Phase 1 "Geruest" (merged as PR #1)
 
 Spec: NODEX `work/active/Sari/website/bauplan-phase1-2026-10-14.md`. Design source: NODEX `work/active/Sari/website/mockup/` (read-only).
 

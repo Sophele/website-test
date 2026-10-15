@@ -2,21 +2,42 @@
 layout: layouts/base.njk
 title: Home
 ---
-{% from "macros.njk" import videoCard, pressCard %}
+{% from "macros.njk" import videoCard, pressCard, newsCard %}
 
-<section class="hero-album">
+{#- Home, design decision B (S24): photo hero (03 Blackham), album band below.
+    The band carries a different heading than the hero H1, so "Running Wild"
+    does not appear twice in a row. Focal point and mobile zoom:
+    src/_data/heroFocus.json. -#}
+{%- set heroImage = "/assets/img/photos/03-alford-blackham.jpg" %}
+{%- set heroPhoto = collections.photos | whereEq("data.image", heroImage) | first %}
+<section class="hero-photo hero-home-b"{% include "hero-style.njk" %}>
+  <div class="hero-photo-media">
+    {% image heroImage, heroPhoto.data.alt if heroPhoto else "Sari Schorr", "100vw", "hero-photo-bg", "eager" %}
+  </div>
+  <div class="wrap">
+    <img class="hero-photo-wordmark" src="/assets/img/logo-white.png" alt="Sari Schorr" width="650" height="225">
+    <p class="label">New album</p>
+    <h1>Running Wild</h1>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
+      <a class="btn btn-outline-light" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
+      <a class="btn btn-outline-light" href="/music/">Explore the album</a>
+    </div>
+  </div>
+</section>
+
+<section class="band album-band" id="album">
   <div class="wrap">
     <div class="hero-album-grid">
-      <img src="/assets/img/cover.jpg" alt="Sari Schorr, Running Wild, album cover" width="1600" height="1600">
+      {% image "/assets/img/cover.jpg", "Sari Schorr, Running Wild, album cover", "(max-width: 860px) 320px, 420px", "", "lazy", [400, 800] %}
       <div>
-        <p class="label">New album</p>
-        <h1>Running Wild</h1>
-        <p class="hero-meta">Out now in Europe &nbsp;&middot;&nbsp; 30 October 2026 in the USA</p>
+        <p class="label">The new album</p>
+        <h2 class="album-band-title">Out now in Europe</h2>
+        <p class="hero-meta">30 October 2026 in the USA</p>
         <p class="hero-credit">Provogue Records / Artone Label Group</p>
         <div class="btn-row">
           <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
-          <a class="btn btn-outline-light" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
-          <a class="btn btn-outline-light" href="/music/">Explore the album</a>
+          <a class="btn btn-outline" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
         </div>
       </div>
     </div>
@@ -39,18 +60,41 @@ title: Home
   </div>
 </section>
 
+{#- Feature video = newest `featured` entry (collections.videosByDate). -#}
+{%- set feature = null %}
+{%- for v in collections.videosByDate %}{% if v.data.featured and not feature %}{% set feature = v %}{% endif %}{% endfor %}
 <section class="band band-dark band-tight">
   <div class="wrap">
     <div class="section-head">
       <p class="label">Official video</p>
-      <h2 class="section-title">Cool Hand Rider</h2>
+      <h2 class="section-title">{{ feature.data.title }}</h2>
       <div class="rule"></div>
     </div>
     <div class="video-feature">
-      {{ videoCard("9mBCZkYWZFQ", "Cool Hand Rider", "Official video, from Running Wild") }}
+      {{ videoCard(feature.data.youtube_id, feature.data.title, "Official video, from Running Wild") }}
     </div>
     <div class="btn-row mt-5">
       <a class="btn btn-outline-light" href="/videos/">More videos</a>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">News</p>
+      <h2 class="section-title">Latest news</h2>
+      <div class="rule"></div>
+    </div>
+    {#- Three newest published posts (collections.newsByDate). -#}
+    <div class="grid grid-3">
+      {%- for post in collections.newsByDate.slice(0, 3) %}
+      {%- set img = (post.data.image | imageHtml(post.data.image_alt or post.data.title, "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw", "", "lazy", [400, 800])) if post.data.image else "" %}
+      {{ newsCard(post, img) }}
+      {%- endfor %}
+    </div>
+    <div class="btn-row mt-5">
+      <a class="btn btn-outline" href="/news/">All news</a>
     </div>
   </div>
 </section>
@@ -62,10 +106,11 @@ title: Home
       <h2 class="section-title">Latest press</h2>
       <div class="rule"></div>
     </div>
+    {#- Three newest press entries with featured_home and a quote (config). -#}
     <div class="grid grid-3">
-      {{ pressCard("Metal Planet Music", "", "Album Review", "Album Review: Sari Schorr — Running Wild", "A detailed review highlighting the stronger songwriting, musical range and emotional depth of the new album.", "https://metalplanetmusic.com/2026/09/album-review-sari-schorr-running-wild/", "Read article") }}
-      {{ pressCard("Jace Media Music", "11 Sep 2026", "", "Running Wild: Another Year, Another Level", "A personal and powerful review of an album described as authentic, forward-moving and deeply connected to Sari's artistic growth.", "https://jacemediamusic.com/2026/09/11/sari-schorr-running-wild-another-year-another-level/", "Read article") }}
-      {{ pressCard("SonicAbuse", "11 Sep 2026", "", "Sari Schorr Shares Details of Running Wild", "Album news covering the new record, “Mr. In The Middle” video and the European tour beginning in September.", "https://sonicabuse.com/sari-schorr-shares-details-of-running-wild/", "Read article") }}
+      {%- for item in collections.pressFeaturedHome %}
+      {{ pressCard(item) }}
+      {%- endfor %}
     </div>
     <div class="btn-row mt-5">
       <a class="btn btn-outline" href="/press/">All press</a>

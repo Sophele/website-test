@@ -1123,3 +1123,123 @@ p { margin: 0 0 var(--s4); }
 .facts dt { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .facts dd { margin: var(--s1) 0 var(--s4); }
 .facts dd:last-child { margin-bottom: 0; }
+
+/* ---- Phase 2 additions (S14 ff.) ---- */
+.prose { max-width: 72ch; }
+.prose > * + * { margin-top: var(--s4); }
+.prose h2, .prose h3 { margin-top: var(--s6); }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: var(--s2); }
+.prose a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+.prose blockquote { margin-inline: 0; padding-left: var(--s4); border-left: 2px solid var(--line); }
+.prose img { max-width: 100%; }
+
+/* Home variant B (S16, rolled out S24): photo hero + album band. */
+.album-band .hero-album-grid img { box-shadow: none; }
+.album-band-title {
+  font-size: clamp(30px, 4.4vw, 48px);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: var(--s4);
+}
+.album-band .hero-meta { color: var(--text); }
+.album-band .hero-credit { color: var(--muted); }
+
+/* S24: the photo sits in .hero-photo-media (full bleed behind the text on
+   desktop). Focal points come per photo from src/_data/heroFocus.json as
+   --focus (desktop), --focus-m and --zoom-m (mobile), set inline. */
+.hero-photo-media { position: absolute; inset: 0; overflow: hidden; }
+.hero-home-b img.hero-photo-bg { object-position: var(--focus, 64% 26%); }
+
+/* Mobile stacked (decision S16b): the photo is its own 3:2 frame on top, text
+   below on ink, no gradient. A 3:2 frame alone would only trim top and bottom,
+   so the photo is also zoomed around its focal point (--zoom-m) to make the
+   subject larger at 390 px. */
+@media (max-width: 700px) {
+  .hero-home-b,
+  .hero-page--stacked {
+    display: block;
+    min-height: 0;
+  }
+  .hero-home-b .hero-photo-media,
+  .hero-page--stacked .hero-photo-media {
+    position: relative;
+    aspect-ratio: 3 / 2;
+  }
+  .hero-photo.hero-home-b img.hero-photo-bg,
+  .hero-photo.hero-page--stacked img.hero-photo-bg {
+    object-position: var(--focus-m, 50% 30%);
+    transform: scale(var(--zoom-m, 1));
+    transform-origin: var(--focus-m, 50% 30%);
+  }
+  .hero-home-b::after,
+  .hero-page--stacked::after { display: none; }
+  .hero-home-b .wrap,
+  .hero-page--stacked .wrap { padding-block: var(--s6) var(--s7); }
+}
+
+/* Photo hero for sub-pages (S16). Desktop: 21:9, gradient only from below,
+   text bottom left. */
+.hero-page {
+  min-height: 0;
+  aspect-ratio: 21 / 9;
+}
+.hero-page img.hero-photo-bg { object-position: var(--focus, 50% 40%); }
+.hero-page::after {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 21, 25, 0) 0%,
+    rgba(15, 21, 25, 0) 45%,
+    rgba(15, 21, 25, .65) 72%,
+    rgba(15, 21, 25, .94) 100%
+  );
+}
+.hero-page .wrap { padding-block: var(--s7) var(--s6); }
+.hero-page h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  margin-bottom: var(--s3);
+}
+.hero-page .lede { color: var(--text-on-ink); margin: 0; max-width: 60ch; }
+
+@media (max-width: 900px) {
+  .hero-page { aspect-ratio: auto; min-height: 420px; }
+}
+
+/* Mobile overlay (solution of 24.09.2026 for the live site): photo behind the
+   text, anchored at the top, gradient from below. */
+@media (max-width: 700px) {
+  .hero-page--overlay { min-height: 560px; }
+  .hero-page--overlay img.hero-photo-bg { object-position: 58% 0; }
+  .hero-page--overlay::after {
+    background: linear-gradient(
+      180deg,
+      rgba(5, 10, 13, 0) 0%,
+      rgba(5, 10, 13, 0) 38%,
+      rgba(5, 10, 13, .6) 62%,
+      rgba(5, 10, 13, .92) 100%
+    );
+  }
+  .hero-page--overlay .wrap { padding-block: 40px 34px; }
+}
+
+/* S19: press kit body from pages/press.md renders plain <p>; same look as the
+   Phase 1 .press-box .lede paragraphs. */
+.press-box-body p { color: var(--muted-on-ink); max-width: 62ch; }
+/* S24: figure default margin (40px inline) inset the photos in their columns
+   since Phase 1 (seen in S18). */
+.photo-item { margin: 0 0 var(--s5); }
+/* S22: news list pagination and post hero. */
+.news-title a { color: inherit; text-decoration: none; }
+.news-title a:hover { color: var(--gold); }
+.news-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s8);
+}
+.news-pagination-count { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+/* Portrait heroes (covers, flyers) must not fill the screen: cap the height,
+   keep the aspect ratio, left edge on the text column. */
+.post-hero { margin-bottom: var(--s6); }
+.post-hero img { display: block; width: auto; max-width: 100%; max-height: 75vh; }

@@ -26,27 +26,12 @@
 </button>
 {% endmacro %}
 
-{#- Press item without image (Home, Press). kind and date are optional:
-    only what the live page shows is passed in. -#}
-{% macro pressCard(source, date, kind, title, teaser, url, label) %}
-<article class="news-card">
-  <div class="news-body">
-    {%- if kind %}
-    <span class="chip">{{ kind }}</span>
-    {%- endif %}
-    <div class="news-date">{{ source }}{% if date %} &middot; {{ date }}{% endif %}</div>
-    <h3 class="news-title">{{ title }}</h3>
-    <p class="news-teaser">{{ teaser }}</p>
-    <a class="news-more" href="{{ url }}" target="_blank" rel="noopener">{{ label or "Read article" }}</a>
-  </div>
-</article>
-{% endmacro %}
-
-{#- Back catalogue album (Music). -#}
-{% macro albumCard(img, alt, name, sub, url) %}
+{#- Back catalogue album (Music). imgHtml = finished <img> from the imageHtml
+    filter in the template (macros cannot call async shortcodes). -#}
+{% macro albumCard(imgHtml, name, sub, url) %}
 <article class="album-card">
   <a href="{{ url }}" target="_blank" rel="noopener">
-    <img src="{{ img }}" alt="{{ alt }}" loading="lazy">
+    {{ imgHtml | safe }}
   </a>
   <div class="album-name">{{ name }}</div>
   <div class="album-sub">{{ sub }}</div>
@@ -61,4 +46,53 @@
   &ldquo;{{ text }}&rdquo;
   <cite>{{ cite }}</cite>
 </blockquote>
+{% endmacro %}
+
+{#- One photo in the .photo-grid masonry (Photos). imgHtml = finished <img>
+    from the imageHtml filter; year is shown only when set. -#}
+{% macro photoFigure(item, imgHtml) %}
+<figure class="photo-item">
+  {{ imgHtml | safe }}
+  <figcaption class="photo-caption">Photo: {{ item.credit }}, {{ item.title }}{% if item.year %}, {{ item.year }}{% endif %}</figcaption>
+</figure>
+{% endmacro %}
+
+{#- Press item from collections.press (Press, Home). item = the
+    collection entry: heading = title if set, else the quote; teaser = the
+    Markdown body as plain text; author as chip when set. -#}
+{% macro pressCard(item, label) %}
+{%- set d = item.data %}
+<article class="news-card">
+  <div class="news-body">
+    {%- if d.author %}
+    <span class="chip">{{ d.author }}</span>
+    {%- endif %}
+    <div class="news-date">{{ d.source }}{% if d.date %} &middot; {{ d.date | berlinDate }}{% endif %}</div>
+    <h3 class="news-title">{% if d.title %}{{ d.title }}{% else %}&ldquo;{{ d.quote }}&rdquo;{% endif %}</h3>
+    <p class="news-teaser">{{ item.content | striptags | trim | safe }}</p>
+    {%- if d.url %}
+    <a class="news-more" href="{{ d.url }}" target="_blank" rel="noopener">{{ label or "Read article" }}</a>
+    {%- endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{#- News post card (News list, Home). item = entry of collections.newsByDate;
+    imgHtml = finished <img> from the imageHtml filter in the template, or ""
+    when the post has no image. Date as Berlin wall clock. -#}
+{% macro newsCard(item, imgHtml) %}
+{%- set d = item.data %}
+<article class="news-card">
+  {%- if imgHtml %}
+  {{ imgHtml | safe }}
+  {%- endif %}
+  <div class="news-body">
+    <div class="news-date">{{ d.date | berlinDate }}</div>
+    <h3 class="news-title"><a href="{{ item.url }}">{{ d.title }}</a></h3>
+    {%- if d.teaser %}
+    <p class="news-teaser">{{ d.teaser }}</p>
+    {%- endif %}
+    <a class="news-more" href="{{ item.url }}">Read more</a>
+  </div>
+</article>
 {% endmacro %}

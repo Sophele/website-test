@@ -1,0 +1,7 @@
+{#- Inline custom properties for a photo hero, from src/_data/heroFocus.json
+    (keyed by image path; not front matter, so the content contract stays as
+    planned). desktop = object-position of the full-bleed photo; mobile =
+    focal point of the stacked 3:2 frame under 700 px, also the origin of the
+    mobile zoom. Unknown images fall back to the CSS defaults. Expects `heroImage`. -#}
+{%- set f = heroFocus[heroImage] -%}
+{%- if f %} style="--focus: {{ f.desktop }}; --focus-m: {{ f.mobile }}; --zoom-m: {{ f.zoom }}"{% endif -%}

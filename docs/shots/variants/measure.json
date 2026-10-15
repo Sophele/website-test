@@ -1,0 +1,186 @@
+{
+  "measuredAt": "2026-10-14T14:43:36.244Z",
+  "results": [
+    {
+      "page": "variants-home-b",
+      "url": "/variants/home-b/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-home-b_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    },
+    {
+      "page": "variants-home-b",
+      "url": "/variants/home-b/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-home-b_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    },
+    {
+      "page": "variants-home-b",
+      "url": "/variants/home-b/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-home-b_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    },
+    {
+      "page": "variants-tour-hero",
+      "url": "/variants/tour-hero/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-tour-hero_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    },
+    {
+      "page": "variants-tour-hero",
+      "url": "/variants/tour-hero/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-tour-hero_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    },
+    {
+      "page": "variants-tour-hero",
+      "url": "/variants/tour-hero/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-tour-hero_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    },
+    {
+      "page": "variants-tour-hero-overlay",
+      "url": "/variants/tour-hero-overlay/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-tour-hero-overlay_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    },
+    {
+      "page": "variants-tour-hero-overlay",
+      "url": "/variants/tour-hero-overlay/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-tour-hero-overlay_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    },
+    {
+      "page": "variants-tour-hero-overlay",
+      "url": "/variants/tour-hero-overlay/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "variants-tour-hero-overlay_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-14T14:43:36.244Z"
+    }
+  ],
+  "skipped": []
+}

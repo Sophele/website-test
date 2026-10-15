@@ -2,50 +2,39 @@
 layout: layouts/base.njk
 title: Videos
 description: Official videos, live footage and interviews from Sari Schorr.
-videoGroups:
-  - title: Running Wild era
-    videos:
-      - { id: "9mBCZkYWZFQ", title: "Cool Hand Rider", meta: "Official video" }
-      - { id: "-dyri3e_Uis", title: "Running Wild", meta: "Official video" }
-      - { id: "mx_EO6SQFTA", title: "Mr. In The Middle", meta: "Official video" }
-      - { id: "LOQwQEpgN8o", title: "Interview", meta: "MyGlobalMind" }
-      - { id: "har2V0QTM3w", title: "Interview", meta: "MetalTalk" }
-      - { id: "G0mnQIpraeo", title: "Work No More", meta: "Featuring Walter Trout" }
-  - title: Live
-    videos:
-      - { id: "HDxUze7WOEY", title: "Crossroads Festival 2024", meta: "Rockpalast" }
-      - { id: "qTupOo0ev84", title: "Live at New Morning, Paris", meta: "2025" }
-      - { id: "Mm9qUmxf-Yw", title: "I Just Want to Make Love to You", meta: "Live · Rapperswil-Jona" }
-      - { id: "oXWq-WLk2ag", title: "Ain't Got No Money", meta: "Live" }
-      - { id: "OmdVswTGKEI", title: "Damn the Reason", meta: "Live in Holland, 2017" }
-      - { id: "YvgURLsX52M", title: "Damn The Reason", meta: "Unplugged Live" }
-  - title: With Robin Trower
-    videos:
-      - { id: "ZQvPQ6svPkA", title: "I'll Be Moving On", meta: "Joyful Sky" }
-      - { id: "xOvJnmK-vFA", title: "Burn", meta: "Joyful Sky" }
-  - title: Earlier official videos
-    videos:
-      - { id: "3I7oFsevr-I", title: "Ordinary Life", meta: "Official video" }
-      - { id: "5_K_rwcKjbk", title: "Back To LA", meta: "Official video" }
-      - { id: "ZLaFOgMmasM", title: "Where Did You Sleep Last Night", meta: "Official video" }
-      - { id: "1vQmb2ZYckc", title: "The New Revolution", meta: "Official video" }
-      - { id: "bNKneR1yCls", title: "Black Betty", meta: "Official video" }
-      - { id: "RYBmMBAR5Po", title: "Freedom", meta: "Official video" }
 ---
-{% from "macros.njk" import titleRow, videoCard %}
-{{ titleRow("Watch", "Videos", "Official videos, live footage and interviews. Click a thumbnail to play it here on the page.") }}
+{% from "macros.njk" import videoCard %}
+{#- Photo hero (S24, design decision B): photo fixed in the template, Videos
+    is not a fixed page in the CMS. -#}
+{% set hero = {
+  image: "/assets/img/photos/05-hookrock-broeckx.jpg",
+  label: "Watch",
+  h1: "Videos",
+  lede: "Official videos, live footage and interviews. Click a thumbnail to play it here on the page.",
+  mobile: "stacked"
+} %}
+{% include "hero-page.njk" %}
 
 <section class="band band-dark">
   <div class="wrap">
-    {%- for group in videoGroups %}
+    {#- Groups by `kind` in fixed order, newest first inside a group
+        (collections.videosByDate). Card meta = description, else the kind label. -#}
+    {%- set groups = [
+      { kind: "Official", title: "Official videos", meta: "Official video" },
+      { kind: "Live", title: "Live", meta: "Live" },
+      { kind: "Interview", title: "Interviews", meta: "Interview" }
+    ] %}
+    {%- for group in groups %}
     <section class="video-group">
       <div class="section-head">
         <h2 class="section-title">{{ group.title }}</h2>
         <div class="rule"></div>
       </div>
       <div class="grid grid-3">
-        {%- for v in group.videos %}
-        {{ videoCard(v.id, v.title, v.meta) }}
+        {%- for v in collections.videosByDate %}
+        {%- if v.data.kind == group.kind %}
+        {{ videoCard(v.data.youtube_id, v.data.title, v.data.description or group.meta) }}
+        {%- endif %}
         {%- endfor %}
       </div>
     </section>

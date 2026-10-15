@@ -1,0 +1,23 @@
+{#- Photo hero for sub-pages (plan Phase 2, S16, rolled out in S24: Tour,
+    Videos, Press, Bio). Builds on .hero-photo. Expects `hero` =
+    { image, label, h1, lede, mobile } set in the calling template;
+    mobile = "stacked" (3:2 photo frame on top, text below on ink; the S24
+    decision) or "overlay" (photo behind the text). Alt text = the `alt` of the
+    photos collection entry with the same image ("Sari Schorr live. Photo:
+    <credit>, <place>"), else hero.alt, else "Sari Schorr". Focal points and
+    mobile zoom: src/_data/heroFocus.json via hero-style.njk. -#}
+{%- set heroPhoto = collections.photos | whereEq("data.image", hero.image) | first %}
+{%- set heroAlt = heroPhoto.data.alt if heroPhoto else (hero.alt or "Sari Schorr") %}
+{%- set heroImage = hero.image %}
+<section class="hero-photo hero-page hero-page--{{ hero.mobile or 'stacked' }}"{% include "hero-style.njk" %}>
+  <div class="hero-photo-media">
+    {% image hero.image, heroAlt, "100vw", "hero-photo-bg", "eager" %}
+  </div>
+  <div class="wrap">
+    <p class="label">{{ hero.label }}</p>
+    <h1>{{ hero.h1 }}</h1>
+    {%- if hero.lede %}
+    <p class="lede">{{ hero.lede }}</p>
+    {%- endif %}
+  </div>
+</section>

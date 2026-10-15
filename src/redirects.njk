@@ -1,0 +1,26 @@
+---
+pagination:
+  data: redirectPages
+  size: 1
+  alias: r
+permalink: "{{ r.from }}/index.html"
+eleventyExcludeFromCollections: true
+---
+{#- Redirect pages for old Squarespace URLs (plan Phase 2, section 7).
+    Data: src/_data/redirects.json, filtered to entries with a target in
+    redirects.11tydata.js (redirectPages); "to": null entries are deliberate
+    404s for scripts/check-redirects.mjs. Relative targets get site.url. -#}
+{%- set target = r.to if "://" in r.to else site.url + r.to -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Moved</title>
+  <meta http-equiv="refresh" content="0; url={{ target }}">
+  <link rel="canonical" href="{{ target }}">
+  <meta name="robots" content="noindex">
+</head>
+<body>
+  <p>This page has moved to <a href="{{ target }}">{{ target }}</a>.</p>
+</body>
+</html>
