@@ -1,5 +1,5 @@
-NEXT: S24 (design rollout)
-LAST COMMIT: d1e213b (S22); this commit = S23
+NEXT: S25 (readme, build log summary, full render set)
+LAST COMMIT: f23638e (S23); this commit = S24
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -1031,6 +1031,154 @@ Deviations and plan errors:
 - Meta refresh uses the absolute target too (the plan verify expects `url=https://www.sarischorr.com/press/`), so on a preview host the redirects jump to the live domain. Correct for the final site.
 - `/news/tag/Game+Releases` and `/news/tag/Hot+Take` are written as directories with a literal `+`. Whether GitHub Pages serves `+` as `+` or as a space is unknown: needs live sighting (Phase 5).
 - Label "Error 404" on the 404 title row is my addition (the title row macro takes a label; the plan gives none).
+
+## S24 Design rollout
+
+Previous commit: f23638e `S23: redirect pages from data file, minimal 404, sitemap coverage check`
+Commit: `S24: design rollout (home B, photo heroes on tour, videos, press, bio, mobile stacked)`
+
+Decision applied (header line, S16b): `B; heroes: tour, videos, press, bio; mobile: stacked`.
+
+Files: `src/index.njk` (photo hero 03 Blackham with wordmark, label "New album", H1 "Running Wild", three buttons; album band `#album` below with label "The new album", H2 "Out now in Europe", meta "30 October 2026 in the USA", credit, two buttons), `src/tour.njk` (hero 01 Sorenti, lede `settings.tourLede`), `src/videos.njk` (hero 05 Broeckx), `src/_includes/layouts/page-press.njk` + `src/content/pages/press.md` (`hero_image: /assets/img/photos/06-montbeliard-petit-a.jpg`), `src/_includes/layouts/page-bio.njk` (hero from `hero_image` 09 Petit-b, replaces title row and 16:9 media-thumb), `src/_includes/hero-page.njk` (alt from the photos collection, photo inside `.hero-photo-media`, focus variables), `src/_includes/hero-style.njk` (new: inline `--focus`, `--focus-m`, `--zoom-m`), `src/_data/heroFocus.json` (new: focal points per photo), `src/assets/css/site.css` (S24 hero rules, `.photo-item` margin fix, `.bio-thumb` rule removed), `git mv src/variants/{home-b,tour-hero,tour-hero-overlay}.njk reference/variants/`, `docs/shots/*` (full run).
+
+Unchanged by decision: Contact (title row), Music (cover hero), Photos and News (title row). `docs/shots/variants/` stays as the record of sighting 4.
+
+Hero details:
+- Alt text = `alt` of the photos collection entry with the same image, which already has the required form, e.g. "Sari Schorr live. Photo: Gerald Sorenti, Weyfest Festival, UK" (fallback `hero.alt`, then "Sari Schorr"). All hero images go through the pipeline with `sizes="100vw"`, `loading="eager"` (one hero per page, so the first hero is always eager); the Home album cover is now `lazy`, since it is no longer above the fold.
+- Focal points live in `src/_data/heroFocus.json`, keyed by image path (a data file, not front matter, so the content contract is unchanged; an image swapped in the CMS later falls back to the CSS defaults `50% 40%` desktop, `50% 30%` mobile, zoom 1):
+
+| photo | desktop object-position | mobile focus (3:2 frame) | mobile zoom |
+|---|---|---|---|
+| 03 Blackham (Home) | 64% 26% | 69% 25% | 1.35 |
+| 01 Sorenti (Tour) | 50% 40% | 50% 50% | 1 (band shot, keeps all five people) |
+| 05 Broeckx (Videos) | 50% 30% | 60% 30% | 1 (near-square close-up, already large) |
+| 06 Petit-a (Press) | 50% 35% | 45% 40% | 1.25 |
+| 09 Petit-b (Bio) | 50% 5% | 39% 13% | 1.4 |
+
+- Mobile under 700 px: photo frame `aspect-ratio: 3 / 2` on top, text below on ink, no gradient; the image is scaled by `--zoom-m` around `--focus-m` inside the frame (`overflow: hidden`).
+- Photos page: `.photo-item { margin: 0 0 var(--s5); }` in the additions block (the S18 note), images now fill their columns.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 74 Wrote 68 files in 0.27 seconds (v3.1.6)
+$ grep -c 'hero-page' _site/tour/index.html
+1
+$ grep -c 'hero-page' _site/videos/index.html
+1
+$ grep -c 'hero-page' _site/press/index.html
+1
+$ grep -c 'hero-page' _site/bio/index.html
+1
+$ grep -c 'hero-page' _site/contact/index.html
+0
+$ grep -c 'hero-photo' _site/index.html
+4
+$ grep -c 'class="hero-photo ' _site/index.html
+1
+$ grep -c '<h1>Running Wild' _site/index.html
+1
+$ grep -c 'album-band-title">Running Wild' _site/index.html
+0
+$ grep -c 'title-row' _site/music/index.html _site/photos/index.html _site/contact/index.html _site/news/index.html
+_site/music/index.html:0
+_site/photos/index.html:1
+_site/contact/index.html:1
+_site/news/index.html:1
+$ grep -c 'bio-thumb' _site/bio/index.html
+0
+$ test ! -d _site/variants && echo ok
+(no output: _site/variants is stale output from S16 to S23, nothing in _site/ is deleted; fresh build below)
+$ npx @11ty/eleventy --output=<scratch>/site-s24
+[11ty] Copied 74 Wrote 68 files in 5.73 seconds (84.3ms each, v3.1.6)
+$ test ! -d <scratch>/site-s24/variants && echo ok
+ok
+$ ls <scratch>/site-s24/assets/img/opt/*.webp | wc -l
+     152
+$ git archive HEAD | tar -x -C <scratch>/head-s23   (S23 state; node_modules symlinked)
+$ npx @11ty/eleventy --output=<scratch>/site-s24-before   (run inside <scratch>/head-s23)
+[11ty] Copied 74 Wrote 71 files in 5.71 seconds (80.4ms each, v3.1.6)
+$ ls <scratch>/site-s24-before/assets/img/opt/*.webp | wc -l
+     152
+$ comm -3 <(ls <scratch>/site-s24-before/assets/img/opt) <(ls <scratch>/site-s24/assets/img/opt)
+(no output: identical file lists)
+$ ls _site/assets/img/opt/*.webp | wc -l
+     152
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+$ npm run check:redirects 2>/dev/null | tail -1
+103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled
+```
+
+Shots (executed, `npm run shots`, full set):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 1050 | 1050 | yes | true | true | - | - |
+| news | 780 | 780 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+```
+
+`scrollWidth == viewport` in all 36 rows. Shots of music, news and contact came out byte-identical to S22 (git shows them unchanged), as expected for pages the rollout does not touch.
+
+Looked at (top 1300 to 1400 px of each, executed by viewing the images): `home_1440`, `home_390`, `tour_390`, `videos_390`, `bio_390`, `press_1440`, plus `tour_1440`, `videos_1440`, `bio_1440`, `press_390`, `photos_1440`.
+- home_1440: face, open mouth, mic and hand top right, fully in frame; wordmark, "New album", H1 and buttons bottom left over the bass headstock and drums, not over the face. Album band below: "The new album" / "Out now in Europe", no repeated "Running Wild". Nothing cut, no overflow.
+- home_390: 3:2 frame, zoomed 1.35 at the face; face and mic clearly larger than in the S16 4:3 shot, hair top just inside the frame, face not cut. Text below on ink, buttons on two rows. The album band below repeats "Stream the album" / "Buy now" (as the variant did); heading differs.
+- tour_390: whole band in the 3:2 frame, the keyboarder on the right edge now fully visible (cut at half in S16). The band is small at this width (zoom 1 on purpose: a zoom would cut him again).
+- videos_390: face, mouth and mic large, nothing cut; the photographer watermark (bottom right of the source) is outside the 3:2 frame.
+- bio_390: zoomed 1.4 at the face: face to knees, face fully in, drummer partly at the right edge.
+- press_1440: face and raised arm top centre, "Running Wild / Press / lede" bottom left over the jacket, not over the face; "© Michel PETIT" watermark is outside the 21:9 crop.
+- press_390: face fully in; the hand on the head touches the top edge of the frame (not a face cut).
+- tour_1440, videos_1440, bio_1440: all faces above the text block; on Videos the two-line lede sits over the arm and mic cable, not over the face.
+- photos_1440: images fill their columns now (were inset 40 px each side).
+- Seen, not changed (content): the press card titles keep the em-dashes from the live site ("Sari Schorr — Running Wild"), as the plan says for verbatim live texts.
+
+WebP arithmetic: 152 in a fresh build, before and after S24, identical file lists. The plan formula ("S18 value + 3 per new hero photo") does not apply: the photos page already runs all ten photos through the pipeline at 400/800/1600, and eleventy-img names files by source plus options, so the five hero photos reuse those files. Removing the variants removes nothing either (their images, 01, 03 and the cover, are used elsewhere). `_site/` also shows 152 (same file list as the fresh build). The 152 include an unreferenced `UPnhIvkG48-1600.webp`, see the last flag below.
+
+Deviations and plan errors:
+- **A 3:2 frame alone does not make the subject larger.** The S16b note and the brief ask for "aspect-ratio 3:2 or 16:10 with object-position at the focal point so the subject is larger". For a full-width frame, a wider aspect ratio only trims top and bottom (the photo is still scaled to the frame width), so the subject keeps its size. The frame is 3:2 as asked, and the photo is additionally scaled per photo (`--zoom-m`) around its focal point. That needed a wrapper element (`.hero-photo-media`) in the hero markup, so the zoomed image is clipped to the frame and does not cover the text below.
+- **`sizes="100vw"` kept although the mobile image is zoomed.** At 390 px and DPR 2 the browser picks the 800 w file and shows it up to 1.4x larger (Bio). Kept as specified; the correct value would be `(max-width: 700px) 140vw, 100vw`. Flag for Phase 4 if the mobile heroes look soft on a real phone (needs live sighting).
+- **Plan verify `grep -c 'hero-photo' _site/index.html` = 1 is wrong for any build:** the class prefix also matches `hero-photo-bg`, `hero-photo-wordmark` and `hero-photo-media` on their own lines (4). The exact hero section count `class="hero-photo ` is 1.
+- `test ! -d _site/variants` cannot pass in `_site/`, because nothing there is deleted (plan rule 5); checked against the fresh build instead.
+- The album band heading "Out now in Europe" moved the first half of the old meta line into the H2; the meta keeps "30 October 2026 in the USA". Label "The new album".
+- Hero focus data in `src/_data/heroFocus.json` is my addition (plan: none). Without it, Press and Bio (images from content) would have no per-photo focal point.
+- `src/variants/` is now an empty directory on disk (git does not track it; not removed, plan rule 5). Eleventy ignores it.
+- Flag: a fresh build still writes `UPnhIvkG48-1600.webp` (the cover at 1600, unreferenced). Source: the draft post `src/content/news/draft-running-wild-album-announcement.md` (`draft: true`) uses `cover.jpg` as its image; Eleventy renders unpublished templates (it only skips writing them), so the news layout still runs the pipeline for its hero. Harmless (one unused file); it disappears when the draft is published or its image changes.
 
 ---
 

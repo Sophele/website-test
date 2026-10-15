@@ -3,8 +3,17 @@ layout: layouts/base.njk
 title: Videos
 description: Official videos, live footage and interviews from Sari Schorr.
 ---
-{% from "macros.njk" import titleRow, videoCard %}
-{{ titleRow("Watch", "Videos", "Official videos, live footage and interviews. Click a thumbnail to play it here on the page.") }}
+{% from "macros.njk" import videoCard %}
+{#- Photo hero (S24, design decision B): photo fixed in the template, Videos
+    is not a fixed page in the CMS. -#}
+{% set hero = {
+  image: "/assets/img/photos/05-hookrock-broeckx.jpg",
+  label: "Watch",
+  h1: "Videos",
+  lede: "Official videos, live footage and interviews. Click a thumbnail to play it here on the page.",
+  mobile: "stacked"
+} %}
+{% include "hero-page.njk" %}
 
 <section class="band band-dark">
   <div class="wrap">

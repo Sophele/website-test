@@ -1,8 +1,20 @@
 {#- Press page partial (src/content/pages/press.md via layouts/page.njk).
-    Grid = all of collections.pressByDate; quote band = collections.pressFeaturedHome
+    Hero = hero_image (S24). Grid = all of collections.pressByDate; quote band = collections.pressFeaturedHome
     (three newest with featured_home); press box = the Markdown body of press.md. -#}
 {% from "macros.njk" import titleRow, pressCard, quote %}
+{#- Photo hero from hero_image of pages/press.md (S24); title row if unset. -#}
+{%- ifAsync hero_image %}
+{% set hero = {
+  image: hero_image,
+  label: "Running Wild",
+  h1: "Press",
+  lede: "Reviews, interviews and the latest coverage of the new album.",
+  mobile: "stacked"
+} %}
+{% include "hero-page.njk" %}
+{%- else %}
 {{ titleRow("Running Wild", "Press", "Reviews, interviews and the latest coverage of the new album.") }}
+{%- endif %}
 
 <section class="band">
   <div class="wrap">

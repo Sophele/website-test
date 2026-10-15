@@ -3,8 +3,16 @@ layout: layouts/base.njk
 title: Tour
 description: Sari Schorr tour dates, venues and ticket links, updated automatically from Bandsintown.
 ---
-{% from "macros.njk" import titleRow %}
-{{ titleRow("On the road", "Tour", "All dates, venues and ticket links, updated automatically from Bandsintown.") }}
+{#- Photo hero (S24, design decision B): photo fixed in the template, Tour is
+    not a fixed page in the CMS. Lede from settings.tourLede. -#}
+{% set hero = {
+  image: "/assets/img/photos/01-weyfest-sorenti.jpg",
+  label: "On the road",
+  h1: "Tour",
+  lede: settings.tourLede,
+  mobile: "stacked"
+} %}
+{% include "hero-page.njk" %}
 
 {% include "tour-table.njk" %}
 
