@@ -1,15 +1,15 @@
 {
-  "measuredAt": "2026-10-15T08:42:35.414Z",
+  "measuredAt": "2026-10-15T09:01:57.403Z",
   "results": [
     {
-      "page": "tour",
-      "url": "/tour/",
+      "page": "home",
+      "url": "/",
       "width": 1440,
       "viewport": 1440,
       "scrollWidth": 1440,
       "baskerville700": true,
       "inter400": true,
-      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
       "fontFacesLoaded": [
         "Inter 400 normal",
         "Inter 600 normal",
@@ -17,18 +17,19 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "tour_1440.jpg",
-      "notes": []
+      "file": "home_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "tour",
-      "url": "/tour/",
+      "page": "home",
+      "url": "/",
       "width": 1050,
       "viewport": 1050,
       "scrollWidth": 1050,
       "baskerville700": true,
       "inter400": true,
-      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
       "fontFacesLoaded": [
         "Inter 400 normal",
         "Inter 600 normal",
@@ -36,18 +37,19 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "tour_1050.jpg",
-      "notes": []
+      "file": "home_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "tour",
-      "url": "/tour/",
+      "page": "home",
+      "url": "/",
       "width": 780,
       "viewport": 780,
       "scrollWidth": 780,
       "baskerville700": true,
       "inter400": true,
-      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
       "fontFacesLoaded": [
         "Inter 400 normal",
         "Inter 600 normal",
@@ -55,18 +57,19 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "tour_780.jpg",
-      "notes": []
+      "file": "home_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "tour",
-      "url": "/tour/",
+      "page": "home",
+      "url": "/",
       "width": 390,
       "viewport": 390,
       "scrollWidth": 390,
       "baskerville700": true,
       "inter400": true,
-      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei | 🇩🇪Germany | TICKETS",
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
       "fontFacesLoaded": [
         "Inter 400 normal",
         "Inter 600 normal",
@@ -74,160 +77,9 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "tour_390.jpg",
-      "notes": []
-    },
-    {
-      "page": "news",
-      "url": "/news/",
-      "width": 1440,
-      "viewport": 1440,
-      "scrollWidth": 1440,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "news_1440.jpg",
-      "notes": []
-    },
-    {
-      "page": "news",
-      "url": "/news/",
-      "width": 1050,
-      "viewport": 1050,
-      "scrollWidth": 1050,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "news_1050.jpg",
-      "notes": []
-    },
-    {
-      "page": "news",
-      "url": "/news/",
-      "width": 780,
-      "viewport": 780,
-      "scrollWidth": 780,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "news_780.jpg",
-      "notes": []
-    },
-    {
-      "page": "news",
-      "url": "/news/",
-      "width": 390,
-      "viewport": 390,
-      "scrollWidth": 390,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "news_390.jpg",
-      "notes": []
-    },
-    {
-      "page": "videos",
-      "url": "/videos/",
-      "width": 1440,
-      "viewport": 1440,
-      "scrollWidth": 1440,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "videos_1440.jpg",
+      "file": "home_390.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
-    },
-    {
-      "page": "videos",
-      "url": "/videos/",
-      "width": 1050,
-      "viewport": 1050,
-      "scrollWidth": 1050,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "videos_1050.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
-    },
-    {
-      "page": "videos",
-      "url": "/videos/",
-      "width": 780,
-      "viewport": 780,
-      "scrollWidth": 780,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "videos_780.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
-    },
-    {
-      "page": "videos",
-      "url": "/videos/",
-      "width": 390,
-      "viewport": 390,
-      "scrollWidth": 390,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "videos_390.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "music",
@@ -248,7 +100,7 @@
       "widthOk": true,
       "file": "music_1440.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "music",
@@ -269,7 +121,7 @@
       "widthOk": true,
       "file": "music_1050.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "music",
@@ -290,7 +142,7 @@
       "widthOk": true,
       "file": "music_780.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "music",
@@ -311,17 +163,17 @@
       "widthOk": true,
       "file": "music_390.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "home",
-      "url": "/",
+      "page": "tour",
+      "url": "/tour/",
       "width": 1440,
       "viewport": 1440,
       "scrollWidth": 1440,
       "baskerville700": true,
       "inter400": true,
-      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS",
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin | 🇩🇪Germany | TICKETS",
       "fontFacesLoaded": [
         "Inter 400 normal",
         "Inter 600 normal",
@@ -329,19 +181,19 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "home_1440.jpg",
+      "file": "tour_1440.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "home",
-      "url": "/",
+      "page": "tour",
+      "url": "/tour/",
       "width": 1050,
       "viewport": 1050,
       "scrollWidth": 1050,
       "baskerville700": true,
       "inter400": true,
-      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS",
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin | 🇩🇪Germany | TICKETS",
       "fontFacesLoaded": [
         "Inter 400 normal",
         "Inter 600 normal",
@@ -349,19 +201,19 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "home_1050.jpg",
+      "file": "tour_1050.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "home",
-      "url": "/",
+      "page": "tour",
+      "url": "/tour/",
       "width": 780,
       "viewport": 780,
       "scrollWidth": 780,
       "baskerville700": true,
       "inter400": true,
-      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS",
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin | 🇩🇪Germany | TICKETS",
       "fontFacesLoaded": [
         "Inter 400 normal",
         "Inter 600 normal",
@@ -369,19 +221,19 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "home_780.jpg",
+      "file": "tour_780.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "home",
-      "url": "/",
+      "page": "tour",
+      "url": "/tour/",
       "width": 390,
       "viewport": 390,
       "scrollWidth": 390,
       "baskerville700": true,
       "inter400": true,
-      "firstTourRow": "14 OCT 2026 | BREMEN | Meisenfrei, Germany | TICKETS",
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin | 🇩🇪Germany | TICKETS",
       "fontFacesLoaded": [
         "Inter 400 normal",
         "Inter 600 normal",
@@ -389,9 +241,89 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "home_390.jpg",
+      "file": "tour_390.jpg",
       "notes": [],
-      "measuredAt": "2026-10-14T14:50:25.130Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "videos",
+      "url": "/videos/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "videos_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "videos",
+      "url": "/videos/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "videos_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "videos",
+      "url": "/videos/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "videos_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "videos",
+      "url": "/videos/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "videos_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "photos",
@@ -410,7 +342,7 @@
       "widthOk": true,
       "file": "photos_1440.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:36:11.115Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "photos",
@@ -429,7 +361,7 @@
       "widthOk": true,
       "file": "photos_1050.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:36:11.115Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "photos",
@@ -448,7 +380,7 @@
       "widthOk": true,
       "file": "photos_780.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:36:11.115Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "photos",
@@ -467,7 +399,7 @@
       "widthOk": true,
       "file": "photos_390.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:36:11.115Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "press",
@@ -487,7 +419,7 @@
       "widthOk": true,
       "file": "press_1440.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "press",
@@ -507,7 +439,7 @@
       "widthOk": true,
       "file": "press_1050.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "press",
@@ -527,7 +459,7 @@
       "widthOk": true,
       "file": "press_780.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "press",
@@ -547,11 +479,11 @@
       "widthOk": true,
       "file": "press_390.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "bio",
-      "url": "/bio/",
+      "page": "news",
+      "url": "/news/",
       "width": 1440,
       "viewport": 1440,
       "scrollWidth": 1440,
@@ -564,13 +496,13 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "bio_1440.jpg",
+      "file": "news_1440.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "bio",
-      "url": "/bio/",
+      "page": "news",
+      "url": "/news/",
       "width": 1050,
       "viewport": 1050,
       "scrollWidth": 1050,
@@ -583,13 +515,13 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "bio_1050.jpg",
+      "file": "news_1050.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "bio",
-      "url": "/bio/",
+      "page": "news",
+      "url": "/news/",
       "width": 780,
       "viewport": 780,
       "scrollWidth": 780,
@@ -602,13 +534,13 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "bio_780.jpg",
+      "file": "news_780.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
-      "page": "bio",
-      "url": "/bio/",
+      "page": "news",
+      "url": "/news/",
       "width": 390,
       "viewport": 390,
       "scrollWidth": 390,
@@ -621,9 +553,9 @@
         "Libre Baskerville 700 normal"
       ],
       "widthOk": true,
-      "file": "bio_390.jpg",
+      "file": "news_390.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "contact",
@@ -643,7 +575,7 @@
       "widthOk": true,
       "file": "contact_1440.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "contact",
@@ -663,7 +595,7 @@
       "widthOk": true,
       "file": "contact_1050.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "contact",
@@ -683,7 +615,7 @@
       "widthOk": true,
       "file": "contact_780.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
     },
     {
       "page": "contact",
@@ -703,7 +635,235 @@
       "widthOk": true,
       "file": "contact_390.jpg",
       "notes": [],
-      "measuredAt": "2026-10-15T08:42:35.414Z"
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "bio",
+      "url": "/bio/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "bio_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "bio",
+      "url": "/bio/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "bio_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "bio",
+      "url": "/bio/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "bio_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "bio",
+      "url": "/bio/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "bio_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:51.785Z"
+    },
+    {
+      "page": "news-joyful-sky-in-concert-dvd-amp-blu-ray",
+      "url": "/news/joyful-sky-in-concert-dvd-amp-blu-ray/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news-joyful-sky-in-concert-dvd-amp-blu-ray_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:57.403Z"
+    },
+    {
+      "page": "news-joyful-sky-in-concert-dvd-amp-blu-ray",
+      "url": "/news/joyful-sky-in-concert-dvd-amp-blu-ray/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news-joyful-sky-in-concert-dvd-amp-blu-ray_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:57.403Z"
+    },
+    {
+      "page": "news-joyful-sky-in-concert-dvd-amp-blu-ray",
+      "url": "/news/joyful-sky-in-concert-dvd-amp-blu-ray/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news-joyful-sky-in-concert-dvd-amp-blu-ray_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:57.403Z"
+    },
+    {
+      "page": "news-joyful-sky-in-concert-dvd-amp-blu-ray",
+      "url": "/news/joyful-sky-in-concert-dvd-amp-blu-ray/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news-joyful-sky-in-concert-dvd-amp-blu-ray_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:57.403Z"
+    },
+    {
+      "page": "news-freedom-tour-2023",
+      "url": "/news/freedom-tour-2023/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news-freedom-tour-2023_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:57.403Z"
+    },
+    {
+      "page": "news-freedom-tour-2023",
+      "url": "/news/freedom-tour-2023/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news-freedom-tour-2023_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:57.403Z"
+    },
+    {
+      "page": "news-freedom-tour-2023",
+      "url": "/news/freedom-tour-2023/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news-freedom-tour-2023_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:57.403Z"
+    },
+    {
+      "page": "news-freedom-tour-2023",
+      "url": "/news/freedom-tour-2023/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news-freedom-tour-2023_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T09:01:57.403Z"
     }
   ],
   "skipped": []

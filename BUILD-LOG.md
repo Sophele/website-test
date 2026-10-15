@@ -1,5 +1,5 @@
-NEXT: S22 (news list, post layout, home from collections)
-LAST COMMIT: 2a15940 (S20); this commit = S21
+NEXT: S23 (redirects and 404)
+LAST COMMIT: 0486ca4 (S21); this commit = S22
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -834,6 +834,147 @@ Deviations and plan errors:
 - Tags from the export (`Announcements`, `News`, `Game Releases`, `Hot Take`, on 4 posts) are in front matter as the contract says; Eleventy merges them with the folder tag `news`, so `collections.News` etc. exist but nothing uses them (no tag pages in Phase 2). These four tags come from the Squarespace demo template, as do three of the inline alts; question for Sari whether to drop them.
 - The template uses for now the S14 news layout (no hero image yet); S22 builds the final post layout.
 - Content flags for Sari (also in S20): `ill-be-moving-on` lost its 37-second Squarespace-hosted video; three magazine posts (`rnr-magazine`, `power-play-magaine`, `fireworks-magazine`) have an empty teaser, and `rnr-magazine` and `fireworks-magazine` have no body text (the hero scan is the whole post).
+
+## S22 News list paginated, post layout, Home from collections (sighting 5)
+
+Previous commit: 0486ca4 `S21: 36 news posts migrated with images, five mock-up drafts as draft: true`
+Commit: `S22: news list paginated, post layout, home reads news/press/videos from collections`
+
+Files: `src/news.njk` (pagination over `collections.newsByDate`, size 12, alias `posts`, permalink `/news/` and `/news/page/<n>/`; title row label "Latest" on page 1, "Page n of 3" after; "Newer" / "Older" bar `.news-pagination` with `rel="prev"`/`"next"`; draft cards and archive list gone), `src/_includes/layouts/news.njk` (final post layout: title row label = date via `berlinDate`, H1 = title, lede = teaser; hero via `imageHtml` 400/800/1600, `sizes "(max-width: 1200px) 100vw, 1200px"`, `loading="eager"`; body in `.prose`; `external_link` -> button "Read on <host>"; "All news" button; tags not rendered), `src/_includes/macros.njk` (new `newsCard(item, imgHtml)`; `pressCardStatic` removed, nothing uses it any more), `src/index.njk` (new "Latest news" band after the video band and before press: three newest posts as `newsCard`, button "All news"; "Latest press" = `collections.pressFeaturedHome` via `pressCard(item)`; feature video unchanged, newest `featured`), `src/variants/home-b.njk` (press band switched to `pressFeaturedHome` + `pressCard(item)` too, so the static macro could go; no news band added to the frozen variant), `src/content/news/news.11tydata.js` (computed `description` = teaser for `<meta name="description">`; computed, no new front matter field), `src/assets/css/site.css` (S22 block: `.news-title a`, `.news-pagination`, `.post-hero` with `max-height: 75vh` so portrait covers and flyers do not fill the screen), `scripts/shots.mjs` (waits for `img.decode()`, see below), `docs/shots/*`.
+
+Card images: `imageHtml` with widths `[400, 800]`; news list `sizes "(max-width: 620px) 100vw, 50vw"` (plan), Home `"(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw"` (three columns there).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 74 Wrote 50 files in 0.26 seconds (v3.1.6)
+$ test -f _site/news/page/3/index.html && echo ok
+ok
+$ test ! -e _site/news/page/4 && echo "no page 4"
+no page 4
+$ grep -c 'news-card' _site/news/index.html
+12
+$ grep -c 'news-card' _site/news/page/2/index.html
+12
+$ grep -c 'news-card' _site/news/page/3/index.html
+12
+$ grep -c 'Draft copy' _site/news/index.html
+0
+$ grep -c 'archive-list' _site/news/index.html
+0
+$ grep -c 'news-card' _site/index.html
+6
+$ grep -c 'Joyful Sky In Concert DVD' _site/index.html
+2
+$ grep -c 'srcset=' _site/news/joyful-sky-in-concert-dvd-amp-blu-ray/index.html
+1
+$ grep -rc 'sarischorr.com/news' _site/index.html _site/news/index.html | grep -v ':0'
+$ grep -o 'news-title"><a href="[^"]*' _site/index.html
+news-title"><a href="/news/joyful-sky-in-concert-dvd-amp-blu-ray/
+news-title"><a href="/news/sari-sells-out-london/
+news-title"><a href="/news/sari-sells-out-shows-across-europe/
+$ grep -o '<cite>[^<]*\|news-date">[^<]*' _site/index.html
+news-date">31 May 2024
+news-date">30 Apr 2024
+news-date">1 Mar 2024
+news-date">Jace Media Music &middot; 11 Sep 2026
+news-date">MyGlobalMind &middot; 7 Sep 2026
+news-date">Metal Planet Music &middot; 1 Sep 2026
+$ grep -c 'srcset=' _site/news/index.html
+11
+$ grep -o 'rel="\(prev\|next\)"' _site/news/index.html _site/news/page/2/index.html _site/news/page/3/index.html
+_site/news/index.html:href="/news/page/2/" rel="next"
+_site/news/page/3/index.html:href="/news/page/2/" rel="prev"
+_site/news/page/2/index.html:href="/news/" rel="prev"
+_site/news/page/2/index.html:href="/news/page/3/" rel="next"
+$ grep -c 'pressCardStatic' -r src
+       0
+$ grep -c 'news-card' _site/variants/home-b/index.html
+3
+$ grep -l '&lt;div\|<div class="sqs\|{{\|{%' _site/news/*/index.html | wc -l
+       0
+$ grep -o 'Read on [^<]*' _site/news/*/index.html | wc -l
+       0
+$ grep -o '<title>[^<]*' _site/news/freedom-tour-2023/index.html _site/news/page/2/index.html
+_site/news/page/2/index.html:<title>News | Sari Schorr
+_site/news/freedom-tour-2023/index.html:<title>Freedom Tour 2023 | Sari Schorr
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+```
+
+Shots (executed, `npm run shots`, then `npm run shots -- --pages /news/joyful-sky-in-concert-dvd-amp-blu-ray/,/news/freedom-tour-2023/`, both after the `shots.mjs` fix):
+
+```
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 1050 | 1050 | yes | true | true | - | - |
+| music | 780 | 780 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+| tour | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin \| 🇩🇪Germany \| TICKETS | - |
+| videos | 1440 | 1440 | yes | true | true | - | - |
+| videos | 1050 | 1050 | yes | true | true | - | - |
+| videos | 780 | 780 | yes | true | true | - | - |
+| videos | 390 | 390 | yes | true | true | - | - |
+| photos | 1440 | 1440 | yes | true | true | - | - |
+| photos | 1050 | 1050 | yes | true | true | - | - |
+| photos | 780 | 780 | yes | true | true | - | - |
+| photos | 390 | 390 | yes | true | true | - | - |
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 1050 | 1050 | yes | true | true | - | - |
+| press | 780 | 780 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 1050 | 1050 | yes | true | true | - | - |
+| news | 780 | 780 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 1050 | 1050 | yes | true | true | - | - |
+| contact | 780 | 780 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+| bio | 1440 | 1440 | yes | true | true | - | - |
+| bio | 1050 | 1050 | yes | true | true | - | - |
+| bio | 780 | 780 | yes | true | true | - | - |
+| bio | 390 | 390 | yes | true | true | - | - |
+
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| news-joyful-sky-in-concert-dvd-amp-blu-ray | 1440 | 1440 | yes | true | true | - | - |
+| news-joyful-sky-in-concert-dvd-amp-blu-ray | 1050 | 1050 | yes | true | true | - | - |
+| news-joyful-sky-in-concert-dvd-amp-blu-ray | 780 | 780 | yes | true | true | - | - |
+| news-joyful-sky-in-concert-dvd-amp-blu-ray | 390 | 390 | yes | true | true | - | - |
+| news-freedom-tour-2023 | 1440 | 1440 | yes | true | true | - | - |
+| news-freedom-tour-2023 | 1050 | 1050 | yes | true | true | - | - |
+| news-freedom-tour-2023 | 780 | 780 | yes | true | true | - | - |
+| news-freedom-tour-2023 | 390 | 390 | yes | true | true | - | - |
+```
+
+Looked at:
+- `news_1440.jpg`: 12 cards in two columns, every image loads, dates and teasers readable, "Page 1 of 3" and "Older" at the bottom. Nothing broken. Portrait heroes are cropped to the 16:10 card (e.g. the "#1 Billboard" graphic loses its top line, the DVD cover shows only Robin Trower); that is the Phase 1 card format.
+- `news_390.jpg`: one column, 12 cards, all images, pagination bar fits.
+- `news-joyful-sky-in-concert-dvd-amp-blu-ray_390.jpg`: date label, H1, lede, the DVD cover as hero (full width, aspect kept), quote with left rule, "— Robin Trower" italic, three paragraphs, long URL wraps inside the column, "All news". No literal `<div`, `{{` or Markdown syntax visible.
+- `news-freedom-tour-2023_1440.jpg`: poster hero 600 px wide on the left, bold intro, 26 date lines with gold links. Fine.
+- `home_1440.jpg`: album hero, tour strip, Cool Hand Rider, "Latest news" (31 May 2024, 30 Apr 2024, 1 Mar 2024) with images, "Latest press" (Jace, MyGlobalMind, Metal Planet with chips), newsletter. Nothing broken, no empty boxes.
+
+Counts: 50 files written (12 pages + 36 posts + news pages 2 and 3), 3 list pages with 12 cards each, 6 cards on Home (3 news + 3 press), 0 links to the old `sarischorr.com/news`, 11 of 12 list cards with `srcset` (see below), 0 posts with `<div class="sqs`, `&lt;div`, `{{` or `{%` in the output.
+
+Deviations and plan errors:
+- **Plan: `grep -c 'Joyful Sky In Concert DVD' _site/index.html` = 1.** 2: the card title and the image `alt` (= `image_alt` = title, the migration default) are on separate lines. One card, as intended.
+- **Plan: shots without a decode wait.** The first `npm run shots` showed empty image boxes in 7 of the 12 news cards although Chromium reported every image loaded (checked separately: all 12 `complete`, `naturalWidth` > 0). Images with `decoding="async"` below the fold were not yet decoded when the full-page shot was taken. `shots.mjs` now awaits `img.decode()` for all images (max 8 s) before the shot; all shots above are from the fixed script. Earlier sightings could have had the same blind spot; no other page looked affected (photos, press, bio unchanged byte for byte).
+- **One card without `srcset`:** the hero of `sari-sells-out-london` is only 273 px wide (the CDN has nothing bigger), so eleventy-img makes one 273 px WebP. It is upscaled in the card and on the post page; Sari may want a better photo there.
+- **Lede and first paragraph repeat** on the 21 posts without a Squarespace excerpt (the teaser is the first paragraph, cut at 200 characters), e.g. Freedom Tour 2023. Accepted for now; Sari can write teasers in the CMS. Alternative for S25 or later: no lede when the teaser is the start of the body.
+- `variants/home-b.njk` press band now reads from the collection (Jace, MyGlobalMind, Metal Planet instead of the Phase 1 trio Metal Planet, Jace, SonicAbuse), same as Home. The variant stays a reference for S24.
+- Home "Latest press" is now Jace, MyGlobalMind, Metal Planet (`featured_home` + quote, newest first); Phase 1 had Metal Planet, Jace, SonicAbuse. The Home feature video meta line is still the fixed "Official video, from Running Wild" (S17 note).
+- Newest news is from 31 May 2024 (flag for Sari, as the plan expects).
+- Sighting 5 (not blocking): `docs/shots/` home, news, `news-joyful-sky-in-concert-dvd-amp-blu-ray`, `news-freedom-tour-2023`, press, bio, contact at 1440 and 390.
 
 ---
 

@@ -8,5 +8,7 @@ export default {
   layout: "layouts/news.njk",
   eleventyComputed: {
     permalink: (d) => (isPublished(d) ? `/news/${d.slug || d.page.fileSlug}/` : false),
+    // <meta name="description"> of a post = its teaser.
+    description: (d) => d.teaser || d.description,
   },
 };

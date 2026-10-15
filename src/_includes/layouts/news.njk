@@ -1,14 +1,31 @@
 ---
 layout: layouts/base.njk
 ---
-{#- One news post. S22 adds the hero image, external link button and "All news". -#}
+{#- One news post (src/content/news/<slug>.md). Title row: label = date,
+    H1 = title, lede = teaser. Hero image (field image) at up to 1600 px,
+    eager. Body in .prose. external_link -> button "Read on <host>".
+    tags are not rendered (no tag archive in Phase 2). -#}
 {% from "macros.njk" import titleRow %}
-{{ titleRow(page.date | berlinDate, title, teaser) }}
+{{ titleRow(date | berlinDate, title, teaser) }}
 
 <section class="band">
   <div class="wrap">
+    {%- if image %}
+    {%- set heroImg = image | imageHtml(image_alt or title, "(max-width: 1200px) 100vw, 1200px", "", "eager") %}
+    <div class="post-hero">
+      {{ heroImg | safe }}
+    </div>
+    {%- endif %}
     <div class="prose">
       {{ content | safe }}
     </div>
+    <div class="btn-row mt-5">
+      {%- if external_link %}
+      <a class="btn btn-primary" href="{{ external_link }}" target="_blank" rel="noopener">Read on {{ external_link.split("/")[2] | replace("www.", "") }}</a>
+      {%- endif %}
+      <a class="btn btn-outline" href="/news/">All news</a>
+    </div>
   </div>
 </section>
+
+{% include "newsletter.njk" %}

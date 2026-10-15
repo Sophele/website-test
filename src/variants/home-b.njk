@@ -7,7 +7,7 @@ eleventyExcludeFromCollections: true
 {#- Design variant B for sighting 4 (plan Phase 2, S16). Not linked anywhere.
     Photo hero as in reference/index-b.html, album band below, then the
     current Home from the tour strip on. Removed by git mv after S24. -#}
-{% from "macros.njk" import videoCard, pressCardStatic as pressCard %}
+{% from "macros.njk" import videoCard, pressCard %}
 
 <section class="hero-photo hero-home-b">
   {% image "/assets/img/photos/03-alford-blackham.jpg", "Sari Schorr on stage at Alford Rock & Blues. Photo: Rob Blackham", "100vw", "hero-photo-bg", "eager" %}
@@ -81,9 +81,9 @@ eleventyExcludeFromCollections: true
       <div class="rule"></div>
     </div>
     <div class="grid grid-3">
-      {{ pressCard("Metal Planet Music", "", "Album Review", "Album Review: Sari Schorr — Running Wild", "A detailed review highlighting the stronger songwriting, musical range and emotional depth of the new album.", "https://metalplanetmusic.com/2026/09/album-review-sari-schorr-running-wild/", "Read article") }}
-      {{ pressCard("Jace Media Music", "11 Sep 2026", "", "Running Wild: Another Year, Another Level", "A personal and powerful review of an album described as authentic, forward-moving and deeply connected to Sari's artistic growth.", "https://jacemediamusic.com/2026/09/11/sari-schorr-running-wild-another-year-another-level/", "Read article") }}
-      {{ pressCard("SonicAbuse", "11 Sep 2026", "", "Sari Schorr Shares Details of Running Wild", "Album news covering the new record, “Mr. In The Middle” video and the European tour beginning in September.", "https://sonicabuse.com/sari-schorr-shares-details-of-running-wild/", "Read article") }}
+      {%- for item in collections.pressFeaturedHome %}
+      {{ pressCard(item) }}
+      {%- endfor %}
     </div>
     <div class="btn-row mt-5">
       <a class="btn btn-outline" href="/press/">All press</a>

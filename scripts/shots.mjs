@@ -111,6 +111,12 @@ async function measurePage(browser, url, width) {
     const done = (img) => img.complete ? Promise.resolve() :
       new Promise((r) => { img.addEventListener("load", r, { once: true }); img.addEventListener("error", r, { once: true }); });
     await Promise.race([Promise.all(imgs.map(done)), new Promise((r) => setTimeout(r, 8000))]);
+    // decoding="async" images below the fold can be loaded but not yet
+    // decoded when the full-page shot is taken (S22: empty news cards).
+    await Promise.race([
+      Promise.all(Array.from(document.images).map((img) => (img.decode ? img.decode().catch(() => {}) : null))),
+      new Promise((r) => setTimeout(r, 8000)),
+    ]);
     return imgs.filter((img) => !img.complete || img.naturalWidth === 0).length;
   });
   if (lazyMissing) notes.push(`${lazyMissing} image(s) not loaded`);
