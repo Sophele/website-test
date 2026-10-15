@@ -1,5 +1,5 @@
 NEXT: Phase 3 (Sveltia CMS), after merge of feat/epk
-LAST COMMIT: 1df0b50 (S28); this commit = S29
+LAST COMMIT: e35fa01 (S29); this commit = S29 follow-up (Action result)
 BRANCH: feat/epk
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -1592,6 +1592,20 @@ Deviations and plan errors:
 - `grep -c 'alford-blackham' _site/index.html` = 0 holds trivially for the same reason (hashed names); `Blackham` (alt text) = 0 on Home, 2 on Photos (the photo still shows there).
 - The source JPEG is also passthrough-copied to `_site/assets/img/` (as every image under `src/assets/img/`); not referenced.
 - `scripts/shots.mjs` options `--css` and `--suffix` are my addition (the brief allowed a shots option).
+
+### S29 follow-up: Action run
+
+Log-only commit (as S25 follow-up). Run of the S29 push (e35fa01), executed:
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S29: home hero uses the Running Wild press photo	Build and deploy (GitHub Pages)	feat/epk	push	38719174190	31s	2026-10-15T10:17:14Z
+$ gh run view 38719174190 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
+
+Image pipeline after S29: 155 WebP files in a fresh build (Phase 2 result: 152; +3 for the new Home hero, 59 sources).
 
 ---
 
