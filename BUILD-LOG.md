@@ -1,5 +1,5 @@
-NEXT: S21 (news migration complete)
-LAST COMMIT: d8a77db (S19b); this commit = S20
+NEXT: S22 (news list, post layout, home from collections)
+LAST COMMIT: 2a15940 (S20); this commit = S21
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -731,6 +731,109 @@ Deviations and plan errors:
 - **Inline image alt = post title, not the Squarespace alt.** Squarespace alts are empty, file names (`IMG_8925.jpg`) or leftovers from the Squarespace demo template ("How Sand Dunes Saved Fall Releases", "Preview of two OtroQuest branded t-shirts in merch store", "Game Review: Skytar Lacked Storytelling").
 - Probe output directories: the first two probe runs went to `<scratch>/mig-s20` (WebP heroes) and `<scratch>/mig-s20b` (before the list fix); the verify above is from a fresh `<scratch>/mig-s20d`. Nothing deleted.
 - Flags from the full scratch run (for S21): `NATIVE VIDEO ill-be-moving-on` (a 37-second Squarespace-hosted clip, no public URL, dropped; needs a decision from Sari: re-upload to YouTube or leave out), `IFRAME joyful-sky-concert` (Vimeo teaser -> link), `LIST` (above), `EMPTY TEASER` for `rnr-magazine`, `power-play-magaine`, `fireworks-magazine` (their bodies are only magazine scans; `rnr-magazine` and `fireworks-magazine` have an empty body after the hero duplicate is dropped). Teasers are empty strings there; question for Sari.
+
+## S21 News migration complete
+
+Previous commit: 2a15940 `S20: news migration script (squarespace json to markdown), dry run on three posts`
+Commit: `S21: 36 news posts migrated with images, five mock-up drafts as draft: true`
+
+Files: `src/content/news/*.md` (36 migrated posts, file name = `urlId`), `src/content/news/draft-*.md` (5 mock-up drafts), `src/assets/img/news/<slug>/` (36 heroes + 6 inline images).
+
+Run (executed, default targets):
+
+```
+$ npm run migrate:news
+NATIVE VIDEO ill-be-moving-on: Squarespace-hosted video clip dropped (no public URL)
+IFRAME joyful-sky-concert: Vimeo player -> link https://vimeo.com/861347099
+LIST robin-trower-recruits-sari-schorr-for-joyful-sky: numbered list typed as one paragraph turned into a list (10 items)
+EMPTY TEASER rnr-magazine
+EMPTY TEASER power-play-magaine
+EMPTY TEASER fireworks-magazine
+items 36, selected 36, written 36, heroes 36, inline images 6, flags 6
+```
+
+No `MISSING IMAGE`, no `NUNJUCKS` flag.
+
+Drafts (text 1:1 from the Phase 1 `news.njk` cards, `draft: true`, `date` = card date, `publish_at` = `date`, `slug` without the `draft-` prefix so a published draft gets a clean URL; body = the card teaser):
+- `draft-running-wild-roadhouse-playlist.md`: `image: /assets/img/news-roadhouse.jpg`, alt from the card, `external_link` = the Apple Music playlist (card link "Listen on Apple Music").
+- `draft-running-wild-album-announcement.md`: `image: /assets/img/cover.jpg`, `external_link: https://lnk.to/sarischorr`.
+- `draft-mr-in-the-middle-single.md`: no `image` (the card used the remote YouTube thumbnail, which cannot go through the image pipeline), body ends with `[Read more](/videos/)`.
+- `draft-running-wild-european-tour-2026.md`: photo 07, body ends with `[Read more](/tour/)`.
+- `draft-provogue-signing.md`: photo 03, body ends with `[Read more](/music/)`.
+The "Draft copy" chip is not carried over (`draft: true` does that job).
+
+Verify (executed):
+
+```
+$ ls src/content/news/*.md | grep -v example | grep -vc '^src/content/news/draft-'
+36
+$ ls src/content/news/draft-*.md | wc -l
+       5
+$ grep -L 'draft: false' $(ls src/content/news/*.md | grep -v draft- | grep -v example)
+$ grep -l 'draft: true' src/content/news/draft-*.md | wc -l
+       5
+$ ls src/assets/img/news/*/hero.jpg | wc -l
+      32
+$ ls src/assets/img/news/*/hero.* | wc -l
+      36
+$ ls src/assets/img/news/*/hero.png
+src/assets/img/news/1-billboard-blues-chart/hero.png
+src/assets/img/news/international-artist-of-the-year-n4gh2/hero.png
+src/assets/img/news/sari-chases-dreams-on-back-to-la/hero.png
+src/assets/img/news/tour-postponed-due-to-covid-19/hero.png
+$ ls src/assets/img/news/*/[0-9]*.* | wc -l
+       6
+$ file src/assets/img/news/*/* | grep -vc "JPEG\|PNG"
+0
+$ du -sh src/assets/img/news
+ 12M	src/assets/img/news
+$ grep -c '{{\|{%' src/content/news/*.md | grep -v ':0'
+src/content/news/never-say-never.md:1
+src/content/news/skytar-wins-in-storytelling-7r4j8.md:1
+src/content/news/staying-positive.md:1
+src/content/news/power-play-magaine.md:1
+src/content/news/time-to-unite.md:2
+$ grep -h '{{\|{%' src/content/news/*.md | grep -vc '^{% image '
+0
+$ npm run build
+[11ty] Copied 74 Wrote 48 files in 0.22 seconds (v3.1.6)
+$ for s in $(grep '^/news/' <NODEX>/work/active/Sari/website/sitemap-live-2026-10-14.txt | grep -v '/tag/' | sed 's#^/news/##'); do test -f "_site/news/$s/index.html" || echo "MISSING $s"; done
+$ grep '^/news/' <NODEX>/.../sitemap-live-2026-10-14.txt | grep -vc '/tag/'
+36
+$ ls -d _site/news/*/ | wc -l
+      36
+$ ls _site/news/ | grep -c 'draft\|running-wild\|provogue\|mr-in-the-middle'
+0
+$ grep -l '<div class="sqs\|{{\|{%' _site/news/*/index.html | wc -l
+       0
+$ grep -c 'srcset=' _site/news/time-to-unite/index.html
+2
+$ npm run test:publish 2>/dev/null | tail -1
+12 ok, 0 failed
+$ git add src/content/news src/assets/img/news
+$ npm run migrate:news   (second run)
+items 36, selected 36, written 36, heroes 36, inline images 6, flags 6
+$ git status --short | grep -v "^A " | wc -l
+       0
+$ git diff --stat | wc -l
+       0
+$ git status --short | grep -c "^A "
+83
+```
+
+(`<NODEX>` = `/Users/sophieguenster/Projects/NODEX`. The coverage loop prints nothing = all 36 post URLs of the live sitemap exist in `_site/`. 83 staged = 41 Markdown files + 42 images.)
+
+Counts: 36 posts, 5 drafts, 36 heroes (32 JPEG + 4 PNG), 6 inline images, 12 MB of originals, 0 missing images, second run = no diff (and no image downloads: existing files are skipped), sitemap loop = 0 missing, build `Wrote 48 files` (12 pages + 36 posts; drafts and `example-draft.md` write nothing).
+
+Deviations and plan errors:
+- **Plan: `Wrote 45 files` (9 + 36).** The base after S19 is 12 files (S19 added bio, contact, press as content pages and the verify of S17 to S19 already shows 12), so 12 + 36 = 48.
+- **Plan: `ls src/assets/img/news/*/hero.jpg` = 36.** 32; four sources are PNG (`1-billboard-blues-chart`, `international-artist-of-the-year-n4gh2`, `sari-chases-dreams-on-back-to-la`, `tour-postponed-due-to-covid-19`), extension from the file signature as the plan says. `hero.*` = 36.
+- **Plan: 13 inline images.** 6 (S20: the 21 inline images that repeat the hero are dropped).
+- **Plan: `reference/sitemap-live-2026-10-14.txt` does not exist in the site repo.** The file is in NODEX `work/active/Sari/website/sitemap-live-2026-10-14.txt` (German header line, 103 URLs); the loop read it from there. S23 (redirects) needs it; copy it into `reference/` there (or the plan path changes).
+- **Plan idempotency check `git status --short | wc -l` = 0 only works after a commit.** Checked with the new files staged instead: no unstaged change and no untracked file after the second run.
+- Tags from the export (`Announcements`, `News`, `Game Releases`, `Hot Take`, on 4 posts) are in front matter as the contract says; Eleventy merges them with the folder tag `news`, so `collections.News` etc. exist but nothing uses them (no tag pages in Phase 2). These four tags come from the Squarespace demo template, as do three of the inline alts; question for Sari whether to drop them.
+- The template uses for now the S14 news layout (no hero image yet); S22 builds the final post layout.
+- Content flags for Sari (also in S20): `ill-be-moving-on` lost its 37-second Squarespace-hosted video; three magazine posts (`rnr-magazine`, `power-play-magaine`, `fireworks-magazine`) have an empty teaser, and `rnr-magazine` and `fireworks-magazine` have no body text (the hero scan is the whole post).
 
 ---
 
