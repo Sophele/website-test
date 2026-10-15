@@ -1,5 +1,5 @@
 ---
-title: Sari Schorr
+title: Bio
 seo_description: Sari Schorr, singer, songwriter and performer from New York City. Biography and key facts.
 hero_image: /assets/img/photos/09-montbeliard-petit-b.jpg
 draft: false

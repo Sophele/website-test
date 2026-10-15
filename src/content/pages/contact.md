@@ -9,10 +9,12 @@ contacts:
     person: "Steve Karas"
     email: "skaras@skhmusic.com"
     url: "https://skhmusic.com"
+    url_label: "Visit SKH Music"
   - group: Record label
     company: "Provogue Records / Artone Label Group"
+    note: "Official record label for Sari Schorr."
     url: "https://www.mascotlabelgroup.com/collections/sari-schorr"
-    address: "Official record label for Sari Schorr."
+    url_label: "Visit Provogue Records"
   - group: Press & media
     company: "Elephant Communications"
     person: "Guy Bellamy"

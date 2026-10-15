@@ -1,5 +1,5 @@
 NEXT: S20 (news migration script)
-LAST COMMIT: ee68a72 (S18); this commit = S19
+LAST COMMIT: d526508 (S19); this commit = S19b
 BRANCH: feat/sammlungen
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -622,6 +622,43 @@ Deviations and plan errors:
 - Title-row label and lede of Press ("Running Wild", "Reviews, interviews and the latest coverage of the new album.") and the label "Get in touch" on Contact stay hard-coded in the partials (no field; the Contact lede comes from the body).
 - Helper additions not in the plan: filter `whereEq(list, key, value)` (dotted keys) and collection `pressFeaturedHome` (a `{% set %}` counter inside a Nunjucks `for` does not survive iterations, so "first three featured" is computed in config; S22 Home can reuse it).
 - Scratch worktree `<scratch>/wt-s18` is still registered (`git worktree list`); not removed because removal deletes a directory tree. `git worktree prune` after the scratchpad is cleared tidies it.
+
+## S19b Contact link labels, bio page title
+
+Previous commit: d526508 `S19: press collection (8), pages collection (bio, contact, press) with layouts`
+Commit: `S19b: contact link labels, bio page title`
+
+Files: `src/content/pages/contact.md`, `src/_includes/layouts/page-contact.njk`, `src/content/pages/pages.11tydata.js` (contract comment), `src/content/pages/bio.md`, `src/_includes/layouts/page-bio.njk`.
+
+Contact contract: two optional fields per `contacts` entry. `url_label` = link text of `url` (default: host name without `www.`, as in S19). `note` = a free text line, rendered after the address lines and before the link (Phase 1 position). Management entry: `url_label: "Visit SKH Music"`. Record label: "Official record label for Sari Schorr." moved from `address` to `note`, `url_label: "Visit Provogue Records"`. The booking SKH entry keeps the host name "skhmusic.com", as in Phase 1 (`git show main:src/contact.njk`: "Visit SKH Music" appears once, on the Management card only), so the expected count is 1.
+
+Bio: `title: Bio` in `bio.md` (feeds `<title>`); the H1 "Sari Schorr" with label "About" is hard-coded in `page-bio.njk`.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 32 Wrote 12 files in 0.18 seconds (v3.1.6)
+$ grep -c 'Visit SKH Music' _site/contact/index.html
+1
+$ grep -c 'Visit Provogue Records' _site/contact/index.html
+1
+$ grep -c 'Official record label' _site/contact/index.html
+1
+$ grep -c 'mailto:' _site/contact/index.html
+10
+$ grep -c 'class="contact-card"' _site/contact/index.html
+10
+$ grep -o 'contact-detail"><a href="https://skhmusic.com"[^<]*<' _site/contact/index.html
+contact-detail"><a href="https://skhmusic.com" target="_blank" rel="noopener">Visit SKH Music<
+contact-detail"><a href="https://skhmusic.com" target="_blank" rel="noopener">skhmusic.com<
+$ grep -o '<title>[^<]*' _site/bio/index.html
+<title>Bio | Sari Schorr
+$ grep -o '<h1[^>]*>[^<]*' _site/bio/index.html
+<h1>Sari Schorr
+```
+
+Deviations: none. Contract addition for Phase 3 (Sveltia `list` widget of `contacts`): two optional string fields `url_label` and `note`.
 
 ---
 

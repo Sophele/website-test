@@ -4,7 +4,8 @@
     in .prose. Alt text of the hero comes from the photos collection entry
     with the same image (pages have no alt field), else "Sari Schorr". -#}
 {% from "macros.njk" import titleRow %}
-{{ titleRow("About", title, "") }}
+{#- H1 fixed: `title` (Bio) feeds only the <title>. -#}
+{{ titleRow("About", "Sari Schorr", "") }}
 
 <section class="band">
   <div class="wrap">

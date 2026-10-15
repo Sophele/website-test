@@ -13,8 +13,8 @@
 } %}
 {%- set topGroups = ["Management", "Record label", "Press & media"] %}
 
-{#- Person, e-mail (with a break chance after @), phone, address lines, link
-    (link text = host name). -#}
+{#- Person, e-mail (with a break chance after @), phone, address lines, note,
+    link (link text = url_label, else the host name). -#}
 {% macro contactDetails(c) %}
         {%- if c.person %}
         <div class="contact-person">{{ c.person }}</div>
@@ -30,8 +30,11 @@
         <div class="contact-detail">{{ line }}</div>
         {%- endfor %}
         {%- endif %}
+        {%- if c.note %}
+        <div class="contact-detail">{{ c.note }}</div>
+        {%- endif %}
         {%- if c.url %}
-        <div class="contact-detail"><a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.url.split("/")[2] | replace("www.", "") }}</a></div>
+        <div class="contact-detail"><a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.url_label or (c.url.split("/")[2] | replace("www.", "")) }}</a></div>
         {%- endif %}
 {% endmacro %}
 
