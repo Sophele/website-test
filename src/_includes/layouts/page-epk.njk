@@ -1,0 +1,51 @@
+{#- EPK partial (src/content/pages/epk.md via layouts/page.njk), S26.
+    Hidden page: not in nav.json, not linked, noindex (front matter noindex/hidden).
+    Template: title row, latest video card (title from the videos entry with youtube_id 9mBCZkYWZFQ, Cool Hand Rider), album block
+    (cover, release dates, label, Stream/Buy buttons as on Home).
+    Content (body of epk.md): the text before the first "## " heading = album text
+    in the album block; every "## " section after it = one dark kit box. -#}
+{% from "macros.njk" import titleRow, videoCard %}
+{{ titleRow("For press", "EPK", "Official electronic press kit: music, photos, logo, biography and press contacts.") }}
+
+{#- External links open in a new tab, as on Press (Markdown links carry no target);
+    e-mail link texts get <wbr> after the @, as on Contact (390 px broke them mid-domain). -#}
+{%- set body = content | replace('<a href="http', '<a target="_blank" rel="noopener" href="http') | replace(r/(>[^<\s@]+)@([^<\s]+<\/a>)/g, "$1@<wbr>$2") %}
+{%- set parts = body.split('<h2') %}
+{%- set video = collections.videos | whereEq("data.youtube_id", "9mBCZkYWZFQ") | first %}
+
+<section class="band">
+  <div class="wrap">
+    <div class="epk-top">
+      <div>
+        <p class="label">Latest video</p>
+        {{ videoCard("9mBCZkYWZFQ", video.data.title if video else "Cool Hand Rider", "Official video, from Running Wild") }}
+      </div>
+      <div class="epk-album">
+        <p class="label">Latest single &middot; New album</p>
+        {% image "/assets/img/cover.jpg", "Sari Schorr, Running Wild, album cover", "(max-width: 860px) 320px, 200px", "", "lazy", [400, 800] %}
+        <div>
+          <h2 class="section-title">Running Wild</h2>
+          <p class="epk-meta">9 Oct 2026 (EU) | 30 Oct 2026 (US)</p>
+          <p class="epk-credit">Provogue Records / Artone Label Group</p>
+          <div class="prose">{{ parts[0] | safe }}</div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
+            <a class="btn btn-outline" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-tight">
+  <div class="wrap">
+    <div class="epk-kit">
+      {%- for part in parts %}{% if not loop.first %}
+      <div class="press-box press-box-body">
+        {{ ('<h2' + part) | safe }}
+      </div>
+      {%- endif %}{% endfor %}
+    </div>
+  </div>
+</section>

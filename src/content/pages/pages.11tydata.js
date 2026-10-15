@@ -1,9 +1,15 @@
-// Fixed pages: exactly bio.md, contact.md, press.md. Fields: title, body,
+// Fixed pages: bio.md, contact.md, press.md, epk.md (S26). Fields: title, body,
 // hero_image, seo_description, and for contact.md the structured list
 // contacts[] (group, territory, company, person, email, phone, url, address;
 // CoS correction 1; from S19b also the optional url_label = link text, default
 // the host name of url, and note = a free text line under the address),
 // plus draft and publish_at.
+// Optional flags (S26, epk.md): noindex: true -> base.njk writes
+// <meta name="robots" content="noindex, nofollow">; hidden: true -> the page is
+// built at its URL but must not be listed anywhere: nav.json, footer, other
+// pages, and the Phase 4 sitemap (and any list built from collections.pages)
+// must skip entries with hidden: true. eleventyExcludeFromCollections is not
+// used, because pages are a collection the templates rely on.
 // URL /<file name>/. layouts/page.njk pulls in layouts/page-<file name>.njk
 // when that partial exists (from S19), otherwise it renders the body as prose.
 import { existsSync } from "node:fs";

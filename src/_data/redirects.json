@@ -1,6 +1,5 @@
 [
   {"from": "/home", "to": "/"},
-  {"from": "/epk", "to": "/press/"},
   {"from": "/epk1", "to": "/press/"},
   {"from": "/epk-uk", "to": "/press/"},
   {"from": "/epk-france", "to": "/press/"},

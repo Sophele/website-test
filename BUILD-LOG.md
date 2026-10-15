@@ -1,6 +1,6 @@
-NEXT: Phase 3 (Sveltia CMS), after merge of feat/sammlungen
-LAST COMMIT: f0a4194 (S25); this commit = S25 follow-up (Action result)
-BRANCH: feat/sammlungen
+NEXT: S27 (EPK redirects), then S28 (news card image focus), on feat/epk
+LAST COMMIT: caed344 (merge of PR #2); this commit = S26
+BRANCH: feat/epk
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
 # Build log, Phase 2 "Sammlungen"
@@ -1306,6 +1306,93 @@ deploy 2026-10-15T09:22:25Z 2026-10-15T09:22:25Z
 `build` job: 34 s (09:21:50 to 09:22:24), whole run 39 s, inside the plan's expectation of 1 to 2 min. `deploy` skipped as designed (not main, `PAGES_ENABLED` not set). Earlier runs on this branch today: S23 28 s, S24 40 s (whole run), all success.
 
 Sighting 6 for Sophie (blocks the PR): all pages in `docs/shots/` (9 pages x 4 widths), green Action above. Then the CoS opens the PR `feat/sammlungen` -> `main`.
+
+## S26 EPK page (hidden), press kit box removed from Press
+
+Change request by Sophie, 15.10., after the merge of Phase 2 (PR #2). Branch `feat/epk` from `main` (caed344).
+
+Previous commit: caed344 `Merge pull request #2 from Sophele/feat/sammlungen`
+Commit: `S26: epk page (hidden), press kit box removed from press`
+
+Files: `src/content/pages/epk.md` (new), `src/_includes/layouts/page-epk.njk` (new partial), `src/_includes/layouts/base.njk` (robots meta when `noindex`), `src/content/pages/pages.11tydata.js` (comment: epk.md, `noindex`, `hidden`), `src/_includes/layouts/page-press.njk` and `src/content/pages/press.md` (press kit box and body removed), `src/_includes/footer.njk` ("Press kit" link removed), `src/_data/redirects.json` (`/epk` entry removed, see deviations), `src/assets/css/site.css` (S26 block at the end), `docs/shots/{epk,press}_{1440,390}.jpg`, `docs/shots/measure.json`.
+
+Source: everything on the page comes from the frozen `reference/live-2026-10-14/epk.html` (Bio paragraphs and key facts are the same text as `bio.md`), except the spelling "Puddefoot" (Sophie 15.10., S25; the live HTML has "Puddlefoot") and the title-row label/lede (UI text).
+
+Content vs template:
+- **Content (body of `epk.md`, editable in the CMS in Phase 3):** the paragraph before the first `## ` heading = album text (live "New Album" block), rendered inside the album block; then one `## ` section per kit box, in this order: Press release (text + mailto "Request materials", subject as live), Press photos (text + Drive hi-res and web), Logo (text + Drive link), Quick links (the seven live links), Biography (three paragraphs + "Read full bio" Google Docs link, which is also the live "Download Bio" button), Key facts (the 8 items, Markdown list as on Bio), Press contacts (four entries, see below).
+- **Template (`page-epk.njk`):** title row (label "For press", H1 "EPK", lede), latest video card (`videoCard("9mBCZkYWZFQ", ...)`, title from the videos entry with that `youtube_id`, meta "Official video, from Running Wild" as on Home), album block (cover via the `image` shortcode at 400/800, reusing existing WebP files; "Running Wild", "9 Oct 2026 (EU) | 30 Oct 2026 (US)", "Provogue Records / Artone Label Group" as live; buttons "Stream the album" / "Buy now" as on Home). The partial splits the rendered body at `<h2`: part 0 goes into the album block, every further part becomes one dark `.press-box` in a 2-column grid (odd last box spans both columns, one column under 860 px). External links get `target="_blank" rel="noopener"` (as on Press), e-mail link texts get `<wbr>` after the `@` (as on Contact; at 390 px the Elephant addresses broke as "co.u / k" without it).
+
+Hidden: `noindex: true` makes `base.njk` write `<meta name="robots" content="noindex, nofollow">` (this page only); `hidden: true` is documented in `pages.11tydata.js`: nav, footer, other pages and the Phase 4 sitemap (any list built from `collections.pages`) must skip it. Not in `nav.json`, not linked from any page.
+
+Footer: the live footer does not link the EPK, so the "Press kit" link (pointed at `/press/`) is **removed**, not redirected to `/epk/`. Pointing it at `/press/` would be misleading now that Press has no press kit box. Footer "Elsewhere" now lists the two stores, Bio, Contact.
+
+Press page: the `.press-box` section is removed from `page-press.njk`; the body of `press.md` is **empty** (front matter only, the partial no longer renders `content`); `seo_description` drops "plus the press kit". Hero, card grid and quote band unchanged.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 74 Wrote 68 files in 0.28 seconds (v3.1.6)
+$ test -f _site/epk/index.html && echo ok
+ok
+$ grep -c 'noindex' _site/epk/index.html
+1
+$ grep -c 'noindex' _site/press/index.html
+0
+$ grep -o 'drive.google.com' _site/press/index.html | wc -l
+       0
+$ grep -o 'drive.google.com' _site/epk/index.html | wc -l
+       3
+$ grep -c 'Puddefoot' _site/epk/index.html
+1
+$ grep -c 'data-video="9mBCZkYWZFQ"' _site/epk/index.html
+1
+$ grep -c '<dt>\|Key facts' _site/epk/index.html
+1
+$ grep -rl '/epk/' _site --include=index.html | grep -v '_site/epk/' | wc -l
+       0
+$ grep -c 'http-equiv="refresh"' _site/epk/index.html
+0
+$ grep -c 'press-box' _site/press/index.html
+0
+$ grep -c 'class="press-box' _site/epk/index.html
+7
+$ grep -c 'Press kit' _site/index.html
+0
+$ grep -o '<meta name="robots"[^>]*>' _site/epk/index.html
+<meta name="robots" content="noindex, nofollow">
+$ grep -rl 'name="robots" content="noindex, nofollow"' _site --include=index.html
+_site/epk/index.html
+$ npm run check:redirects
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run shots -- --pages /epk/,/press/ --widths 1440,390
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| epk | 1440 | 1440 | yes | true | true | - | - |
+| epk | 390 | 390 | yes | true | true | - | - |
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+```
+
+`grep -c 'class="press-box'` = 7 kit boxes. 68 files written, as before S26: +1 EPK page, -1 `/epk` redirect page.
+
+Looked at `epk_1440.jpg` and `epk_390.jpg` (390 in three crops), plus `press_1440.jpg`:
+- epk 1440: title row; video card left, album block right (cover 200 px, title, dates, label line, album text, two buttons); kit grid 2 columns: Press release | Press photos, Logo | Quick links, Biography | Key facts, Press contacts full width. Gold links on ink, readable. Nothing cut, no overflow.
+- epk 390: one column; video card, album block with the cover at 320 px above the text, buttons side by side; kit boxes stacked; e-mails break after the `@` (fixed in this step, first shot broke them mid-domain). Nothing cut.
+- press 1440: hero, 8 cards, quote band, then directly the newsletter band (both dark, no visible seam); no press kit box.
+
+Deviations:
+- **`/epk` redirect entry removed in S26, not S27.** The redirect page and the EPK page both write `_site/epk/index.html`; Eleventy aborts on a duplicate permalink, so S26 cannot build with the entry. S27 keeps the retargeting of `/epk1`, `/epk-uk`, `/epk-france`, `/epk-france-english`. Hence `check:redirects` already shows 44 pages, 18 redirects here.
+- **Press contacts has four entries:** the live EPK also lists "Mexico, North & South America: Steve Karas, SKH Music" (no e-mail). Kept, because it is on the live page; the brief named three.
+- **Quick links:** the live list has no socials and no store, only Spotify, Apple Music, Amazon Music (all three `https://lnk.to/sarischorr` on live), YouTube / Videos (`/videos/`), Tour dates (`/tour/`), Music (`/music/`), Official website (`/`, live: `https://www.sarischorr.com`). Rendered as live, no socials or store added.
+- **Latest video on live is not a Cool Hand Rider embed:** it is a black-and-white photo (C. Cooper-Alford) linking to `/videos` with "Official Videos / Watch". The card with Cool Hand Rider (9mBCZkYWZFQ) follows the brief.
+- **Not carried over from live:** the hero quote and the three pull quotes (Classic Rock Magazine, Robin Trower, Rock and Blues Muse), the "Singer | Songwriter | Performer" line, and the Press Photos preview image (Christofe Losberger). Not in the brief's section list; easy to add as a `## ` section if wanted.
+- Key facts is a Markdown list with bold labels (as Bio), not a `<dl>`; the verify `<dt>\|Key facts` matches the heading.
+- Label "Latest single · New album" merges the two live blocks (both are Running Wild). Title-row lede "Official electronic press kit: music, photos, logo, biography and press contacts." is my UI text.
+- The footer change touches every page; only epk and press shots were re-taken (brief), the other `docs/shots/*` still show the old footer with "Press kit".
+- `grep -rl 'Press kit' _site` still finds `_site/variants/*` (stale output from Phase 2, nothing in `_site/` is deleted); not in a fresh build.
 
 ---
 

@@ -1243,3 +1243,32 @@ p { margin: 0 0 var(--s4); }
    keep the aspect ratio, left edge on the text column. */
 .post-hero { margin-bottom: var(--s6); }
 .post-hero img { display: block; width: auto; max-width: 100%; max-height: 75vh; }
+/* S26: hidden EPK page. Top row: latest video | album block; kit = dark
+   .press-box per "## " section of pages/epk.md, two columns, an odd last box spans. */
+.epk-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s7);
+  align-items: start;
+}
+.epk-album { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s5); align-items: start; }
+.epk-album > .label { grid-column: 1 / -1; margin: 0; }
+.epk-album img { width: 100%; border-radius: var(--radius); }
+.epk-album .section-title { margin: 0; }
+.epk-meta { margin: var(--s2) 0 var(--s1); font-size: 15px; }
+.epk-credit { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s4); }
+.epk-album .prose { margin-bottom: var(--s5); }
+.epk-kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
+.epk-kit .press-box { margin-top: 0; }
+.epk-kit .press-box:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.epk-kit h2 { font-size: 22px; margin: 0 0 var(--s4); color: var(--text-on-ink); }
+.epk-kit .press-box > * + * { margin-top: var(--s3); }
+.epk-kit ul { padding-left: 1.2em; color: var(--muted-on-ink); }
+.epk-kit li + li { margin-top: var(--s1); }
+.epk-kit strong { color: var(--text-on-ink); }
+.epk-kit a { overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .epk-top, .epk-kit { grid-template-columns: 1fr; }
+  .epk-album { grid-template-columns: 1fr; }
+  .epk-album img { max-width: 320px; }
+}
