@@ -44,13 +44,15 @@ All editable content lives in Markdown files with front matter under `src/conten
 | videos | `src/content/videos/` | no own pages; Videos, Music and Home read them |
 | photos | `src/content/photos/` | no own pages; the Photos page and the photo heroes read them |
 | press | `src/content/press/` | no own pages; Press and Home read them |
-| pages | `src/content/pages/` | the fixed pages `bio.md`, `contact.md`, `press.md` at `/<name>/` |
+| pages | `src/content/pages/` | the fixed pages `bio.md`, `contact.md`, `press.md`, `epk.md` at `/<name>/` (`epk` is hidden: `noindex`, not in nav, not linked) |
 
-The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts). Templates use no other fields. Each folder has an `example-draft.md` (never built) showing the fields.
+The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts), and the S28 news field `image_position` (Phase 3 CMS field: text, optional; CSS `object-position` of the card crop, e.g. `"50% 10%"`, default `50% 30%`; rendered as an inline style on the card and post hero image only when set). Templates use no other fields. Each folder has an `example-draft.md` (never built) showing the fields.
 
 Publish rule: an entry is published when `draft` is not `true` and its `publish_at` is in the past; anything else produces no page and does not appear in any list. `publish_at` is Europe/Berlin wall clock, no offset (`"2026-10-14T12:00:00"` means noon in Berlin, summer or winter time); write it as a quoted string. The hourly Action build (once Pages is on) makes scheduled entries appear.
 
 Images: templates send photos through the image pipeline (`lib/images.js`, eleventy-img), which writes WebP files at 400/800/1600 px into `_site/assets/img/opt/`. Focal points of the photo heroes are in `src/_data/heroFocus.json`.
+
+Image notes: `src/assets/img/running-wild-press-2026.jpg`: Al Donati, press photo, hero only (Home hero since S29; not in the photos collection, so it does not appear on the Photos page).
 
 Old URLs: `src/_data/redirects.json` maps each old Squarespace path to its new target (one small redirect page per entry, `src/redirects.njk`); entries with `"to": null` are deliberate 404s and get the 404 page.
 
@@ -90,7 +92,7 @@ src/
   _includes/macros.njk         titleRow, videoCard, pressCard, newsCard, photoFigure, albumCard, quote
   _includes/hero-page.njk      photo hero of Tour, Videos, Press, Bio (+ hero-style.njk for the focal point)
   _includes/layouts/news.njk   one news post
-  _includes/layouts/page.njk   fixed pages; pulls in page-bio/-contact/-press.njk
+  _includes/layouts/page.njk   fixed pages; pulls in page-bio/-contact/-press/-epk.njk
   index.njk music.njk tour.njk videos.njk photos.njk news.njk (paginated list)
   redirects.njk                one redirect page per entry of redirects.json with a target
   404.njk                      /404.html

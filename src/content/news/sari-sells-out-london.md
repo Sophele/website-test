@@ -7,6 +7,7 @@ draft: false
 teaser: "...Sari Schorr is one of blues rock’s most talented and engaging vocal treasures. ”"
 image: /assets/img/news/sari-sells-out-london/hero.jpg
 image_alt: "Sari Sells Out London!"
+image_position: "50% 0%"
 ---
 Sari Schorr's UK tour in April 2024, presented by Planet Rock and Gig Cartel, was a rock and blues extravaganza that left audiences spellbound. Known for her powerful five-octave vocal range and emotive performances, Schorr brought *Joyful Sky -* the critically acclaimed album she recorded with Robin Trower to life on stage. The tour featured a mix of new material and fan favorites, creating an electrifying atmosphere at each venue. Highlights included her dynamic renditions of "Black Betty" and the live premieres of several new tracks, which were met with rapturous applause. The tour solidified Schorr’s reputation as a leading voice in contemporary blues.
 

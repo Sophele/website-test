@@ -8,6 +8,9 @@
 //   --pages /a/,/b/    only these URLs instead of nav.json plus /bio/
 //   --out <dir>        output directory relative to the repo (default docs/shots)
 //   --widths 1440,390  only these widths (default 1440,1050,780,390)
+//   --css '<rules>'    inject these CSS rules before the shot (comparison shots, S29)
+//   --suffix _bw       file name suffix (<page>_<width><suffix>.jpg); with a suffix
+//                      measure.json is not written (comparison shots only)
 // measure.json is merged: rows for the pages and widths of this run are
 // replaced, rows of other pages stay.
 
@@ -21,7 +24,10 @@ import { chromium } from "playwright";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "_site");
 const { values: args } = parseArgs({
-  options: { pages: { type: "string" }, out: { type: "string" }, widths: { type: "string" } },
+  options: {
+    pages: { type: "string" }, out: { type: "string" }, widths: { type: "string" },
+    css: { type: "string" }, suffix: { type: "string" },
+  },
 });
 const OUT = path.resolve(ROOT, args.out || path.join("docs", "shots"));
 const PORT = 8731;
@@ -101,6 +107,7 @@ async function measurePage(browser, url, width) {
       notes.push("Bandsintown did not answer within 8 s");
     }
   }
+  if (args.css) await page.addStyleTag({ content: args.css });
   await page.evaluate(() => document.fonts.ready);
 
   // A fullPage screenshot does not scroll, so loading="lazy" images below the
@@ -144,7 +151,7 @@ async function measurePage(browser, url, width) {
     };
   });
 
-  const file = `${slugFor(url)}_${width}.jpg`;
+  const file = `${slugFor(url)}_${width}${args.suffix || ""}.jpg`;
   await page.screenshot({ path: path.join(OUT, file), fullPage: true, type: "jpeg", quality: 70 });
   await context.close();
   return { page: slugFor(url), url, width, viewport: width, ...m, widthOk: m.scrollWidth === width, file, notes };
@@ -184,7 +191,7 @@ async function main() {
   const fresh = new Set(results.map(key));
   const stamped = results.map((r) => ({ ...r, measuredAt }));
   const merged = [...previous.filter((r) => !fresh.has(key(r))), ...stamped];
-  await writeFile(
+  if (!args.suffix) await writeFile(
     path.join(OUT, "measure.json"),
     JSON.stringify({ measuredAt, results: merged, skipped }, null, 2) + "\n"
   );

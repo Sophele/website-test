@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-10-15T09:20:27.344Z",
+  "measuredAt": "2026-10-15T10:54:26.644Z",
   "results": [
     {
       "page": "news-joyful-sky-in-concert-dvd-amp-blu-ray",
@@ -152,86 +152,6 @@
       "file": "news-freedom-tour-2023_390.jpg",
       "notes": [],
       "measuredAt": "2026-10-15T09:01:57.403Z"
-    },
-    {
-      "page": "home",
-      "url": "/",
-      "width": 1440,
-      "viewport": 1440,
-      "scrollWidth": 1440,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "home_1440.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-15T09:20:27.344Z"
-    },
-    {
-      "page": "home",
-      "url": "/",
-      "width": 1050,
-      "viewport": 1050,
-      "scrollWidth": 1050,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "home_1050.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-15T09:20:27.344Z"
-    },
-    {
-      "page": "home",
-      "url": "/",
-      "width": 780,
-      "viewport": 780,
-      "scrollWidth": 780,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "home_780.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-15T09:20:27.344Z"
-    },
-    {
-      "page": "home",
-      "url": "/",
-      "width": 390,
-      "viewport": 390,
-      "scrollWidth": 390,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 400 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "home_390.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-15T09:20:27.344Z"
     },
     {
       "page": "music",
@@ -556,26 +476,6 @@
     {
       "page": "press",
       "url": "/press/",
-      "width": 1440,
-      "viewport": 1440,
-      "scrollWidth": 1440,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal",
-        "Libre Baskerville 400 italic"
-      ],
-      "widthOk": true,
-      "file": "press_1440.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-15T09:20:27.344Z"
-    },
-    {
-      "page": "press",
-      "url": "/press/",
       "width": 1050,
       "viewport": 1050,
       "scrollWidth": 1050,
@@ -614,45 +514,6 @@
       "measuredAt": "2026-10-15T09:20:27.344Z"
     },
     {
-      "page": "press",
-      "url": "/press/",
-      "width": 390,
-      "viewport": 390,
-      "scrollWidth": 390,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal",
-        "Libre Baskerville 400 italic"
-      ],
-      "widthOk": true,
-      "file": "press_390.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-15T09:20:27.344Z"
-    },
-    {
-      "page": "news",
-      "url": "/news/",
-      "width": 1440,
-      "viewport": 1440,
-      "scrollWidth": 1440,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "news_1440.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-15T09:20:27.344Z"
-    },
-    {
       "page": "news",
       "url": "/news/",
       "width": 1050,
@@ -687,25 +548,6 @@
       ],
       "widthOk": true,
       "file": "news_780.jpg",
-      "notes": [],
-      "measuredAt": "2026-10-15T09:20:27.344Z"
-    },
-    {
-      "page": "news",
-      "url": "/news/",
-      "width": 390,
-      "viewport": 390,
-      "scrollWidth": 390,
-      "baskerville700": true,
-      "inter400": true,
-      "firstTourRow": null,
-      "fontFacesLoaded": [
-        "Inter 400 normal",
-        "Inter 600 normal",
-        "Libre Baskerville 700 normal"
-      ],
-      "widthOk": true,
-      "file": "news_390.jpg",
       "notes": [],
       "measuredAt": "2026-10-15T09:20:27.344Z"
     },
@@ -864,6 +706,204 @@
       "file": "bio_390.jpg",
       "notes": [],
       "measuredAt": "2026-10-15T09:20:27.344Z"
+    },
+    {
+      "page": "epk",
+      "url": "/epk/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "epk_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:10:58.379Z"
+    },
+    {
+      "page": "epk",
+      "url": "/epk/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "epk_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:10:58.379Z"
+    },
+    {
+      "page": "press",
+      "url": "/press/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "press_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:10:58.379Z"
+    },
+    {
+      "page": "press",
+      "url": "/press/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "press_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:10:58.379Z"
+    },
+    {
+      "page": "news",
+      "url": "/news/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:14:23.689Z"
+    },
+    {
+      "page": "news",
+      "url": "/news/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "news_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:14:23.689Z"
+    },
+    {
+      "page": "home",
+      "url": "/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "home_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:54:26.644Z"
+    },
+    {
+      "page": "home",
+      "url": "/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "home_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:54:26.644Z"
+    },
+    {
+      "page": "home",
+      "url": "/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "home_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:54:26.644Z"
+    },
+    {
+      "page": "home",
+      "url": "/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "16 OCT 2026 | BERLIN | Zig Zag Jazz Club Berlin, Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "home_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-10-15T10:54:26.644Z"
     }
   ],
   "skipped": []

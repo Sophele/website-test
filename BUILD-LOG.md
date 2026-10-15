@@ -1,6 +1,6 @@
-NEXT: Phase 3 (Sveltia CMS), after merge of feat/sammlungen
-LAST COMMIT: f0a4194 (S25); this commit = S25 follow-up (Action result)
-BRANCH: feat/sammlungen
+NEXT: Phase 3 (Sveltia CMS), after merge of feat/epk
+LAST COMMIT: 078ccf1 (S30); this commit = S30 follow-up (Action result)
+BRANCH: feat/epk
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
 # Build log, Phase 2 "Sammlungen"
@@ -13,17 +13,17 @@ Method as in Phase 1: one step = one commit = one push to `feat/sammlungen`, `gi
 
 ## Phase 2 result
 
-State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run.
+State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after sighting 6). Steps S13 to S25 below, newest last; the S25 follow-up holds the final Action run. Change requests of 15.10. on branch `feat/epk` (S26 EPK page, S27 EPK redirects, S28 news card image focus, S29 Home hero photo, S30 hero = album announcement) follow S25.
 
-**Pages.** A fresh build writes 68 HTML files: 67 `index.html` (8 pages: Home, Music, Tour, Videos, Photos, Press, Contact, Bio; 3 news list pages `/news/`, `/news/page/2/`, `/news/page/3/`; 36 news posts; 20 redirect pages) plus `404.html`. No variants (moved to `reference/variants/` in S24).
+**Pages.** A fresh build writes 68 HTML files: 67 `index.html` (9 pages: Home, Music, Tour, Videos, Photos, Press, Contact, Bio, EPK; 3 news list pages `/news/`, `/news/page/2/`, `/news/page/3/`; 36 news posts; 19 redirect pages) plus `404.html`. No variants (moved to `reference/variants/` in S24). EPK (`/epk/`, hidden: not in nav, not linked, noindex) added 15.10. on Sophie's request (S26, branch `feat/epk`); it replaced the `/epk` redirect page (20 -> 19), so the file count stays 68.
 
-**Collections** (published / files incl. drafts): news 36 / 42 (5 mock-up drafts + `example-draft.md`), videos 20 / 21, photos 10 / 11, press 8 / 9, pages 3 / 4 (bio, contact, press). Every folder keeps an `example-draft.md` (draft, never built).
+**Collections** (published / files incl. drafts): news 36 / 42 (5 mock-up drafts + `example-draft.md`), videos 20 / 21, photos 10 / 11, press 8 / 9, pages 4 / 5 (bio, contact, press, epk; epk added 15.10., S26). Every folder keeps an `example-draft.md` (draft, never built).
 
 **Image pipeline.** 58 sources (36 news heroes, 6 news inline images, 10 photos, 5 covers, plus `news-roadhouse.jpg` of a draft post) -> 152 WebP files, 13 MB, in a fresh build; 148 of them are referenced by pages, the other 4 come from draft posts (see S24 flag). 8 files are above the 300 KB target of S15, all at full source width: seven news heroes at 1280/1500 px (largest `WWhUy-9n-X-1500.webp`, 740 KB, the `power-play-magaine` magazine scan; 704 KB is in the same post) and the unreferenced draft cover at 1600 (440 KB). Photos and covers are all below 300 KB. Not changed (quality fixed by the plan); flag for Phase 4: lower quality or cap the width of news heroes. Build duration: local fresh build (pipeline writes everything) 5.72 s, warm 0.27 s (Phase 1: 0.10 s); GitHub Action `build` job 34 s for the S25 push (whole run 39 s, `npm ci` included, sharp from the prebuilt binary; S24 push: 36 s), see the S25 follow-up.
 
-**Redirects.** `check:redirects`: `103 urls: 43 pages, 19 redirects, 41 deliberate 404, 0 unhandled`; 20 redirect pages in the build (19 from the sitemap + `/store`).
+**Redirects.** `check:redirects`: `103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled` (since S26/S27: `/epk` is a page; `/epk1`, `/epk-uk`, `/epk-france`, `/epk-france-english` point to `/epk/`); 19 redirect pages in the build (18 from the sitemap + `/store`).
 
-**Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, album band below with its own heading); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
+**Design decision** (sighting 4, applied in S24): Home B (photo hero 03 Blackham, since S29 the Running Wild press photo by Al Donati, 15.10.; album band below with its own heading, since S30 merged into the hero, no wordmark); photo heroes on Tour (01 Sorenti), Videos (05 Broeckx), Press (06 Petit-a), Bio (09 Petit-b); Contact, Music, Photos, News unchanged; mobile stacked (3:2 frame with per-photo zoom).
 
 **Tests.** `test:publish` 12 ok, 0 failed. Full screenshot set in `docs/shots/` (9 pages x 4 widths), `scrollWidth == viewport` everywhere.
 
@@ -37,7 +37,8 @@ State after S25 (branch `feat/sammlungen`, PR to `main` opened by the CoS after 
 - Click-to-play videos and the Bandsintown tour list (as Phase 1).
 
 **Flags for Phase 3 (Sveltia CMS):**
-- Config values (plan section 10): one folder collection per `src/content/<name>`, `format: YYYY-MM-DDTHH:mm:ss` for `publish_at` and `date`, `picker_utc: false` (Berlin wall clock, no offset), `media_folder: src/assets/img/uploads`, `pages` as a file collection (bio, contact, press), preview templates.
+- Config values (plan section 10): one folder collection per `src/content/<name>`, `format: YYYY-MM-DDTHH:mm:ss` for `publish_at` and `date`, `picker_utc: false` (Berlin wall clock, no offset), `media_folder: src/assets/img/uploads`, `pages` as a file collection (bio, contact, press, epk), preview templates.
+- EPK (S26): body = album text before the first `## `, then one `## ` section per kit box (markdown widget, keep the `## ` headings); `noindex` and `hidden` are fixed flags, not for editing. Press body is empty now (no widget needed, or hide it).
 - Contact is structured, not prose (CoS correction 1): `contacts` needs a `list` widget with `group`, `territory`, `company`, `person`, `email`, `phone`, `url`, `address`, plus the optional `url_label` and `note` from S19b.
 - Press: optional `title` (CoS correction 2).
 - A new hero photo chosen in the CMS (Press, Bio `hero_image`) gets the default focal point; for a good crop it needs an entry in `src/_data/heroFocus.json` (code, not CMS).
@@ -1306,6 +1307,379 @@ deploy 2026-10-15T09:22:25Z 2026-10-15T09:22:25Z
 `build` job: 34 s (09:21:50 to 09:22:24), whole run 39 s, inside the plan's expectation of 1 to 2 min. `deploy` skipped as designed (not main, `PAGES_ENABLED` not set). Earlier runs on this branch today: S23 28 s, S24 40 s (whole run), all success.
 
 Sighting 6 for Sophie (blocks the PR): all pages in `docs/shots/` (9 pages x 4 widths), green Action above. Then the CoS opens the PR `feat/sammlungen` -> `main`.
+
+## S26 EPK page (hidden), press kit box removed from Press
+
+Change request by Sophie, 15.10., after the merge of Phase 2 (PR #2). Branch `feat/epk` from `main` (caed344).
+
+Previous commit: caed344 `Merge pull request #2 from Sophele/feat/sammlungen`
+Commit: `S26: epk page (hidden), press kit box removed from press`
+
+Files: `src/content/pages/epk.md` (new), `src/_includes/layouts/page-epk.njk` (new partial), `src/_includes/layouts/base.njk` (robots meta when `noindex`), `src/content/pages/pages.11tydata.js` (comment: epk.md, `noindex`, `hidden`), `src/_includes/layouts/page-press.njk` and `src/content/pages/press.md` (press kit box and body removed), `src/_includes/footer.njk` ("Press kit" link removed), `src/_data/redirects.json` (`/epk` entry removed, see deviations), `src/assets/css/site.css` (S26 block at the end), `docs/shots/{epk,press}_{1440,390}.jpg`, `docs/shots/measure.json`.
+
+Source: everything on the page comes from the frozen `reference/live-2026-10-14/epk.html` (Bio paragraphs and key facts are the same text as `bio.md`), except the spelling "Puddefoot" (Sophie 15.10., S25; the live HTML has "Puddlefoot") and the title-row label/lede (UI text).
+
+Content vs template:
+- **Content (body of `epk.md`, editable in the CMS in Phase 3):** the paragraph before the first `## ` heading = album text (live "New Album" block), rendered inside the album block; then one `## ` section per kit box, in this order: Press release (text + mailto "Request materials", subject as live), Press photos (text + Drive hi-res and web), Logo (text + Drive link), Quick links (the seven live links), Biography (three paragraphs + "Read full bio" Google Docs link, which is also the live "Download Bio" button), Key facts (the 8 items, Markdown list as on Bio), Press contacts (four entries, see below).
+- **Template (`page-epk.njk`):** title row (label "For press", H1 "EPK", lede), latest video card (`videoCard("9mBCZkYWZFQ", ...)`, title from the videos entry with that `youtube_id`, meta "Official video, from Running Wild" as on Home), album block (cover via the `image` shortcode at 400/800, reusing existing WebP files; "Running Wild", "9 Oct 2026 (EU) | 30 Oct 2026 (US)", "Provogue Records / Artone Label Group" as live; buttons "Stream the album" / "Buy now" as on Home). The partial splits the rendered body at `<h2`: part 0 goes into the album block, every further part becomes one dark `.press-box` in a 2-column grid (odd last box spans both columns, one column under 860 px). External links get `target="_blank" rel="noopener"` (as on Press), e-mail link texts get `<wbr>` after the `@` (as on Contact; at 390 px the Elephant addresses broke as "co.u / k" without it).
+
+Hidden: `noindex: true` makes `base.njk` write `<meta name="robots" content="noindex, nofollow">` (this page only); `hidden: true` is documented in `pages.11tydata.js`: nav, footer, other pages and the Phase 4 sitemap (any list built from `collections.pages`) must skip it. Not in `nav.json`, not linked from any page.
+
+Footer: the live footer does not link the EPK, so the "Press kit" link (pointed at `/press/`) is **removed**, not redirected to `/epk/`. Pointing it at `/press/` would be misleading now that Press has no press kit box. Footer "Elsewhere" now lists the two stores, Bio, Contact.
+
+Press page: the `.press-box` section is removed from `page-press.njk`; the body of `press.md` is **empty** (front matter only, the partial no longer renders `content`); `seo_description` drops "plus the press kit". Hero, card grid and quote band unchanged.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 74 Wrote 68 files in 0.28 seconds (v3.1.6)
+$ test -f _site/epk/index.html && echo ok
+ok
+$ grep -c 'noindex' _site/epk/index.html
+1
+$ grep -c 'noindex' _site/press/index.html
+0
+$ grep -o 'drive.google.com' _site/press/index.html | wc -l
+       0
+$ grep -o 'drive.google.com' _site/epk/index.html | wc -l
+       3
+$ grep -c 'Puddefoot' _site/epk/index.html
+1
+$ grep -c 'data-video="9mBCZkYWZFQ"' _site/epk/index.html
+1
+$ grep -c '<dt>\|Key facts' _site/epk/index.html
+1
+$ grep -rl '/epk/' _site --include=index.html | grep -v '_site/epk/' | wc -l
+       0
+$ grep -c 'http-equiv="refresh"' _site/epk/index.html
+0
+$ grep -c 'press-box' _site/press/index.html
+0
+$ grep -c 'class="press-box' _site/epk/index.html
+7
+$ grep -c 'Press kit' _site/index.html
+0
+$ grep -o '<meta name="robots"[^>]*>' _site/epk/index.html
+<meta name="robots" content="noindex, nofollow">
+$ grep -rl 'name="robots" content="noindex, nofollow"' _site --include=index.html
+_site/epk/index.html
+$ npm run check:redirects
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run shots -- --pages /epk/,/press/ --widths 1440,390
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| epk | 1440 | 1440 | yes | true | true | - | - |
+| epk | 390 | 390 | yes | true | true | - | - |
+| press | 1440 | 1440 | yes | true | true | - | - |
+| press | 390 | 390 | yes | true | true | - | - |
+```
+
+`grep -c 'class="press-box'` = 7 kit boxes. 68 files written, as before S26: +1 EPK page, -1 `/epk` redirect page.
+
+Looked at `epk_1440.jpg` and `epk_390.jpg` (390 in three crops), plus `press_1440.jpg`:
+- epk 1440: title row; video card left, album block right (cover 200 px, title, dates, label line, album text, two buttons); kit grid 2 columns: Press release | Press photos, Logo | Quick links, Biography | Key facts, Press contacts full width. Gold links on ink, readable. Nothing cut, no overflow.
+- epk 390: one column; video card, album block with the cover at 320 px above the text, buttons side by side; kit boxes stacked; e-mails break after the `@` (fixed in this step, first shot broke them mid-domain). Nothing cut.
+- press 1440: hero, 8 cards, quote band, then directly the newsletter band (both dark, no visible seam); no press kit box.
+
+Deviations:
+- **`/epk` redirect entry removed in S26, not S27.** The redirect page and the EPK page both write `_site/epk/index.html`; Eleventy aborts on a duplicate permalink, so S26 cannot build with the entry. S27 keeps the retargeting of `/epk1`, `/epk-uk`, `/epk-france`, `/epk-france-english`. Hence `check:redirects` already shows 44 pages, 18 redirects here.
+- **Press contacts has four entries:** the live EPK also lists "Mexico, North & South America: Steve Karas, SKH Music" (no e-mail). Kept, because it is on the live page; the brief named three.
+- **Quick links:** the live list has no socials and no store, only Spotify, Apple Music, Amazon Music (all three `https://lnk.to/sarischorr` on live), YouTube / Videos (`/videos/`), Tour dates (`/tour/`), Music (`/music/`), Official website (`/`, live: `https://www.sarischorr.com`). Rendered as live, no socials or store added.
+- **Latest video on live is not a Cool Hand Rider embed:** it is a black-and-white photo (C. Cooper-Alford) linking to `/videos` with "Official Videos / Watch". The card with Cool Hand Rider (9mBCZkYWZFQ) follows the brief.
+- **Not carried over from live:** the hero quote and the three pull quotes (Classic Rock Magazine, Robin Trower, Rock and Blues Muse), the "Singer | Songwriter | Performer" line, and the Press Photos preview image (Christofe Losberger). Not in the brief's section list; easy to add as a `## ` section if wanted.
+- Key facts is a Markdown list with bold labels (as Bio), not a `<dl>`; the verify `<dt>\|Key facts` matches the heading.
+- Label "Latest single · New album" merges the two live blocks (both are Running Wild). Title-row lede "Official electronic press kit: music, photos, logo, biography and press contacts." is my UI text.
+- The footer change touches every page; only epk and press shots were re-taken (brief), the other `docs/shots/*` still show the old footer with "Press kit".
+- `grep -rl 'Press kit' _site` still finds `_site/variants/*` (stale output from Phase 2, nothing in `_site/` is deleted); not in a fresh build.
+
+## S27 EPK redirects updated, sitemap check
+
+Previous commit: 65b1646 `S26: epk page (hidden), press kit box removed from press`
+Commit: `S27: epk redirects updated, sitemap check`
+
+Files: `src/_data/redirects.json` (`/epk1`, `/epk-uk`, `/epk-france`, `/epk-france-english` -> `/epk/`; the `/epk` entry was already removed in S26), `BUILD-LOG.md` ("Phase 2 result": EPK in the page list, pages collection 4 / 5, redirect counts, Phase 3 flag for the EPK body), `README.md` (pages row and folder map name `epk.md`), `src/_includes/layouts/page.njk` (comment only).
+
+Verify (executed):
+
+```
+$ npm run build && npm run check:redirects
+[11ty] Copied 74 Wrote 68 files in 0.29 seconds (v3.1.6)
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ test ! -f _site/epk/index.html || grep -c 'http-equiv="refresh"' _site/epk/index.html
+0
+$ grep -c 'url=https://www.sarischorr.com/epk/' _site/epk-uk/index.html
+1
+$ grep -o 'url=[^"]*' _site/epk1/index.html _site/epk-uk/index.html _site/epk-france/index.html _site/epk-france-english/index.html
+_site/epk1/index.html:url=https://www.sarischorr.com/epk/
+_site/epk-france-english/index.html:url=https://www.sarischorr.com/epk/
+_site/epk-uk/index.html:url=https://www.sarischorr.com/epk/
+_site/epk-france/index.html:url=https://www.sarischorr.com/epk/
+$ grep -c '"/epk"' src/_data/redirects.json
+0
+$ npm run test:publish
+12 ok, 0 failed
+```
+
+Counts: 103 = 44 pages (7 main pages of the sitemap + `/epk` + 36 posts) + 18 redirects + 41 deliberate 404. The sitemap has `/epk` as a URL; since S26 it is a page, so pages 43 -> 44 and redirects 19 -> 18, as the brief expects. The brief's `grep -rl '/epk/' ... | wc -l = 0` (S26) no longer holds after S27: the four redirect pages now link `/epk/` (refresh, canonical, link sentence); they are `noindex` redirect pages, not linked from any page.
+
+Action of the S26 push (executed):
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S26: epk page (hidden), press kit box removed from press	Build and deploy (GitHub Pages)	feat/epk	push	38718516326	32s	2026-10-15T10:11:46Z
+$ gh run view 38718516326 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
+
+Deviations: none beyond S26 (the `/epk` removal moved there).
+
+## S28 News card image focus (default and per-post override)
+
+Change request by Sophie, 15.10. (seen on `/news/` at 1440 px: the first two cards cut the heads off).
+
+Previous commit: a65bf9e `S27: epk redirects updated, sitemap check`
+Commit: `S28: news card image focus (default and per-post override)`
+
+Files: `src/assets/css/site.css` (`.news-card > img { object-position: 50% 30%; }` after the S22 news rules), `src/_includes/macros.njk` (`newsCard`: inline `style="object-position: ..."` on the card image when `image_position` is set), `src/_includes/layouts/news.njk` (same on the post hero image), `src/content/news/news.11tydata.js` (field documented as a Phase 3 CMS field: string, optional), `README.md` (Content section: `image_position`), `src/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md` (`image_position: "50% 15%"`), `src/content/news/sari-sells-out-london.md` (`image_position: "50% 0%"`), `docs/shots/news_{1440,390}.jpg`, `docs/shots/measure.json`.
+
+Generic: default for every card = `50% 30%` (was the browser default `50% 50%`); any post can override with `image_position` (CSS `object-position` syntax, x then y). The override is written only when set; the inline style goes on the `<img>` from `imageHtml` (string replace of the first `<img `).
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 74 Wrote 68 files in 0.28 seconds (v3.1.6)
+$ grep -c 'object-position' _site/news/index.html
+2
+$ grep -o '<img style="object-position[^"]*"' _site/news/index.html
+<img style="object-position: 50% 15%"
+<img style="object-position: 50% 0%"
+$ grep -c 'object-position' _site/index.html
+2
+$ grep -o '<img style="object-position[^"]*"' _site/news/sari-sells-out-london/index.html _site/news/joyful-sky-in-concert-dvd-amp-blu-ray/index.html
+_site/news/joyful-sky-in-concert-dvd-amp-blu-ray/index.html:<img style="object-position: 50% 15%"
+_site/news/sari-sells-out-london/index.html:<img style="object-position: 50% 0%"
+$ grep -c '&lt;img' _site/news/index.html
+0
+$ grep -c '.news-card > img { object-position: 50% 30%; }' src/assets/css/site.css
+1
+$ grep -rl 'image_position' src/content/news
+src/content/news/joyful-sky-in-concert-dvd-amp-blu-ray.md
+src/content/news/sari-sells-out-london.md
+src/content/news/news.11tydata.js
+$ grep -c 'object-position' _site/news/page/2/index.html
+0
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run check:redirects
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ npm run shots -- --pages /news/ --widths 1440,390
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+```
+
+`object-position` count on `/news/` = 2 (the two overrides; the default lives in the CSS file). Home also shows both posts among its three news cards, so `_site/index.html` has the same 2.
+
+Looked at `news_1440.jpg` and `news_390.jpg` (top crops and the full 1440 page):
+- 1440, Joyful Sky (left): Robin Trower's head, hair and mouth fully inside the frame; the DVD title lettering at the very top (top line of the cover) is cut, the "ROBIN TROWER / featuring SARI SCHORR" lines are in.
+- 1440, Sari Sells Out London (right): at `50% 0%` Sari's head is fully inside, hair top touches the upper edge, face and mic clear. 0% is enough, no better value needed. The image is upscaled (273 px source, S24/S25 flag) and looks soft, unchanged by this step.
+- 390: both heads fully inside, same picture.
+- Other cards: no face cut by the new default seen on page 1 at 1440 (the crops move up a little; text-only covers like "BURN" and "#1 Blues Album" still read).
+
+Action of the S27 push (executed):
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S27: epk redirects updated, sitemap check	Build and deploy (GitHub Pages)	feat/epk	push	38718688079	32s	2026-10-15T10:13:11Z
+$ gh run view 38718688079 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
+
+Deviations and notes:
+- **First build escaped the overridden card images** (`&lt;img style=...` as text): in `{{ a if cond else b | safe }}` the `safe` filter binds only to `b`. Fixed with parentheses around the whole conditional; `grep -c '&lt;img'` = 0 above.
+- The post hero (`.post-hero img`) is not cropped (`width: auto`, `max-height: 75vh`, no `object-fit`), so the inline `object-position` there has no visible effect today; it is written as asked, ready for a cropped hero.
+- Home shots not re-taken in this step (S29 re-shoots Home at all widths).
+
+## S29 Home hero uses the Running Wild press photo
+
+Change request by Sophie, 15.10.
+
+Previous commit: 1df0b50 `S28: news card image focus (default and per-post override)`
+Commit: `S29: home hero uses the Running Wild press photo`
+
+Files: `src/assets/img/running-wild-press-2026.jpg` (new, plain copy of the JPEG the CoS prepared from Sari's promo material "261129_Sari-Schorr_Press_1920x1080", 1920x1080, 684 KB), `src/index.njk` (`heroImage` = the new file, `heroAlt` = "Sari Schorr, Running Wild press photo. Photo: Al Donati"), `src/_data/heroFocus.json` (new entry, first line), `scripts/shots.mjs` (options `--css` and `--suffix` for comparison shots), `README.md` (image note), `BUILD-LOG.md`, `docs/shots/home_{1440,1050,780,390}.jpg`, `docs/shots/home_1440_bw.jpg` (comparison only), `docs/shots/measure.json`.
+
+Image note: `running-wild-press-2026.jpg`: Al Donati, press photo, hero only. No photos collection entry (not a live photo, must not appear on the Photos page), so the alt text is set in `index.njk`; `hero-style.njk` reads the focal point from `heroFocus.json` by path as before. `03-alford-blackham.jpg` stays in the repo and on the Photos page.
+
+Focal point: `{ "desktop": "35% 30%", "mobile": "35% 35%", "zoom": 1.5 }`. Face at about 35% x / 30-40% y of the source. Mobile 3:2 frame at 390 px with zoom 1.5 around 35% 35%: face large and fully inside, only the top of the hair touches the frame edge.
+
+Text placement: **kept bottom-left with the existing gradient** (option 1, no CSS change). At 1440, 1050 and 780 the text block (wordmark, label, H1, buttons) sits below and left of the face, over the dark hair, the left arm and the lower vest; the existing bottom gradient (72% to 95% ink) already darkens the vest enough for white text, so no stronger gradient was needed. Option 2 (text right over the sky with a gradient from the right) was not taken: the bright sky is the only open area of the photo, a dark gradient over it would turn it grey, and it would break the shared hero layout of Home B. Side effect seen: the existing top part of the gradient (55% ink at the top) dims the bright sky to grey; the photo reads moodier than the source. If Sophie wants the brighter look, lowering the first stop for `.hero-home-b::after` is a one-line change (not done, not asked).
+
+Colour is the default. B&W comparison only: `docs/shots/home_1440_bw.jpg`, taken with the new shots option `--css '.hero-home-b img.hero-photo-bg { filter: grayscale(1); }' --suffix _bw` (style injected into the page for the shot, nothing in the build changes; with `--suffix` the script does not write `measure.json`). To switch to B&W permanently: add `.hero-home-b img.hero-photo-bg { filter: grayscale(1); }` to the additions block of `src/assets/css/site.css`.
+
+Verify (executed):
+
+```
+$ cp <scratch>/hero/running-wild-press-2026.jpg src/assets/img/running-wild-press-2026.jpg
+$ npm run build
+[11ty] Copied 75 Wrote 68 files in 0.28 seconds (v3.1.6)
+$ grep -c 'running-wild-press-2026' _site/index.html
+0
+$ grep -o 'alt="Sari Schorr, Running Wild press photo[^"]*"' _site/index.html
+alt="Sari Schorr, Running Wild press photo. Photo: Al Donati"
+$ grep -c 'alford-blackham' _site/index.html
+0
+$ grep -o 'style="--focus[^"]*"' _site/index.html
+style="--focus: 35% 30%; --focus-m: 35% 35%; --zoom-m: 1.5"
+$ ls _site/assets/img/opt/EziwslQfkG*
+_site/assets/img/opt/EziwslQfkG-1600.webp
+_site/assets/img/opt/EziwslQfkG-400.webp
+_site/assets/img/opt/EziwslQfkG-800.webp
+$ grep -c 'EziwslQfkG' _site/index.html
+1
+$ test -f _site/assets/img/running-wild-press-2026.jpg && echo passthrough-copy
+passthrough-copy
+$ grep -c 'Blackham' _site/photos/index.html _site/index.html
+_site/photos/index.html:2
+_site/index.html:0
+$ npx @11ty/eleventy --output=<scratch>/site-s29
+[11ty] Copied 75 Wrote 68 files in 5.80 seconds (85.3ms each, v3.1.6)
+$ ls <scratch>/site-s29/assets/img/opt/*.webp | wc -l
+     155
+$ ls <scratch>/site-s29/assets/img/opt/EziwslQfkG*  | wc -l
+       3
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run check:redirects
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ npm run shots -- --pages /
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+$ npm run shots -- --pages / --widths 1440 --suffix _bw --css '.hero-home-b img.hero-photo-bg { filter: grayscale(1); }'
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+```
+
+Looked at `home_1440.jpg`, `home_390.jpg` (and `home_1050.jpg`, `home_780.jpg`, `home_1440_bw.jpg`), top of each:
+- 1440: face fully visible, upper third centre-left; wordmark starts below the chin level, left of the face; H1 and buttons over the vest/arm, readable. No overflow.
+- 1050 and 780: same arrangement; the wordmark comes closest to the face (left of the chin, over hair), does not touch it.
+- 390: 3:2 frame zoomed 1.5, face fully in and large, hair top at the frame edge; text below on ink. No overflow.
+- 1440 B&W: same crop in grayscale; reads like the old Blackham hero in tone.
+- The album band below shows the cover, which uses a photo from the same shoot; on Home the two now look alike (same person, same vest). Seen, not changed.
+
+Action of the S28 push (executed):
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S28: news card image focus (default and per-post override)	Build and deploy (GitHub Pages)	feat/epk	push	38718884243	43s	2026-10-15T10:14:49Z
+$ gh run view 38718884243 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
+
+Deviations and plan errors:
+- **Brief verify `grep -c 'running-wild-press-2026' _site/index.html` >= 1 cannot hold:** the image pipeline writes hashed WebP names (`EziwslQfkG-{400,800,1600}.webp`), the source file name does not appear in the HTML. Checked instead: the alt text (Al Donati), `grep -c 'EziwslQfkG'` = 1 line (the `<img>` with its srcset), the three new WebP files exist only since S29 (fresh build 152 -> 155), and the hero focus style carries the new entry.
+- `grep -c 'alford-blackham' _site/index.html` = 0 holds trivially for the same reason (hashed names); `Blackham` (alt text) = 0 on Home, 2 on Photos (the photo still shows there).
+- The source JPEG is also passthrough-copied to `_site/assets/img/` (as every image under `src/assets/img/`); not referenced.
+- `scripts/shots.mjs` options `--css` and `--suffix` are my addition (the brief allowed a shots option).
+
+### S29 follow-up: Action run
+
+Log-only commit (as S25 follow-up). Run of the S29 push (e35fa01), executed:
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S29: home hero uses the Running Wild press photo	Build and deploy (GitHub Pages)	feat/epk	push	38719174190	31s	2026-10-15T10:17:14Z
+$ gh run view 38719174190 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
+
+Image pipeline after S29: 155 WebP files in a fresh build (Phase 2 result: 152; +3 for the new Home hero, 59 sources).
+
+## S30 Home hero without wordmark, album announcement merged into hero
+
+Change request by Sophie, 15.10. (after looking at localhost).
+
+Previous commit: 22af93a `S29 follow-up: action result in build log`
+Commit: `S30: home hero without wordmark, album announcement merged into hero`
+
+Files: `src/index.njk` (wordmark `<img class="hero-photo-wordmark">` removed from the hero; hero text block now: label "New album", H1 "Running Wild", `.hero-meta` "Out now in Europe · 30 October 2026 in the USA", `.hero-credit` "Provogue Records / Artone Label Group", buttons Stream the album / Buy now / Explore the album with the old links; album band `<section class="band album-band" id="album">` with the cover removed), `src/assets/css/site.css` (`.hero-meta span { white-space: nowrap; }`: at 390 the meta line broke inside "in the / USA", now it breaks at the dot), `docs/shots/home_{1440,1050,780,390}.jpg`, `docs/shots/measure.json`.
+
+The cover stays on Music (and on the EPK page); video, press, news bands on Home unchanged. `.hero-meta` and `.hero-credit` already had on-ink colours from the Phase 1 album hero, so no new rules apart from the nowrap. Selectors: wordmark class `hero-photo-wordmark`, band selector `id="album"` / `.album-band`. No link in `src/` pointed to `#album`. Left in `site.css` unused: `.hero-photo-wordmark`, `.album-band*`, `.hero-album-grid` (the last is also used by nothing else now); harmless, removable in Phase 4. `docs/shots/home_1440_bw.jpg` kept as is (photo treatment comparison from S29, old layout with wordmark).
+
+`reference/variants/home-b.njk` not changed: it is the frozen sighting-4 variant (old photo, wordmark, album band with cover and its own markup), not trivially the same markup.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 75 Wrote 68 files in 0.22 seconds (v3.1.6)
+$ grep -c 'hero-photo-wordmark' _site/index.html
+0
+$ grep -n 'logo-white.png' _site/index.html | cut -c1-90
+219:          <img src="/assets/img/logo-white.png" alt="Sari Schorr" width="650" height="
+$ grep -c 'Out now in Europe' _site/index.html
+1
+$ grep -c 'id="album"' _site/index.html
+0
+$ grep -c 'album-band' _site/index.html
+0
+$ grep -c 'Explore the album' _site/index.html
+1
+$ grep -c 'Stream the album' _site/index.html
+1
+$ grep -c 'Provogue Records / Artone Label Group' _site/index.html
+1
+$ grep -rl '#album' src _site --include='*.njk' --include='*.md' --include='*.json' --include=index.html | wc -l
+       0
+$ npx @11ty/eleventy --output=<scratch>/site-s30
+[11ty] Copied 75 Wrote 68 files in 3.85 seconds (56.7ms each, v3.1.6)
+$ ls <scratch>/site-s30/assets/img/opt/*.webp | wc -l
+     155
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run check:redirects
+103 urls: 44 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+$ npm run shots -- --pages /
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| home | 1440 | 1440 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 16 OCT 2026 \| BERLIN \| Zig Zag Jazz Club Berlin, Germany \| TICKETS | - |
+```
+
+`logo-white.png` = 1: the footer wordmark (line 219), not the hero. WebP count unchanged at 155 (the cover's 400/800 files are still used by the EPK page).
+
+Looked at `home_1440.jpg`, `home_780.jpg`, `home_390.jpg` (top crops):
+- 1440: no wordmark; text block starts with "New album" below the chin line, left of the face; H1, meta, label line and buttons over hair, vest and arm. Face fully free, text readable. Directly below the hero comes "On tour".
+- 780: the block is taller relative to the hero but the label still sits below the chin, left of the face; no min-height or gradient change needed.
+- 390: stacked, photo on top, text on ink below; meta line on two lines, breaking after the dot. No overflow.
+
+Deviations: none in content. The nowrap rule is my addition (see Files).
+
+### S30 follow-up: Action run
+
+Log-only commit. Run of the S30 push (078ccf1), executed:
+
+```
+$ gh run list --branch feat/epk --limit 1
+completed	success	S30: home hero without wordmark, album announcement merged into hero	Build and deploy (GitHub Pages)	feat/epk	push	38723609583	32s	2026-10-15T10:54:50Z
+$ gh run view 38723609583 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+```
 
 ---
 
