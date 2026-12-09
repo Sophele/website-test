@@ -11,6 +11,12 @@ const byDesc = (key) => (a, b) => instant(key(b)) - instant(key(a));
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
 
+  // Sveltia CMS (Phase 3): src/admin/index.html + config.yml are copied as they
+  // are to /admin/. Ignored as templates, otherwise Eleventy would also render
+  // index.html through Nunjucks and write it a second time.
+  eleventyConfig.ignores.add("src/admin/**");
+  eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
+
   // Responsive WebP images (lib/images.js).
   // Direct use:         {% image "/assets/img/x.jpg", "alt", sizes, class, loading, widths %}
   // For a macro:        {% set img = "/assets/img/x.jpg" | imageHtml("alt", sizes) %}{{ card(img) }}

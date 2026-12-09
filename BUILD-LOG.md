@@ -1,7 +1,7 @@
-NEXT: S31 (sveltia admin page, config, passthrough)
-LAST COMMIT: beb4b26 (S31a part 1, rename only); this commit = S31a part 2
+NEXT: S32 (example drafts to reference, admin smoke test)
+LAST COMMIT: 205d78a (S31a part 2); this commit = S31
 BRANCH: feat/cms
-SVELTIA: 0.273.1 (pinned in S31)
+SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -71,6 +71,53 @@ $ grep -rn -i 'berlin' lib eleventy.config.js src/_includes scripts | grep -v 'w
 ```
 
 Not in this step (later steps, as the plan says): Sveltia `input_timezone: America/New_York` + `output_utc: false` (S31 config), How-to "Times are New York time" (S35). Cron `23 * * * *` UTC is unchanged; it runs at xx:23 in New York in both EST and EDT (whole-hour offsets).
+
+## S31 Admin page, config, passthrough
+
+Previous commit: 205d78a `S31a part 2: lib/tz.js edits, siteDate filter, new york test matrix, two page publish_at values`
+Commit: `S31: sveltia admin page and config (pinned 0.273.1), passthrough`
+
+Files: `src/admin/index.html` (new: noindex, title "Sari Schorr CMS", Sveltia 0.273.1 from unpkg, jsDelivr fallback as a comment, `CMS.registerCustomPage` for the how-to), `src/admin/config.yml` (new, see below), `eleventy.config.js` (`ignores.add("src/admin/**")`, passthrough `src/admin` -> `admin`), `src/assets/img/uploads/.gitkeep` (new, media folder).
+
+Config = bauplan section 3 with these changes:
+- **New York instead of Berlin** (NACHTRAG 0): every datetime field has `input_timezone: America/New_York`, `output_utc: false`, `format: 'YYYY-MM-DDTHH:mm:ss'`; hints say "New York time".
+- **No YAML anchor.** The plan's `_berlin_datetime: &berlin` + `<<: *berlin` is written out per field instead (seven fields). Reason: `<<` merge keys are a YAML 1.1 feature, Sveltia parses YAML 1.2, and an unknown top-level key would be one more thing for its validator; writing it out removes both risks for four extra lines per field.
+- **Pages collection: six files, not four**, re-derived from the current `src/content/pages/*.md`: `bio`, `behind-the-songs` (new: `label`, `lede`, `songs_heading`, list `songs[]` with `track`, `title`, `text`, body = intro), `contact`, `press`, `epk`, `epk-maximum-booking` (new: `hero_image` + objects `hero`, `lead_quote`, `album` (with list `links`), `live`, `booking` + lists `stats`, `videos`, `press_quotes`, `press_features`, `photos` + `photos_download_label`/`_url`; no body, the file has none). All booking EPK fields are required (the partial prints every one without a condition); its sections are `collapsed: true` so the form opens short.
+- **Hidden flags:** `draft` and `publish_at` are `widget: hidden` on all six pages; `noindex` and `hidden` are `widget: hidden` on both EPKs. `publish_at` defaults of the two new pages = their current value `2026-12-09T06:00:00` (S31a); a hidden field keeps the existing value anyway.
+- Entry collections (news, videos, photos, press) field for field as in the plan; checked against the keys used in the current files (news: title, slug, date, publish_at, draft, teaser, image, image_alt, image_position, external_link, tags; videos: title, youtube_id, date, kind, description, featured, draft, publish_at; photos: title, image, alt, credit, set, download_ok, draft, publish_at, `year` in no file yet; press: title, quote, source, author, url, date, featured_home, draft, publish_at). No field without a template reader was added.
+
+Verify (executed). The plan's syntax check prints `c.collections.length`, which now counts the `divider` entry too (6); the check below counts named collections:
+
+```
+$ node -e 'import("js-yaml").then(y=>{const fs=require("fs");const c=y.default.load(fs.readFileSync("src/admin/config.yml","utf8"));const cols=c.collections.filter(x=>x.name);console.log(cols.length, cols.map(x=>x.name).join(","));console.log("pages files:", c.collections.find(x=>x.name==="pages").files.map(f=>f.name).join(","))})'
+5 news,videos,photos,press,pages
+pages files: bio,behind-the-songs,contact,press,epk,epk-maximum-booking
+$ npm run build
+[11ty] Copied 82 Wrote 70 files in 0.26 seconds (v3.1.6)
+$ cmp src/admin/index.html _site/admin/index.html && echo same
+same
+$ cmp src/admin/config.yml _site/admin/config.yml && echo same
+same
+$ grep -c 'unpkg.com/@sveltia/cms@' _site/admin/index.html
+1
+$ curl -sI https://unpkg.com/@sveltia/cms@0.273.1/dist/sveltia-cms.js | head -1
+HTTP/2 200
+$ npx @11ty/eleventy --output=<scratch>/s31
+[11ty] Copied 82 Wrote 70 files in 4.23 seconds (60.4ms each, v3.1.6)
+$ find <scratch>/s31 -name index.html | wc -l
+      70
+$ find <scratch>/s31 -name '*.html' | wc -l
+      71
+$ ls -a <scratch>/s31/admin <scratch>/s31/assets/img/uploads
+<scratch>/s31/admin: . .. config.yml index.html
+<scratch>/s31/assets/img/uploads: . .. .gitkeep
+$ node scripts/check-redirects.mjs <scratch>/s31
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run test:publish
+12 ok, 0 failed
+```
+
+Counts: the plan expected `68` index files (67 + admin) on the October main; current main has 69 index files + `404.html` (C2 booking EPK, C5 Behind the Songs, C6 redirect page), so 69 + admin = 70 index files, 71 HTML files. "Copied 82" = 79 + `admin/index.html` + `admin/config.yml` + `uploads/.gitkeep`. Pre-check with the S32 smoke script (committed in S32): the sign-in screen renders with the logo and "Work with Local Repository", no configuration error.
 
 ---
 
