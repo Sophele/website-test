@@ -1,5 +1,5 @@
 NEXT: finish "Content sync 2026-12, follow-up" (C4 contact phone, C5 Behind the Songs), then PR, then Phase 3 (Sveltia CMS)
-LAST COMMIT: d47eb12 (merge of PR #4); this commit = C3 (/maximum-booking 404)
+LAST COMMIT: 47b36ea (C3); this commit = C4 (contact phone)
 BRANCH: feat/content-sync-2026-12-b
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -1859,6 +1859,37 @@ $ grep -n maximum-booking src/_data/redirects.json
 ```
 
 Page count 69 -> 68 (the `/maximum-booking/` redirect page is gone from a fresh build). Redirects 18 -> 17, deliberate 404 41 -> 42. No page changed visibly, so no shots. Needs live sighting: on GitHub Pages `/maximum-booking` must show our 404 page (Phase 5, with the domain).
+
+## C4 Contact: phone for MAXIMUM Booking (Germany)
+
+Previous commit: 47b36ea `C3: /maximum-booking is a plain 404, no redirect`
+Commit: `C4: contact, phone for maximum booking`
+
+Files: `src/content/pages/contact.md` (MAXIMUM Booking entry gets `phone: "+49 (0) 177 642 4221"`), `docs/shots/content-sync/contact_{1440,390}.jpg`, `docs/shots/content-sync/measure.json`.
+
+Source: the live booking EPK `/epk-maximum-booking` (`+49 177 642 4221`, `tel:+491776424221`); live Contact has no number for MAXIMUM Booking. Format as the other agencies on the page: country code, `(0)`, spaced groups like Midnight Mango `+44 (0) 1458 210 400`. The template already strips `(0)` and spaces for the `tel:` link, so no template change.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/f4
+[11ty] Copied 79 Wrote 68 files in 6.29 seconds (92.5ms each, v3.1.6)
+$ find <scratch>/f4 -name '*.html' | wc -l
+      68
+$ grep -o 'href="tel:[^"]*">[^<]*' <scratch>/f4/contact/index.html
+href="tel:+441458210400">+44 (0) 1458 210 400
+href="tel:+491776424221">+49 (0) 177 642 4221
+href="tel:+46733707607">+46 (0)733707607
+$ node scripts/check-redirects.mjs <scratch>/f4
+104 urls: 45 pages, 17 redirects, 42 deliberate 404, 0 unhandled
+$ npm run shots -- --pages /contact/ --widths 1440,390 --out docs/shots/content-sync
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+```
+
+Rendered card, verbatim from the built HTML: `<div class="contact-territory">Germany</div> <div class="contact-company">MAXIMUM Booking</div> <div class="contact-person">Jeff Aug</div> <div class="contact-detail"><a href="mailto:info@maximumbooking.com">info@<wbr>maximumbooking.com</a></div> <div class="contact-detail"><a href="tel:+491776424221">+49 (0) 177 642 4221</a></div> <div class="contact-detail">Weidachstr. 13</div> ...`
+
+Page count unchanged (68). Looked at `contact_1440.jpg` and `contact_390.jpg` (booking crops): the Germany card shows Jeff Aug, e-mail, the phone underlined like Midnight Mango's, then the address; the card grows by one line, neighbours unchanged, no overflow at 390.
 
 ---
 

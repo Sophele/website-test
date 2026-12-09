@@ -40,6 +40,7 @@ contacts:
     company: "MAXIMUM Booking"
     person: "Jeff Aug"
     email: "info@maximumbooking.com"
+    phone: "+49 (0) 177 642 4221"
     address: |
       Weidachstr. 13
       87541 Bad Hindelang
