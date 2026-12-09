@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { RenderPlugin } from "@11ty/eleventy";
 import { toInstant, formatSite, SITE_TZ } from "./lib/tz.js";
 import { imageShortcode } from "./lib/images.js";
 
@@ -17,6 +18,9 @@ export default function (eleventyConfig) {
   // index.html through Nunjucks and write it a second time.
   eleventyConfig.ignores.add("src/admin/**");
   eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
+  // RenderPlugin (ships with Eleventy): src/admin-how-to.njk renders
+  // docs/HOW-TO.md into /admin/how-to/ with {% renderFile %}.
+  eleventyConfig.addPlugin(RenderPlugin);
 
   // Responsive WebP images (lib/images.js).
   // Direct use:         {% image "/assets/img/x.jpg", "alt", sizes, class, loading, widths %}

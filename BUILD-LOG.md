@@ -1,5 +1,5 @@
-NEXT: S35 (how-to page and cms custom page); open: sighting 7 (Sophie, blocks only S40)
-LAST COMMIT: 34c6ec3 (S33); this commit = S34
+NEXT: S36 (build summary in the workflow, scheduled-publish test); open: sighting 7 (Sophie, blocks only S40)
+LAST COMMIT: cb8519e (S34); this commit = S35
 BRANCH: feat/cms
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -467,6 +467,53 @@ $ npm run shots -- --pages /news/ --widths 1440,390
 Counts: 30 archive items = 36 published posts minus 6 cards. Six year headings (2023, 2022, 2020, 2019, 2018, 2017; no post dated 2021 or 2024 among positions 7 to 36), inside the plan's 6 to 8. Index files 70 -> 68 (the two list pages `/news/page/2/`, `/news/page/3/` are gone; plan: 68 - 2 on the October numbers). `_site/news/page/` still holds the old pages because `_site` is never cleaned; the scratch build is the proof. Home unchanged (3 press + 3 news cards).
 
 Looked at `docs/shots/news_1440.jpg` (crop from 1500 px: last card row, "ARCHIVE" heading with gold rule, gold year labels, date column 110 px, titles) and `news_390.jpg` (archive part: one column, long titles such as "Robin Trower Recruits Sari Schorr For 'Joyful Sky'" wrap below their date, from the existing `flex-wrap` rule; `scrollWidth` 390).
+
+## S35 How-to page and CMS custom page
+
+Previous commit: cb8519e `S34: news page with six cards and a year archive, pagination removed`
+Commit: `S35: how-to page for sari (docs/HOW-TO.md, built at /admin/how-to/), cms custom page link`
+
+Files: `docs/HOW-TO.md` (new, English, nine sections in the plan's order), `src/admin-how-to.njk` (new: `layouts/base.njk`, `permalink: /admin/how-to/`, `noindex: true`, `eleventyExcludeFromCollections: true`, title row "For Sari / How to update the site", body `{% renderFile "./docs/HOW-TO.md" %}` in `.prose`), `eleventy.config.js` (`import { RenderPlugin } from "@11ty/eleventy"`, `addPlugin(RenderPlugin)`; no new package), `docs/shots/admin-how-to_{1440,390}.jpg`, `docs/shots/measure.json`. The toolbar button (`registerCustomPage`) and the collection description links exist since S31.
+
+Content changes against the plan text: "Publish at ... Berlin time" is "Times are New York time, wherever you are when you type them" (NACHTRAG 0); section 6 is "The fixed pages" and names six pages (Bio, Behind the Songs, Contact, Press, EPK, Booking EPK), both EPKs stay hidden, a new hero photo on Bio, Press or Booking EPK needs a focal point from Sophie.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 82 Wrote 69 files in 0.20 seconds (v3.1.6)
+$ test -f _site/admin/how-to/index.html && echo ok
+ok
+$ grep -c 'noindex, nofollow' _site/admin/how-to/index.html
+1
+$ grep -c '<h2' _site/admin/how-to/index.html
+9
+$ grep -c 'New York time' _site/admin/how-to/index.html
+1
+$ grep -c 'how-to' _site/index.html _site/news/index.html
+_site/index.html:0
+_site/news/index.html:0
+$ grep -c -- '—' docs/HOW-TO.md
+0
+$ npx @11ty/eleventy --output=<scratch>/s35
+[11ty] Copied 82 Wrote 69 files in 3.24 seconds (46.9ms each, v3.1.6)
+$ find <scratch>/s35 -name index.html | wc -l
+      69
+$ grep -rl 'admin/how-to' <scratch>/s35
+<scratch>/s35/admin/index.html
+<scratch>/s35/admin/config.yml
+$ node scripts/check-redirects.mjs <scratch>/s35
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run admin:smoke
+smoke ok
+$ npm run shots -- --pages /admin/how-to/ --widths 1440,390
+| admin-how-to | 1440 | 1440 | yes | true | true | - | - |
+| admin-how-to | 390 | 390 | yes | true | true | - | - |
+```
+
+Index files 68 -> 69 (+ `/admin/how-to/`). The only files that point to the page are the two admin files. Looked at `admin-how-to_1440.jpg` (top 1800 px): site header, title row, prose column 72ch with the nine headings, numbered list for the news post, no overflow. The empty lede of the title row leaves only the usual band padding.
+
+Needs live sighting: the toolbar help button opening `/admin/how-to/` in a new tab after login (S33 local-mode screenshot `docs/shots/cms/pages_list.jpg` shows the help icon in the toolbar; the click itself is in the sighting 7 checklist, step 5).
 
 ---
 

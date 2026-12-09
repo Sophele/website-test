@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-09T13:42:22.772Z",
+  "measuredAt": "2026-12-09T13:43:19.868Z",
   "results": [
     {
       "page": "news-joyful-sky-in-concert-dvd-amp-blu-ray",
@@ -904,6 +904,44 @@
       "file": "news_390.jpg",
       "notes": [],
       "measuredAt": "2026-12-09T13:42:22.772Z"
+    },
+    {
+      "page": "admin-how-to",
+      "url": "/admin/how-to/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "admin-how-to_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-09T13:43:19.868Z"
+    },
+    {
+      "page": "admin-how-to",
+      "url": "/admin/how-to/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "admin-how-to_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-09T13:43:19.868Z"
     }
   ],
   "skipped": []

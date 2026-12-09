@@ -1,0 +1,21 @@
+---
+layout: layouts/base.njk
+title: How to update the site
+permalink: /admin/how-to/
+noindex: true
+eleventyExcludeFromCollections: true
+---
+{#- Help page for Sari (Phase 3, S35). Source: docs/HOW-TO.md (edit it there).
+    Linked only from the CMS (toolbar button via CMS.registerCustomPage in
+    src/admin/index.html, and the description of each collection); not in the
+    nav, not in any collection, noindex. -#}
+{% from "macros.njk" import titleRow %}
+{{ titleRow("For Sari", "How to update the site", "") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose">
+      {% renderFile "./docs/HOW-TO.md" %}
+    </div>
+  </div>
+</section>
