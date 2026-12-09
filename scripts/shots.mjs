@@ -128,7 +128,7 @@ async function measurePage(browser, url, width) {
   });
   if (lazyMissing) notes.push(`${lazyMissing} image(s) not loaded`);
 
-  const m = await page.evaluate(() => {
+  const m = await page.evaluate(([headFamily, bodyFamily]) => {
     const row = document.querySelector(".tour-row, .tour-strip-row");
     const state = document.querySelector(".tour-error, .tour-empty, .tour-loading");
     let tour = null;
@@ -142,14 +142,16 @@ async function measurePage(browser, url, width) {
     }
     return {
       scrollWidth: document.documentElement.scrollWidth,
-      baskerville700: document.fonts.check('700 40px "Libre Baskerville"'),
-      inter400: document.fonts.check('400 16px "Inter"'),
+      // Font families of the chosen pair (Design settings, D5), read from the
+      // built tokens.css. Keys keep their old names so measure.json stays comparable.
+      baskerville700: document.fonts.check(`700 40px "${headFamily}"`),
+      inter400: document.fonts.check(`400 16px "${bodyFamily}"`),
       firstTourRow: tour,
       fontFacesLoaded: Array.from(document.fonts)
         .filter((f) => f.status === "loaded")
         .map((f) => `${f.family.replace(/"/g, "")} ${f.weight} ${f.style}`),
     };
-  });
+  }, FAMILIES);
 
   const file = `${slugFor(url)}_${width}${args.suffix || ""}.jpg`;
   await page.screenshot({ path: path.join(OUT, file), fullPage: true, type: "jpeg", quality: 70 });
@@ -157,8 +159,13 @@ async function measurePage(browser, url, width) {
   return { page: slugFor(url), url, width, viewport: width, ...m, widthOk: m.scrollWidth === width, file, notes };
 }
 
+// Heading and text font of the built site (tokens.css: --font-head, --font-body).
+let FAMILIES = ["Libre Baskerville", "Inter"];
+
 async function main() {
   await mkdir(OUT, { recursive: true });
+  const tokens = await readFile(path.join(SITE, "assets", "css", "tokens.css"), "utf8");
+  FAMILIES = ["head", "body"].map((r) => tokens.match(new RegExp(`--font-${r}:\\s*"([^"]+)"`))[1]);
   const urls = await pageList();
   const server = await startServer();
   const browser = await chromium.launch();
@@ -199,7 +206,7 @@ async function main() {
   const lines = [
     `measured ${measuredAt}`,
     "",
-    "| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |",
+    `| page | width | scrollWidth | ok | ${FAMILIES[0]} 700 | ${FAMILIES[1]} 400 | first tour row | notes |`,
     "|---|---|---|---|---|---|---|---|",
     ...results.map(
       (r) =>

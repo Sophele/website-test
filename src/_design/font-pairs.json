@@ -23,5 +23,106 @@
         { "weight": 600, "style": "normal", "file": "inter-latin-600-normal.woff2" }
       ]
     }
+  },
+  {
+    "key": "vintage",
+    "label": "Vintage: Fraunces + Inter",
+    "comment": "Fraunces 400/700/400 italic, Inter 400/500/600.",
+    "head": {
+      "family": "Fraunces",
+      "fallback": "Georgia, \"Times New Roman\", serif",
+      "license": "LICENSE-fraunces.txt",
+      "faces": [
+        { "weight": 400, "style": "normal", "file": "fraunces-latin-400-normal.woff2" },
+        { "weight": 700, "style": "normal", "file": "fraunces-latin-700-normal.woff2" },
+        { "weight": 400, "style": "italic", "file": "fraunces-latin-400-italic.woff2" }
+      ]
+    },
+    "body": {
+      "family": "Inter",
+      "fallback": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Arial, sans-serif",
+      "license": "LICENSE-inter.txt",
+      "faces": [
+        { "weight": 400, "style": "normal", "file": "inter-latin-400-normal.woff2" },
+        { "weight": 500, "style": "normal", "file": "inter-latin-500-normal.woff2" },
+        { "weight": 600, "style": "normal", "file": "inter-latin-600-normal.woff2" }
+      ]
+    }
+  },
+  {
+    "key": "poster",
+    "label": "Poster: Barlow Condensed + Barlow",
+    "comment": "Barlow Condensed 400/700/400 italic (size-adjust 115%), Barlow 400/500/600.",
+    "head": {
+      "family": "Barlow Condensed",
+      "fallback": "\"Arial Narrow\", Arial, sans-serif",
+      "license": "LICENSE-barlow-condensed.txt",
+      "sizeAdjust": "115%",
+      "faces": [
+        { "weight": 400, "style": "normal", "file": "barlow-condensed-latin-400-normal.woff2" },
+        { "weight": 700, "style": "normal", "file": "barlow-condensed-latin-700-normal.woff2" },
+        { "weight": 400, "style": "italic", "file": "barlow-condensed-latin-400-italic.woff2" }
+      ]
+    },
+    "body": {
+      "family": "Barlow",
+      "fallback": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Arial, sans-serif",
+      "license": "LICENSE-barlow.txt",
+      "faces": [
+        { "weight": 400, "style": "normal", "file": "barlow-latin-400-normal.woff2" },
+        { "weight": 500, "style": "normal", "file": "barlow-latin-500-normal.woff2" },
+        { "weight": 600, "style": "normal", "file": "barlow-latin-600-normal.woff2" }
+      ]
+    }
+  },
+  {
+    "key": "editorial",
+    "label": "Editorial: Playfair Display + Source Sans 3",
+    "comment": "Playfair Display 400/700/400 italic, Source Sans 3 400/500/600.",
+    "head": {
+      "family": "Playfair Display",
+      "fallback": "Georgia, \"Times New Roman\", serif",
+      "license": "LICENSE-playfair-display.txt",
+      "faces": [
+        { "weight": 400, "style": "normal", "file": "playfair-display-latin-400-normal.woff2" },
+        { "weight": 700, "style": "normal", "file": "playfair-display-latin-700-normal.woff2" },
+        { "weight": 400, "style": "italic", "file": "playfair-display-latin-400-italic.woff2" }
+      ]
+    },
+    "body": {
+      "family": "Source Sans 3",
+      "fallback": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Arial, sans-serif",
+      "license": "LICENSE-source-sans-3.txt",
+      "faces": [
+        { "weight": 400, "style": "normal", "file": "source-sans-3-latin-400-normal.woff2" },
+        { "weight": 500, "style": "normal", "file": "source-sans-3-latin-500-normal.woff2" },
+        { "weight": 600, "style": "normal", "file": "source-sans-3-latin-600-normal.woff2" }
+      ]
+    }
+  },
+  {
+    "key": "slab",
+    "label": "Slab: Zilla Slab + Work Sans",
+    "comment": "Zilla Slab 400/700/400 italic, Work Sans 400/500/600.",
+    "head": {
+      "family": "Zilla Slab",
+      "fallback": "Rockwell, Georgia, serif",
+      "license": "LICENSE-zilla-slab.txt",
+      "faces": [
+        { "weight": 400, "style": "normal", "file": "zilla-slab-latin-400-normal.woff2" },
+        { "weight": 700, "style": "normal", "file": "zilla-slab-latin-700-normal.woff2" },
+        { "weight": 400, "style": "italic", "file": "zilla-slab-latin-400-italic.woff2" }
+      ]
+    },
+    "body": {
+      "family": "Work Sans",
+      "fallback": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Arial, sans-serif",
+      "license": "LICENSE-work-sans.txt",
+      "faces": [
+        { "weight": 400, "style": "normal", "file": "work-sans-latin-400-normal.woff2" },
+        { "weight": 500, "style": "normal", "file": "work-sans-latin-500-normal.woff2" },
+        { "weight": 600, "style": "normal", "file": "work-sans-latin-600-normal.woff2" }
+      ]
+    }
   }
 ]

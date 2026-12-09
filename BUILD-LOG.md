@@ -1,5 +1,5 @@
-NEXT: D5 (font pairs); then D6 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D3 (muted #696e73); this commit = D4 (check:design, Design check step in the workflow, contrast gate in the build)
+NEXT: D6 (home page sections); then D7 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D4 (check:design, deploy block); this commit = D5 (five font pairs)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -273,6 +273,121 @@ rc=0
 ```
 
 Action results (green run on the branch, red run on `test/design-fail`) are logged under D5, because they exist only after this push.
+
+## D5 Font pairs
+
+Files: 21 woff2 and 7 `LICENSE-*.txt` in `src/assets/fonts/` (Fraunces, Barlow Condensed, Playfair Display, Zilla Slab: 400, 700, 400 italic; Barlow, Source Sans 3, Work Sans: 400, 500, 600; Inter was there), `src/assets/fonts/SOURCES.md` (new: package, version, file, SHA-256 of every new file; fetched with `npm pack @fontsource/<name>@<version>` into `<scratch>/fontpkgs`, `"license": "OFL-1.1"` in every `package.json`), `src/_design/font-pairs.json` (four more pairs; `sizeAdjust: 115%` on Barlow Condensed), `scripts/shots.mjs` (heading and text family read from the built `tokens.css`; the measure.json keys `baskerville700`/`inter400` keep their names so old and new rows stay comparable), `lib/design.js` (also checks the licence file of the chosen pair), `eleventy.config.js` (`ignores.add("src/assets/fonts/SOURCES.md")`: without it Eleventy rendered SOURCES.md as a page `/assets/fonts/SOURCES/index.html`, found by the diff below), `scripts/design-shots.mjs` (`--matrix` now lets external requests through so Bandsintown dates and YouTube thumbnails show in the shots people look at; `--offline` blocks them; `--compare` always blocks), `.github/workflows/pages.yml` (D4 follow-up: the whole check output stays in the log, only the plain English block from "DESIGN CHECK FAILED" on goes into the Summary tab, so the FAIL lines do not run together as one Markdown paragraph there). No new npm package; `package.json` dependencies and `fonts:copy` unchanged.
+
+```
+$ ls src/assets/fonts/*.woff2 | wc -l
+      27
+$ npx @11ty/eleventy --output=<scratch>/d5c --quiet
+[11ty] Copied 111 Wrote 73 files in 3.09 seconds (42.3ms each, v3.1.6)
+$ diff -rq <scratch>/d4 <scratch>/d5c | wc -l
+      29
+$ diff -rq <scratch>/d4 <scratch>/d5c | grep -vc '^Only in <scratch>/d5c/assets/fonts'
+0
+$ diff -rq <scratch>/d4 <scratch>/d5c | grep -c woff2
+21
+$ diff -rq <scratch>/d4 <scratch>/d5c | grep -v woff2
+Only in <scratch>/d5c/assets/fonts: LICENSE-barlow-condensed.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-barlow.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-fraunces.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-playfair-display.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-source-sans-3.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-work-sans.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-zilla-slab.txt
+Only in <scratch>/d5c/assets/fonts: SOURCES.md
+$ npm run -s check:design | tail -1
+design ok
+$ node scripts/design-shots.mjs --matrix fonts --out docs/shots/design-settings/fonts --scratch <scratch>/mx
+ok   classic / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   classic / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   classic /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   classic /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   classic /music/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   classic /music/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   vintage / 1440: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   vintage / 390: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   vintage /news/ 1440: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   vintage /news/ 390: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   vintage /music/ 1440: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   vintage /music/ 390: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   poster / 1440: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 1440
+ok   poster / 390: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 390
+ok   poster /news/ 1440: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 1440
+ok   poster /news/ 390: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 390
+ok   poster /music/ 1440: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 1440
+ok   poster /music/ 390: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 390
+ok   editorial / 1440: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 1440
+ok   editorial / 390: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 390
+ok   editorial /news/ 1440: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 1440
+ok   editorial /news/ 390: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 390
+ok   editorial /music/ 1440: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 1440
+ok   editorial /music/ 390: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 390
+ok   slab / 1440: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 1440
+ok   slab / 390: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 390
+ok   slab /news/ 1440: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 1440
+ok   slab /news/ 390: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 390
+ok   slab /music/ 1440: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 1440
+ok   slab /music/ 390: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 390
+matrix fonts ok: docs/shots/design-settings/fonts
+```
+
+Menu row with every pair (`<scratch>/navprobe.mjs`, built matrix sites, 8 items today; the 9-item, 52-character measurement is D7):
+
+```
+site-fonts-classic 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-classic 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+site-fonts-vintage 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-vintage 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+site-fonts-poster 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-poster 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+site-fonts-editorial 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-editorial 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+site-fonts-slab 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-slab 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+```
+
+Looked at: Home 1440 (top 1500 px) and Home 390 (top 2400 px) of all five pairs side by side. Every pair shows its own heading font in the hero title, section titles, city names and card titles; the body font in teasers, buttons and labels. Vintage (Fraunces) is closest to today; Poster (Barlow Condensed, with size-adjust 115%) has the strongest poster look and the narrowest titles, on 390 the tour title breaks into two lines cleanly; Editorial (Playfair) shows lining figures in "2026" and "14 APR 2027" thanks to `lining-nums`; Slab is solid. In Poster and Editorial the small caps labels and buttons come out a bit smaller, because Barlow and Source Sans 3 run narrower than Inter at the same size. No overflow (scrollWidth = viewport in all 30 shots). Shots: `docs/shots/design-settings/fonts/<pair>/{home,news,music}_{1440,390}.jpg`. Screens are Chromium at 1x: needs live sighting on a real iPhone and a Retina screen (plan section 10, item 3).
+
+### D4 Action results (after the D4 push)
+
+```
+$ gh run view 48336140477 --json jobs --jq '.jobs[] | "\(.name): \(.conclusion)"'      (push of D4 on feat/design-settings)
+build: success
+deploy: skipped
+$ gh run view 48336140477 --log | grep -c 'design ok'
+1
+$ git switch -c test/design-fail && (text -> #c8c8c8) && git commit && git push -u origin test/design-fail && git switch feat/design-settings
+$ gh workflow run pages.yml --ref test/design-fail
+https://github.com/Sophele/sarischorr-site/actions/runs/48336196871
+$ gh run view 48336196871 --json jobs --jq '.jobs[] | "\(.name): \(.conclusion)"'
+build: failure
+deploy: skipped
+$ gh run view 48336196871 --json jobs --jq '.jobs[] | select(.name=="build") | .steps[] | "\(.name): \(.conclusion)"'
+Set up job: success
+Run actions/checkout@v5: success
+Run actions/setup-node@v5: success
+Run npm ci: success
+Design check: failure
+Run npm run build: skipped
+Build summary: skipped
+Run actions/upload-pages-artifact@v4: skipped
+Post Run actions/setup-node@v5: skipped
+Post Run actions/checkout@v5: success
+Complete job: success
+$ gh run view 48336196871 --log      (Design check step, after the command echo)
+FAIL A1  #c8c8c8 on #f6f1e7: 1.49 (min 4.5) body text, headings, menu
+FAIL A2  #c8c8c8 on #fbf8f2: 1.58 (min 4.5) text on cards
+
+DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+...
+Until this is fixed, new posts will not appear on the site either.
+##[error]Process completed with exit code 1.
+```
+
+`test/design-fail` (one commit on top of D4, Text `#c8c8c8`, message "TEST ONLY, do not merge") stays on GitHub until Sophie deletes it. `feat/**` push runs only; the branch name keeps it out of push runs. Whether GitHub sends the "Run failed" email to the account that saved is not visible from here: needs live sighting (plan 5.4, item 1). The Summary tab rendering also needs a live look (the CLI does not show it).
 
 # CMS logo
 

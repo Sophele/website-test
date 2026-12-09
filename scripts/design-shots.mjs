@@ -16,8 +16,9 @@
 //     scrollWidth. The repo's own design.json is never touched.
 //     --pages /a/,/b/ overrides the page list; --widths 1440,390 the widths.
 //
-// Every request that does not go to the local server is aborted (Bandsintown,
-// YouTube thumbnails), so the shots are repeatable without network.
+// --compare aborts every request that does not go to the local server
+// (Bandsintown, YouTube thumbnails), so the shots are repeatable. --matrix
+// lets them through (shots for people to look at), unless --offline is given.
 
 import http from "node:http";
 import { readFile, stat, mkdir, writeFile, readdir, symlink, cp } from "node:fs/promises";
@@ -36,7 +37,7 @@ const { values: args, positionals } = parseArgs({
   options: {
     compare: { type: "boolean" }, matrix: { type: "string" }, out: { type: "string" },
     scratch: { type: "string" }, keep: { type: "string" }, pages: { type: "string" },
-    widths: { type: "string" },
+    widths: { type: "string" }, offline: { type: "boolean" },
   },
 });
 
@@ -77,9 +78,11 @@ function serve(dir, port) {
 const slug = (url) => url.replace(/^\/|\/$/g, "").replace(/\//g, "-") || "home";
 
 // Open a page, wait for the tour widget state, lazy images and fonts.
-async function open(browser, base, url, width) {
+// offline (always in --compare, in --matrix only with --offline): every
+// request that does not go to the local server is aborted.
+async function open(browser, base, url, width, offline = true) {
   const ctx = await browser.newContext({ viewport: { width, height: heightFor(width) } });
-  await ctx.route("**/*", (route) =>
+  if (offline) await ctx.route("**/*", (route) =>
     new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort());
   const page = await ctx.newPage();
   await page.goto(`${base}${url}`, { waitUntil: "networkidle" });
@@ -214,7 +217,7 @@ async function matrix(kind) {
       try {
         for (const url of pages) {
           for (const width of WIDTHS) {
-            const { ctx, page } = await open(browser, "http://127.0.0.1:8753", url, width);
+            const { ctx, page } = await open(browser, "http://127.0.0.1:8753", url, width, !!args.offline);
             const m = await page.evaluate(([h, b]) => ({
               head: document.fonts.check(`700 40px "${h}"`) &&
                 Array.from(document.fonts).some((f) => f.family.replace(/"/g, "") === h && f.status === "loaded"),

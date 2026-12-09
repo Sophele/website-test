@@ -12,6 +12,9 @@ const byDesc = (key) => (a, b) => instant(key(b)) - instant(key(a));
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
+  // Font provenance (Design settings, D5): copied as a plain file next to the
+  // fonts and licences, not rendered as a page.
+  eleventyConfig.ignores.add("src/assets/fonts/SOURCES.md");
 
   // Sveltia CMS (Phase 3): src/admin/index.html + config.yml are copied as they
   // are to /admin/. Ignored as templates, otherwise Eleventy would also render

@@ -37,7 +37,8 @@ jobs:
           if npm run -s check:design > design-check.txt 2>&1; then
             cat design-check.txt
           else
-            grep -v '^ok ' design-check.txt | tee -a "$GITHUB_STEP_SUMMARY"
+            cat design-check.txt
+            sed -n '/^DESIGN CHECK FAILED/,$p' design-check.txt | tee -a "$GITHUB_STEP_SUMMARY" > /dev/null
             exit 1
           fi
       - run: npm run build
