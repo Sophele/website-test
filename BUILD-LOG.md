@@ -1,5 +1,5 @@
-NEXT: S32 (example drafts to reference, admin smoke test)
-LAST COMMIT: 205d78a (S31a part 2); this commit = S31
+NEXT: S33 (local mode: file format, sighting 7)
+LAST COMMIT: ea028f5 (S32 part 1, renames only); this commit = S32 part 2
 BRANCH: feat/cms
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -118,6 +118,76 @@ $ npm run test:publish
 ```
 
 Counts: the plan expected `68` index files (67 + admin) on the October main; current main has 69 index files + `404.html` (C2 booking EPK, C5 Behind the Songs, C6 redirect page), so 69 + admin = 70 index files, 71 HTML files. "Copied 82" = 79 + `admin/index.html` + `admin/config.yml` + `uploads/.gitkeep`. Pre-check with the S32 smoke script (committed in S32): the sign-in screen renders with the logo and "Work with Local Repository", no configuration error.
+
+## S32 Example drafts to reference, admin smoke test
+
+Previous commit: f2f0506 `S31: sveltia admin page and config (pinned 0.273.1), passthrough`
+Commits: `ea028f5 S32: example drafts moved to reference, admin smoke test` (only the five `git mv` renames) and `S32 part 2: ...` (smoke script, package.json, this log). Same slip as in S31a: the `git add` named the old paths of the moved files, git aborted the whole add, and the commit took only what was already staged. Pushed before I saw it; no force push. From S33 on, `git add ... && git commit`, so a failing add stops the commit.
+
+Files: `src/content/{news,videos,photos,press,pages}/example-draft.md` -> `reference/example-drafts/<name>.md` (`git mv`, nothing deleted), `scripts/admin-smoke.mjs` (new), `package.json` (script `admin:smoke`). The README sentence "Each folder has an example-draft.md" stays until S40 as the plan says (S40 rewrites that paragraph).
+
+`admin:smoke` serves `_site` on 127.0.0.1:8732 (pattern of `shots.mjs`, plus `.yml` as `text/yaml`), opens `/admin/` in Playwright Chromium and fails on: "Work with Local Repository" not visible; any line on screen with error/invalid/unsupported/must be/could not; any console error or warning or page error, except requests to `api.github.com` and Sveltia's "A new version (x) is available" notice (we pin on purpose); any `widget:` in the config that is not one of Sveltia's 20 built-in widgets. Options `--config <file>` (serve a scratch config instead, for negative tests) and `--shot <file>`.
+
+**Finding from the negative test, and why check 4 exists.** The plan's negative case (one field `widget: nonsense`) did NOT turn the browser check red: Sveltia 0.273.1 validates field options before login, but accepts unknown widget names there (custom widgets can be registered later). So a browser-only smoke test misses a widget typo. Added a static check: the script loads the config with js-yaml (a direct dependency of `@11ty/eleventy` 3.1.6, version 4.3.2; not added to `package.json`) and compares every `widget:` with the built-in list taken from the 0.273.1 bundle. Two more negative cases show that the browser part does see real configuration errors.
+
+Verify (executed):
+
+```
+$ ls src/content/*/example-draft.md 2>/dev/null | wc -l
+       0
+$ ls reference/example-drafts/*.md | wc -l
+       5
+$ npx @11ty/eleventy --output=<scratch>/s32
+[11ty] Copied 82 Wrote 70 files in 4.26 seconds (60.9ms each, v3.1.6)
+$ find <scratch>/s32 -name '*.html' | wc -l
+      71
+$ npm run build
+[11ty] Copied 82 Wrote 70 files in 0.21 seconds (v3.1.6)
+$ npm run admin:smoke
+smoke ok
+
+--- negative 1 (plan): kind field widget: select -> nonsense (scratch copy, not committed)
+$ diff src/admin/config.yml <scratch>/config-broken.yml
+123c123
+<       - { name: kind, label: Kind, widget: select, options: [Official, Live, Interview], default: Official }
+---
+>       - { name: kind, label: Kind, widget: nonsense, options: [Official, Live, Interview], default: Official }
+$ node scripts/admin-smoke.mjs --config <scratch>/config-broken.yml   (browser checks only, before check 4 existed)
+smoke ok
+exit 0
+$ node scripts/admin-smoke.mjs --config <scratch>/config-broken.yml   (with check 4)
+config: unknown widget "nonsense" at collections[1].fields[3] (field "kind")
+exit 1
+
+--- negative 2: input_timezone of the news publish_at field -> Mars/Base (sed replaced it in all five datetime fields that end with that line)
+$ node scripts/admin-smoke.mjs --config <scratch>/cfg-tz.yml
+console error: ⁨News post⁩ collection, `⁨publish_at⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: ⁨News post⁩ collection, `⁨date⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: ⁨Video⁩ collection, `⁨publish_at⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: ⁨Photo⁩ collection, `⁨publish_at⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: ⁨Press quote⁩ collection, `⁨publish_at⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: Error: Errors found in configuration
+sign-in screen: "Work with Local Repository" not visible
+on screen: There are errors in the CMS configuration. Please solve the issues and try again.
+on screen: ⁨News post⁩ collection, ⁨publish_at⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+on screen: ⁨News post⁩ collection, ⁨date⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+on screen: ⁨Video⁩ collection, ⁨publish_at⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+on screen: ⁨Photo⁩ collection, ⁨publish_at⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+on screen: ⁨Press quote⁩ collection, ⁨publish_at⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+exit 1
+
+--- negative 3: backend name github -> nonsense-backend
+$ node scripts/admin-smoke.mjs --config <scratch>/cfg-be.yml
+console error: The `⁨backend.name⁩` option must be one of these values: ⁨`github`, `gitlab`, `gitea`, `forgejo`, or `test-repo`⁩.
+console error: Custom backends are <a href="https://sveltiacms.app/docs/migration/netlify-decap-cms#compatibility" target="_blank" rel="noopener noreferrer">not supported</a> in Sveltia CMS. Use one of the <a href="https://sveltiacms.app/docs/backends#supported-backends" target="_blank" rel="noopener noreferrer">supported backends</a> instead.
+console error: Error: Errors found in configuration
+sign-in screen: "Work with Local Repository" not visible
+on screen: There are errors in the CMS configuration. Please solve the issues and try again.
+on screen: The ⁨backend.name⁩ option must be one of these values: ⁨github, gitlab, gitea, forgejo, or test-repo⁩.
+exit 1
+```
+
+Page count unchanged (71 HTML files): the example drafts never built. `docs` and `reference/` are outside the Eleventy input `src`.
 
 ---
 
