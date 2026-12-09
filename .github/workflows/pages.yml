@@ -28,6 +28,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Phase 3, S36: list the built news pages in the run summary, so a
+      # scheduled post can be checked without Pages (gh run view, or the
+      # Summary tab of the run).
+      - name: Build summary
+        run: |
+          echo "### Build $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
+          echo "news pages: $(ls -d _site/news/*/ | wc -l)" >> "$GITHUB_STEP_SUMMARY"
+          ls -d _site/news/*/ | sed 's#^_site##' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
