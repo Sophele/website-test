@@ -1,5 +1,5 @@
-NEXT: S36 (build summary in the workflow, scheduled-publish test); open: sighting 7 (Sophie, blocks only S40)
-LAST COMMIT: cb8519e (S34); this commit = S35
+NEXT: S37 (Paket B: accounts with Sari, see bauplan section 2); open: sighting 7 (Sophie, blocks only S40)
+LAST COMMIT: cbe8552 (S36 follow-up, tee); this commit = S36 part 3 (imageHtml fix, test post to draft, log)
 BRANCH: feat/cms
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -514,6 +514,154 @@ $ npm run shots -- --pages /admin/how-to/ --widths 1440,390
 Index files 68 -> 69 (+ `/admin/how-to/`). The only files that point to the page are the two admin files. Looked at `admin-how-to_1440.jpg` (top 1800 px): site header, title row, prose column 72ch with the nine headings, numbered list for the news post, no overflow. The empty lede of the title row leaves only the usual band padding.
 
 Needs live sighting: the toolbar help button opening `/admin/how-to/` in a new tab after login (S33 local-mode screenshot `docs/shots/cms/pages_list.jpg` shows the help icon in the toolbar; the click itself is in the sighting 7 checklist, step 5).
+
+## S36 Build summary, scheduled publishing tested without Pages
+
+Previous commit: 24af36d `S35: how-to page for sari (docs/HOW-TO.md, built at /admin/how-to/), cms custom page link`
+Commits: `a6aca5a S36: build summary in the workflow, scheduled-publish test post`, `cbe8552 S36 follow-up: build summary also in the job log (tee), readable with gh run view --log`, and `S36 part 3: ...` (imageHtml fix for posts without an image, test post back to draft, this log).
+
+Files: `.github/workflows/pages.yml` (job `build`, after `npm run build`: step "Build summary"; nothing else changed, the `PAGES_ENABLED` gate stays), `src/content/news/test-scheduled-publish.md` (new: `title: "Test: scheduled publishing"`, `draft: false`, `date: "2026-12-09T08:44:00"` = New York time of writing, `publish_at: "2026-12-09T11:00:00"` = New York now + 2 h rounded up to the full hour = 16:00Z, the plan's teaser, one sentence body).
+
+**Change against the plan: the summary also goes to the job log.** The plan reads the summary with `gh api .../check-runs/<job-id> --jq '.output.summary'`; for the first run (48315593466) that returned an empty string, so an agent cannot read the summary from the terminal. The step now writes the same lines with `tee -a "$GITHUB_STEP_SUMMARY"`, so they are in the Summary tab and in `gh run view <id> --log`.
+
+**How to read the count.** `ls -d _site/news/*/` also lists `news/tag/` (four redirect pages of old Squarespace tag URLs, Phase 2). So 36 posts = `news pages: 37`, and the plan's expected 36 -> 37 reads 37 -> 38 here. The decisive line is whether `/news/test-scheduled-publish/` is in the list.
+
+Verify session 1 (executed, 09.12. 13:44 to 13:47Z, i.e. before 16:00Z):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/s36
+[11ty] Copied 82 Wrote 69 files in 3.20 seconds (46.4ms each, v3.1.6)
+$ test ! -d <scratch>/s36/news/test-scheduled-publish && echo ok
+ok
+$ ls -d <scratch>/s36/news/*/ | wc -l
+      37
+$ gh run list --branch feat/cms --limit 1      (push of a6aca5a)
+completed	success	S36: build summary in the workflow, scheduled-publish test post	Build and deploy (GitHub Pages)	feat/cms	push	48315593466	49s	2026-12-09T13:44:06Z
+$ gh run view 48315593466 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+$ gh api repos/Sophele/sarischorr-site/check-runs/148344165953 --jq '.output.summary'
+(empty)
+$ gh run view 48315859366 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'      (push of cbe8552)
+build: success
+deploy: skipped
+$ gh run view 48315859366 --log | grep 'Build summary'     (summary lines, timestamps cut)
+### Build 2026-12-09T13:45:54Z
+news pages: 37
+/news/0ofndubzz4iwmz00pr99stldv9pojl/
+/news/1-billboard-blues-chart/
+/news/500-miles-to-end-cancer/
+/news/burn1/
+/news/democracy/
+/news/fireworks-magazine/
+/news/freedom-tour-2023/
+/news/happy-juneteenth/
+/news/harmony-in-the-arctic-circle/
+/news/ill-be-moving-on/
+/news/international-artist-of-the-year-n4gh2/
+/news/jazzwax-interview/
+/news/joyful-sky-concert/
+/news/joyful-sky-in-concert-dvd-amp-blu-ray/
+/news/joyful-sky-in-concert/
+/news/joyful-sky/
+/news/kiefer-sutherland-tour/
+/news/kiefer-sutherland/
+/news/never-say-never/
+/news/on-tour-with-walter-trout/
+/news/power-play-magaine/
+/news/recording-never-say-never/
+/news/rnr-magazine/
+/news/robin-trower-collaboration/
+/news/robin-trower-recruits-sari-schorr-for-joyful-sky/
+/news/robintrower-sarischorr-joyful-sky/
+/news/sari-chases-dreams-on-back-to-la/
+/news/sari-sells-out-london/
+/news/sari-sells-out-shows-across-europe/
+/news/skytar-wins-in-storytelling-7r4j8/
+/news/staying-positive/
+/news/supporting-robin-trower/
+/news/tag/
+/news/the-distance/
+/news/time-for-change/
+/news/time-to-unite/
+/news/tour-postponed-due-to-covid-19/
+```
+
+No `/news/test-scheduled-publish/` in the list: the Action (runner clock UTC) leaves the post out before its New York publish time, as the local build does.
+
+**Session 2, changed on the coordinator's instruction.** The plan's session 2 is a `workflow_dispatch` run after `publish_at`, about two hours later. A background job was waiting for 16:01Z to dispatch it. The coordinator asked to stop waiting and prove the rule with a local build with a faked clock, so I stopped the job; no dispatch run was made. The hourly `schedule` trigger never runs on `feat/cms` anyway (GitHub runs `schedule` only on the default branch). Harness: a preload module that pins "now" (`new Date()` with no arguments and `Date.now()`) to `FAKE_NOW` and keeps the real `Date` otherwise (a `Proxy`, so `instanceof Date` and js-yaml dates are untouched), then the normal Eleventy CLI with `--output`. Not committed (scratch):
+
+```
+// <scratch>/fakeclock.mjs, used as: FAKE_NOW=<iso> node --import <scratch>/fakeclock.mjs node_modules/@11ty/eleventy/cmd.cjs --output=<dir>
+const fixed = Date.parse(process.env.FAKE_NOW);
+const Real = Date;
+globalThis.Date = new Proxy(Real, {
+  construct: (t, a, nt) => (a.length ? Reflect.construct(t, a, nt) : new Real(fixed)),
+  get: (t, p) => (p === "now" ? () => fixed : Reflect.get(t, p)),
+});
+```
+
+**Bug found by this test, fixed here.** The first run at 16:00:00Z failed:
+
+```
+[11ty] Problem writing Eleventy templates:
+[11ty] 1. Having trouble rendering njk template ./src/index.njk (via TemplateContentRenderError)
+[11ty]   TypeError: Cannot read properties of undefined (reading 'startsWith') (via Template render error)
+[11ty]     at Context.imageShortcode (file:///Users/sophieguenster/Projects/sarischorr-site/lib/images.js:18:20)
+```
+
+Cause: the test post has no image, and once it is published it is the newest post on Home and /news/. Both templates write `post.data.image | imageHtml(...) if post.data.image else ""`, but Nunjucks runs async filters before it evaluates the inline `if`, so `imageHtml` gets `undefined`. Every published post so far has an image (`grep -L '^image:'` on the published posts finds only the test post), which is why this never showed. The CMS makes Image optional, so **Sari's first post without a photo would have turned the build red** and frozen the site. Fix in `eleventy.config.js`: the `imageHtml` filter returns `""` when `src` is empty. No template changed.
+
+Verify session 2 (executed, 09.12. about 15:35Z, the real clock still before 16:00Z):
+
+```
+$ FAKE_NOW=2026-12-09T15:59:59Z node --import <scratch>/fakeclock.mjs node_modules/@11ty/eleventy/cmd.cjs --output=<scratch>/s36-fix-155959 --quiet
+[11ty] Copied 82 Wrote 69 files in 3.22 seconds (46.7ms each, v3.1.6)
+2026-12-09T15:59:59Z: 70 html, news dirs 37, test post: absent, on /news/: 0, on Home: 0
+$ FAKE_NOW=2026-12-09T16:00:00Z node --import <scratch>/fakeclock.mjs node_modules/@11ty/eleventy/cmd.cjs --output=<scratch>/s36-fix-160000 --quiet
+[11ty] Copied 82 Wrote 70 files in 3.14 seconds (44.9ms each, v3.1.6)
+2026-12-09T16:00:00Z: 71 html, news dirs 38, test post: BUILT, on /news/: 1, on Home: 1
+$ diff -rq <scratch>/s36-fix-155959 <scratch>/s36-fix-160000 | grep -v /assets/
+Files <scratch>/s36-fix-155959/index.html and <scratch>/s36-fix-160000/index.html differ
+Files <scratch>/s36-fix-155959/news/index.html and <scratch>/s36-fix-160000/news/index.html differ
+Only in <scratch>/s36-fix-160000/news: test-scheduled-publish
+$ diff -rq <scratch>/s36 <scratch>/s36-fix-155959 | grep -v /assets/ | wc -l      (before vs after the fix, same clock side)
+0
+```
+
+The rule holds at the exact second: one second before `publish_at` (11:00 New York = 16:00Z) the post is nowhere; at `publish_at` it has its page, is on /news/ and on Home (news dirs 37 -> 38, i.e. 36 -> 37 posts). The fix changes nothing in a build where every post has an image.
+
+Test post back to draft (`draft: true`; Sophie deletes it later in the CMS or with `git rm`, not the agent):
+
+```
+$ head -4 src/content/news/test-scheduled-publish.md
+---
+title: "Test: scheduled publishing"
+draft: true
+date: "2026-12-09T08:44:00"
+$ FAKE_NOW=2026-12-09T16:00:00Z node --import <scratch>/fakeclock.mjs node_modules/@11ty/eleventy/cmd.cjs --output=<scratch>/s36-draft --quiet
+[11ty] Copied 82 Wrote 69 files in 3.21 seconds (46.5ms each, v3.1.6)
+$ test ! -d <scratch>/s36-draft/news/test-scheduled-publish && echo "draft at 16:00Z: absent"
+draft at 16:00Z: absent
+$ npm run build
+[11ty] Copied 82 Wrote 69 files in 0.18 seconds (v3.1.6)
+$ npm run test:publish
+12 ok, 0 failed
+$ node scripts/check-redirects.mjs <scratch>/s36-draft
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run admin:smoke
+smoke ok
+```
+
+What this proves: the build applies the New York publish rule to the second, with the clock as the only input; the Action applies the same code (session 1: absent before the time on a UTC runner). What stays open: **needs live sighting after merge to main**: the hourly `schedule` run (only on the default branch and with `PAGES_ENABLED=true`, Phase 5) picks up a scheduled post at the next xx:23 (bauplan section 4, T7). The `workflow_dispatch` run after the publish time (plan session 2) was not made; it would add nothing the faked-clock build does not show, but anyone can run it: `gh workflow run pages.yml --ref feat/cms` with a post whose `publish_at` is in the past and `draft: false`.
+
+## Phase 3 Paket A result
+
+Branch `feat/cms`, S31a to S36 done. Sveltia 0.273.1 under `/admin/`, config with five collections (pages: six files incl. Behind the Songs and Booking EPK), New York wall clock everywhere (lib, config, how-to). Fresh build (`<scratch>/s36-draft`): 69 `index.html` + `404.html` = 70 HTML files. Against main (69 `index.html`): - 2 news list pages (S34), + `/admin/` (S31, passthrough), + `/admin/how-to/` (S35). Checks green: `test:publish` 12 ok, `check:redirects` 0 unhandled, `admin:smoke` ok, `admin:local` (lists, editors, saves) ok. Screenshots `docs/shots/cms/`, `docs/shots/news_*`, `docs/shots/admin-how-to_*`.
+
+Needs live sighting: (1) sighting 7, Sophie in Chrome on the real folder (checklist in S33); (2) the how-to toolbar button after a real login; (3) HEIC upload from an iPhone (S39); (4) the hourly cron on main (Phase 5, T7).
+
+Remaining (not Paket A): Paket B, S37 to S39 with Sari (accounts, OAuth app in her GitHub, Cloudflare Worker `sveltia-cms-auth` in her Cloudflare, `ALLOWED_DOMAINS`, `base_url` in the config, login from localhost, her first session on a test host). Paket C, S40: `branch: main`, README section "Editing (CMS)" (incl. replacing the "example-draft.md" sentence), Phase 3 result, PR merge by Sophie. Sophie deletes the test post `test-scheduled-publish.md` (draft) when she wants.
 
 ---
 

@@ -32,6 +32,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addAsyncShortcode("image", imageShortcode);
   eleventyConfig.addNunjucksAsyncFilter("imageHtml", function (src, ...args) {
     const cb = args.pop();
+    // No image (e.g. a news post saved in the CMS without one): empty HTML.
+    // Needed because Nunjucks runs async filters before an inline
+    // `... if post.data.image` guard is evaluated (found in S36).
+    if (!src) return cb(null, "");
     imageShortcode.call(this, src, ...args).then((html) => cb(null, html), cb);
   });
 
