@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import TurndownService from "turndown";
-import { berlinWallClock } from "../lib/berlin.js";
+import { siteWallClock } from "../lib/tz.js";
 
 const SITE = "https://www.sarischorr.com";
 const UA = { "User-Agent": "Mozilla/5.0" };
@@ -273,7 +273,7 @@ let heroes = 0;
 let inline = 0;
 for (const it of selected) {
   const slug = it.urlId;
-  const date = berlinWallClock(it.publishOn);
+  const date = siteWallClock(it.publishOn);
   const heroUrl = it.assetUrl ? it.assetUrl.split("?")[0] : "";
   const heroName = heroUrl ? fileName(heroUrl) : "";
   const { html, images } = preClean(it.body, slug, heroName);

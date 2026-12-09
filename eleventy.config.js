@@ -1,7 +1,7 @@
-import { toInstant, formatBerlin } from "./lib/berlin.js";
+import { toInstant, formatSite } from "./lib/tz.js";
 import { imageShortcode } from "./lib/images.js";
 
-// Sort key for front matter dates (Berlin wall clock rule, lib/berlin.js).
+// Sort key for front matter dates (site wall clock rule, lib/tz.js).
 const instant = (v) => {
   const t = toInstant(v);
   return Number.isNaN(t) ? 0 : t;
@@ -32,10 +32,10 @@ export default function (eleventyConfig) {
     (Array.isArray(list) ? list : []).filter((i) => i && at(i, key) === value)
   );
 
-  // "31 May 2024" from a front matter date or page.date, as Berlin wall clock.
-  eleventyConfig.addFilter("berlinDate", (value, style = "date") => {
+  // "31 May 2024" from a front matter date or page.date, as New York wall clock (SITE_TZ).
+  eleventyConfig.addFilter("siteDate", (value, style = "date") => {
     const t = toInstant(value);
-    return Number.isNaN(t) ? "" : formatBerlin(t, style);
+    return Number.isNaN(t) ? "" : formatSite(t, style);
   });
 
   // Collections news, videos, photos, press, pages come from the `tags` in the

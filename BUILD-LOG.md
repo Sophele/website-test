@@ -1,7 +1,78 @@
-NEXT: CoS review of PR feat/content-sync-2026-12-b (C3 to C6), then Phase 3 (Sveltia CMS)
-LAST COMMIT: 1d52c0c (C5); this commit = C6 (/maximum-booking -> booking EPK)
-BRANCH: feat/content-sync-2026-12-b
+NEXT: S31 (sveltia admin page, config, passthrough)
+LAST COMMIT: beb4b26 (S31a part 1, rename only); this commit = S31a part 2
+BRANCH: feat/cms
+SVELTIA: 0.273.1 (pinned in S31)
+ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
+
+# Phase 3 Paket A (CMS)
+
+Spec: NODEX `work/active/Sari/website/bauplan-phase3-2026-10-15.md` (section "Entscheidungen aus dem Plan-Lauf" incl. NACHTRAG 0 first, section 0 work rules in full). Paket A = S31a, S31 to S36, everything that needs no account of Sari's. Paket B (S37 to S39: Sari's GitHub, OAuth app, Cloudflare Worker, her login) and Paket C (S40: `branch: main`, README, PR to main after sightings 7 and 8) are not part of this run.
+
+Branch `feat/cms` from `main` c2421ae (Phase 1 + 2 + EPK + content sync incl. `/epk-maximum-booking/` and `/behind-the-songs/`). No older `feat/cms` existed locally or on origin (`git branch -a` before branching: feat/content-sync-2026-12, feat/content-sync-2026-12-b, feat/epk, feat/geruest, feat/sammlungen, main). The plan was written against `6b3167d`; the field contract below is re-derived from the current `src/content/**` files. One step = one commit = one push, `S<n>: ...`, explicit `git add`, verify before commit, output verbatim. `<scratch>` = the agent's session scratchpad.
+
+**Sveltia version: 0.273.1** (released 2026-11-25). Release list read 09.12. with `gh api repos/sveltia/sveltia-cms/releases`: newest is 5.6.8 (08.12.); 5.0.0 (26.11.) is a major release ("out of beta", versions 1.x to 4.x skipped) that removes deprecated options; it is 13 days old and everything after it is younger, so it fails the "at least about two weeks old" rule. 0.273.1 is the newest release that is 14 days old (last of the 0.x line; notes: Hebrew localization, bug fixes). Open issues in the repo on 09.12.: none mentions 0.273 or "regression" (`gh search issues ... 0.273` and `... regression` both `[]`; the 40 newest open issues are feature requests and localizations). None of the options 5.0.0 removed is used in our config, so the later move to 5.x is a version bump plus `admin:smoke`. Checked in the downloaded 0.273.1 bundle (2.68 MB): `input_timezone`, `output_utc`, `type: date` (datetime), `registerCustomPage`, `transformations`, `omit_empty_optional_fields`, `slugify_filename`, `view_groups`, "Work with Local Repository" all present.
+
+## S31a Site time zone America/New_York (NACHTRAG 0)
+
+Previous commit: c2421ae `Merge pull request #5 from Sophele/feat/content-sync-2026-12-b`
+Commits: `beb4b26 S31a: site time zone america/new_york (lib/tz.js, siteDate filter, test matrix)` and `S31a part 2: ...`. **Two commits instead of one, my mistake:** the `git add` of part 1 named `lib/berlin.js`, which no longer exists after `git mv`, so git aborted the add and the commit held only the staged rename (`lib/{berlin.js => tz.js} | 0`). It was already pushed; no force push, so part 2 carries the edits listed below. `beb4b26` alone does not build (imports still name `lib/berlin.js`); do not check it out on its own.
+
+Files: `lib/berlin.js` -> `lib/tz.js` (`git mv`; `export const SITE_TZ = "America/New_York"`; `offsetAt`, `wallClockToInstant`, `toInstant` unchanged; `formatBerlin` -> `formatSite`, `berlinWallClock` -> `siteWallClock`, comments), `lib/publish.js` (import + contract comment), `eleventy.config.js` (filter `berlinDate` -> `siteDate`), `src/_includes/macros.njk` and `src/_includes/layouts/news.njk` (filter name), `scripts/migrate-news.mjs` (import name only; the one-off migration is not re-run), `scripts/test-publish.mjs` (New York values), `README.md` (publish rule sentence "wall clock New York, no offset", folder map), `src/content/pages/behind-the-songs.md` and `src/content/pages/epk-maximum-booking.md` (`publish_at` 12:00 -> 06:00, see below).
+
+Test matrix with New York values. `now` for rows 1 to 5, 11, 12 moved from 10:00Z (12:00 Berlin) to 16:00Z (12:00 EDT); row 6 date-only at 04:00:30Z (00:00:30 New York); row 7 Date object for `2026-10-14T12:00:00` = 12:00 New York = 16:00Z (the plan's value); row 8 an instant with `Z`, unchanged; row 9 spring gap 08.03.2026 02:30 (EST -> EDT) resolves one hour later, 03:30 EDT = 07:30Z; row 10 autumn overlap 01.11.2026 01:30 resolves to the later instant, 01:30 EST = 06:30Z. Rows 7, 9 and 10 fail if the zone is Berlin (12:00 Berlin = 10:00Z, so row 7 would be `true` at 15:59:59Z), so the matrix pins the zone.
+
+**Side effect found and fixed:** the two pages added in the content sync carry `publish_at: "2026-12-09T12:00:00"`, written as Berlin noon (11:00Z). Read as New York time that is 17:00Z, so at the time of this step (13:24Z) both dropped out of the build (first trial build: 68 files, `Only in base: behind-the-songs`, `Only in base: epk-maximum-booking`). Converted both to the same instant in New York time, `"2026-12-09T06:00:00"` (= 11:00Z); after that the build is identical to `main`. Every other `publish_at` in the repo is 2026-10-15 or earlier, far enough in the past that a six-hour shift changes nothing.
+
+Migrated news `date` values stay as they are (plan). Four posts have a time between 00:00 and 06:00 (`2017-09-10T00:37`, `2018-05-17T00:36`, `2020-08-31T00:30`, `2023-08-21T01:50`). Their displayed date does not change: the filter reads the wall clock and prints it in the same zone, so "31 Aug 2020" stays "31 Aug 2020". Proof is the empty diff of the whole build below (every HTML file byte-identical to `main`). What moves by six hours is only the instant behind each date, which no page shows.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/base          (main c2421ae, before S31a)
+[11ty] Copied 79 Wrote 70 files in 0.46 seconds (v3.1.6)
+$ find <scratch>/base -name '*.html' | wc -l
+      70
+$ npm run test:publish
+ok    1 draft: true, publish_at 2020: now 2026-10-14T16:00:00.000Z expect false got false
+ok    2 draft: false, no publish_at: now 2026-10-14T16:00:00.000Z expect true got true
+ok    3 no draft, no publish_at: now 2026-10-14T16:00:00.000Z expect true got true
+ok    4 string "2026-10-14T11:59:00": now 2026-10-14T16:00:00.000Z expect true got true
+ok    5 string "2026-10-14T12:01:00": now 2026-10-14T16:00:00.000Z expect false got false
+ok    6 string "2026-10-14" (date only): now 2026-10-14T04:00:30.000Z expect true got true
+ok    7 Date from js-yaml for 2026-10-14T12:00:00: now 2026-10-14T16:00:00.000Z expect true got true; now 2026-10-14T15:59:59.000Z expect false got false
+ok    8 string "2026-10-14T10:00:00Z": now 2026-10-14T09:59:00.000Z expect false got false; now 2026-10-14T10:00:00.000Z expect true got true
+ok    9 string "2026-03-08T02:30:00" (spring gap): now 2026-03-08T07:29:00.000Z expect false got false; now 2026-03-08T07:30:00.000Z expect true got true
+ok   10 string "2026-11-01T01:30:00" (autumn overlap): now 2026-11-01T05:30:00.000Z expect false got false; now 2026-11-01T06:30:00.000Z expect true got true
+[publish] unparsable publish_at "gestern" in test-matrix/row-11.md; not published
+ok   11 string "gestern" (warning on stderr expected): now 2026-10-14T16:00:00.000Z expect false got false
+ok   12 draft: false, publish_at 2020, now 2026: now 2026-10-14T16:00:00.000Z expect true got true
+12 ok, 0 failed
+$ date -u +%FT%TZ; npx @11ty/eleventy --output=<scratch>/s31a   (before the two publish_at fixes)
+2026-12-09T13:24:15Z
+[11ty] Copied 79 Wrote 68 files in 4.22 seconds (62.0ms each, v3.1.6)
+$ diff -rq <scratch>/base <scratch>/s31a | grep -v '/assets/'
+Only in <scratch>/base: behind-the-songs
+Only in <scratch>/base: epk-maximum-booking
+$ node -e 'import("./lib/tz.js").then(m=>console.log(m.SITE_TZ, new Date(m.toInstant("2026-12-09T06:00:00")).toISOString()))'
+America/New_York 2026-12-09T11:00:00.000Z
+$ npx @11ty/eleventy --output=<scratch>/s31a2              (after the fixes)
+[11ty] Copied 79 Wrote 70 files in 4.24 seconds (60.5ms each, v3.1.6)
+$ find <scratch>/s31a2 -name '*.html' | wc -l
+      70
+$ diff -rq <scratch>/base <scratch>/s31a2 | grep -v '/assets/' | wc -l
+       0
+$ grep -h '^date:' src/content/news/*.md | grep -cE 'T0[0-5]:'
+4
+$ npm run check:redirects -- <scratch>/s31a2
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ grep -rn -i 'berlin' lib eleventy.config.js src/_includes scripts | grep -v 'was Europe/Berlin\|lib/berlin.js\|(Berlin before)'
+(nothing)
+```
+
+Not in this step (later steps, as the plan says): Sveltia `input_timezone: America/New_York` + `output_utc: false` (S31 config), How-to "Times are New York time" (S35). Cron `23 * * * *` UTC is unchanged; it runs at xx:23 in New York in both EST and EDT (whole-hour offsets).
+
+---
 
 # Build log, Phase 2 "Sammlungen"
 

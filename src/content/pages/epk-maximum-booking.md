@@ -5,7 +5,7 @@ hero_image: /assets/img/epk-booking/losberger.jpg
 noindex: true
 hidden: true
 draft: false
-publish_at: "2026-12-09T12:00:00"
+publish_at: "2026-12-09T06:00:00"
 hero:
   label: "Booking EPK"
   h1: "Sari Schorr"

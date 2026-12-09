@@ -67,7 +67,7 @@
     {%- if d.author %}
     <span class="chip">{{ d.author }}</span>
     {%- endif %}
-    <div class="news-date">{{ d.source }}{% if d.date %} &middot; {{ d.date | berlinDate }}{% endif %}</div>
+    <div class="news-date">{{ d.source }}{% if d.date %} &middot; {{ d.date | siteDate }}{% endif %}</div>
     <h3 class="news-title">{% if d.title %}{{ d.title }}{% else %}&ldquo;{{ d.quote }}&rdquo;{% endif %}</h3>
     <p class="news-teaser">{{ item.content | striptags | trim | safe }}</p>
     {%- if d.url %}
@@ -79,7 +79,7 @@
 
 {#- News post card (News list, Home). item = entry of collections.newsByDate;
     imgHtml = finished <img> from the imageHtml filter in the template, or ""
-    when the post has no image. Date as Berlin wall clock. -#}
+    when the post has no image. Date as New York wall clock (SITE_TZ). -#}
 {% macro newsCard(item, imgHtml) %}
 {%- set d = item.data %}
 <article class="news-card">
@@ -88,7 +88,7 @@
   {{ ((imgHtml | replace('<img ', '<img style="object-position: ' + d.image_position + '" ', 1)) if d.image_position else imgHtml) | safe }}
   {%- endif %}
   <div class="news-body">
-    <div class="news-date">{{ d.date | berlinDate }}</div>
+    <div class="news-date">{{ d.date | siteDate }}</div>
     <h3 class="news-title"><a href="{{ item.url }}">{{ d.title }}</a></h3>
     {%- if d.teaser %}
     <p class="news-teaser">{{ d.teaser }}</p>

@@ -6,7 +6,7 @@ layout: layouts/base.njk
     eager. Body in .prose. external_link -> button "Read on <host>".
     tags are not rendered (no tag archive in Phase 2). -#}
 {% from "macros.njk" import titleRow %}
-{{ titleRow(date | berlinDate, title, teaser) }}
+{{ titleRow(date | siteDate, title, teaser) }}
 
 <section class="band">
   <div class="wrap">
