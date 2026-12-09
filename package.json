@@ -17,7 +17,8 @@
     "migrate:news": "node scripts/migrate-news.mjs",
     "check:redirects": "node scripts/check-redirects.mjs",
     "admin:smoke": "node scripts/admin-smoke.mjs",
-    "admin:local": "node scripts/admin-local.mjs"
+    "admin:local": "node scripts/admin-local.mjs",
+    "check:consent": "node scripts/check-consent.mjs"
   },
   "repository": {
     "type": "git",

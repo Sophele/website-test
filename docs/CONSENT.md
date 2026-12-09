@@ -25,4 +25,4 @@ To switch it off again, set `"enabled": false`. To ask everyone again without ch
 
 ## Test
 
-`node scripts/check-consent.mjs` (see the comment at the top of the script) builds the site once as it is and once from a scratch copy with all four tags enabled, then counts requests to facebook.net, googletagmanager.com, googlesyndication.com and doubleclick.net in Playwright before and after Accept and Decline.
+`npm run check:consent -- --scratch <dir>` (`scripts/check-consent.mjs`, see the comment at the top of the script) builds the site once as it is and once from a scratch copy with all four tags enabled, then counts requests to facebook.net, googletagmanager.com, googlesyndication.com and doubleclick.net in Playwright before and after Accept and Decline.
