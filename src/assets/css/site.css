@@ -1388,3 +1388,17 @@ p { margin: 0 0 var(--s4); }
     padding: var(--s4);
   }
 }
+
+/* Legal pages: [[TO FILL]] placeholders (toFill filter). Deliberately loud,
+   outside the token palette, so no placeholder survives to go-live unseen. */
+.to-fill {
+  background: #ffe066;
+  color: #3a2500;
+  padding: 1px 4px;
+  border-radius: 2px;
+  outline: 1px dashed #b07d00;
+  font-weight: 600;
+}
+.legal h2 { font-size: 22px; }
+.legal h3 { font-size: 18px; }
+.legal code { font-size: .92em; }

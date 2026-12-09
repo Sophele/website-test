@@ -47,6 +47,12 @@ export default function (eleventyConfig) {
     (Array.isArray(list) ? list : []).filter((i) => i && at(i, key) === value)
   );
 
+  // Legal pages (Phase 4): [[TO FILL: ...]] in the rendered HTML becomes a
+  // highlighted <mark class="to-fill">, so a missing fact is visible on the page.
+  eleventyConfig.addFilter("toFill", (html) =>
+    String(html ?? "").replace(/\[\[TO FILL:\s*([\s\S]*?)\]\]/g, '<mark class="to-fill">TO FILL: $1</mark>')
+  );
+
   // "31 May 2024" from a front matter date or page.date, as New York wall clock (SITE_TZ).
   eleventyConfig.addFilter("siteDate", (value, style = "date") => {
     const t = toInstant(value);

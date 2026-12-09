@@ -1,0 +1,16 @@
+---
+layout: layouts/base.njk
+---
+{#- Legal pages (src/legal/*.md, Phase 4). front matter `legal_status` is
+    written into the HTML as a comment only, never shown on the page. -#}
+<!-- {{ legal_status }} -->
+{% from "macros.njk" import titleRow %}
+{{ titleRow("Legal", title, "") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose legal">
+      {{ content | toFill | safe }}
+    </div>
+  </div>
+</section>
