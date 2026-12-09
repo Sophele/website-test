@@ -1,5 +1,5 @@
-NEXT: S33 (local mode: file format, sighting 7)
-LAST COMMIT: ea028f5 (S32 part 1, renames only); this commit = S32 part 2
+NEXT: S34 (news page: six cards and a year archive); open: sighting 7 (Sophie, blocks only S40)
+LAST COMMIT: 800d403 (S32 part 2); this commit = S33
 BRANCH: feat/cms
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -188,6 +188,239 @@ exit 1
 ```
 
 Page count unchanged (71 HTML files): the example drafts never built. `docs` and `reference/` are outside the Eleventy input `src`.
+
+## S33 Local mode: file format verified (agent part), sighting 7 open
+
+Previous commit: 800d403 `S32 part 2: admin smoke test script, npm script, build log`
+Commit: `S33: local mode test without the folder picker (opfs), format verified, sighting 7 checklist`
+
+Files: `scripts/admin-local.mjs` (new), `package.json` (script `admin:local`), `src/admin/config.yml` (one hint: Sveltia stripped `<site>` from "Read on <site>" as HTML, now "Adds a button "Read on" plus the name of that site under the post."), `docs/shots/cms/` (new: 5 collection lists, 10 editors, the filled new-post form).
+
+**Deviation from the plan, on purpose.** The plan lets Sophie click the S33 checklist in Chrome first and the agent then commits the files the CMS wrote. I found a way to run the same checklist without a human and without touching the repo: Sveltia's "Work with Local Repository" only calls `window.showDirectoryPicker()` and accepts any folder with a `.git` entry. `scripts/admin-local.mjs` replaces that function in Playwright Chromium with one that returns a folder in the browser's Origin Private File System, copies `src/` (205 files) plus a stub `.git/HEAD` into it, then drives the real CMS: lists, editors, saves, upload. Every file the CMS wrote is copied to `--out` and checked below. The browser time zone is set to Europe/Berlin on purpose, so the New York picker is tested from a browser that is NOT in New York. **Nothing the CMS wrote is committed** (the test post, the test photo, the WebP and the five rewritten pages stay in `<scratch>`): committing the rewritten pages would only reformat them, and Sophie's sighting 7 below makes the real files.
+
+What only a human can prove (**needs live sighting (Sophie, Sichtung 7)**): Chrome's real folder picker and its "allow edit" prompt on the actual repo folder; that saving writes into the real `src/` and the files show up in `git status`; the how-to button in the toolbar opening `/admin/how-to/` in a new tab (the page exists from S35).
+
+Verify (executed), `npm run build && node scripts/admin-local.mjs --out <scratch>/local-final --shots docs/shots/cms --write --jpeg <scratch>/test-4032.jpg`, exit 0. Test image: 4032 x 3024 JPEG, 10,657,452 bytes (random noise, generated with sharp, so it compresses badly like a phone photo). Report, verbatim (minus Sveltia's "a new version is available" notice):
+
+```
+copied 205 files of src/ into OPFS folder "sarischorr-site" (+ .git/HEAD stub)
+sidebar: News = 41
+sidebar: Videos = 20
+sidebar: Photos = 10
+sidebar: Press quotes = 8
+sidebar: Pages = 6
+pages list: Bio listed
+pages list: Behind the Songs listed
+pages list: Contact listed
+pages list: Press listed
+pages list: EPK (hidden page) listed
+pages list: Booking EPK (hidden page) listed
+editor news/the-distance: 12 labels expected, 12 on screen; hidden - without UI
+editor videos/running-wild: 8 labels expected, 8 on screen; hidden - without UI
+editor photos/alford-blackham: 9 labels expected, 9 on screen; hidden - without UI
+editor press/metal-planet-music: 10 labels expected, 10 on screen; hidden - without UI
+editor pages/bio: 4 labels expected, 4 on screen; hidden draft,publish_at without UI
+editor pages/behind-the-songs: 7 labels expected, 7 on screen; hidden draft,publish_at without UI
+editor pages/contact: 4 labels expected, 4 on screen; hidden draft,publish_at without UI
+editor pages/press: 3 labels expected, 3 on screen; hidden draft,publish_at without UI
+editor pages/epk: 3 labels expected, 3 on screen; hidden noindex,hidden,draft,publish_at without UI
+console error: Permissions policy violation: compute-pressure is not allowed in this document.
+editor pages/epk-maximum-booking: 15 labels expected, 15 on screen; hidden noindex,hidden,draft,publish_at without UI
+write: news "CMS test post" saved, URL now /admin/#/collections/news
+write: photos "CMS test photo" saved, URL now /admin/#/collections/photos
+write: pages/contact "Search description" changed and changed back (14 labels on the form)
+write: press/metal-planet-music "Author" changed and changed back (13 labels on the form)
+write: pages/behind-the-songs "Search description" changed and changed back (11 labels on the form)
+write: pages/epk-maximum-booking "Search description" changed and changed back (13 labels on the form)
+write: pages/bio "Search description" changed and changed back (7 labels on the form)
+changed: src/content/press/metal-planet-music.md (505 bytes)
+new: src/content/photos/cms-test-photo.md (192 bytes)
+changed: src/content/pages/epk-maximum-booking.md (5956 bytes)
+changed: src/content/pages/contact.md (2093 bytes)
+changed: src/content/pages/bio.md (1411 bytes)
+changed: src/content/pages/behind-the-songs.md (4581 bytes)
+new: src/content/news/cms-test-post.md (290 bytes)
+new: src/assets/img/uploads/test-4032.webp (2584466 bytes)
+8 files new or changed, 0 removed
+```
+
+Sidebar counts = files per folder: news 41 (36 published + 5 mock-up drafts), videos 20, photos 10, press 8, pages 6. The six pages are listed, both new ones (`Behind the Songs`, `Booking EPK (hidden page)`) with every top-level field: Behind the Songs 7 (Page, Search description, Small heading above the title, Subtitle, Intro, Songs heading, Songs with 10 items: track, title, story), Booking EPK 15. Hidden fields (`draft`, `publish_at` on all pages, `noindex`, `hidden` on both EPKs) have no UI. The `compute-pressure` console error appears only when the booking EPK editor opens; not investigated (a Chromium permissions-policy message, the editor rendered all 15 labels; cause unverified).
+
+The new post as the CMS wrote it (`src/content/news/cms-test-post.md` in OPFS; title, draft on by default, Publish at and Date typed as `2026-12-24T10:00` into the New York picker):
+
+```
+---
+title: CMS test post
+draft: true
+publish_at: 2026-12-24T10:00:00
+date: 2026-12-24T10:00:00
+teaser: Test entry of the CMS phase, written by scripts/admin-local.mjs.
+image: /assets/img/uploads/test-4032.webp
+image_alt: Test image
+---
+
+First paragraph of the test post.
+
+Second paragraph.
+```
+
+Format check: `publish_at` and `date` are `YYYY-MM-DDTHH:mm:ss`, **no `Z`, no `+hh:mm`** (so no `FLAG: offset written`); the value typed into the picker (New York) is the value written, from a Berlin browser. Unquoted, so js-yaml reads a `Date`; `lib/tz.js` treats its UTC parts as New York wall clock (test matrix row 7). `draft: true`. `image: /assets/img/uploads/test-4032.webp`. No `null` lines, no empty `tags` (the empty list row the form shows is not written: `omit_empty_optional_fields`). File name = slug of the title.
+
+The new photo (`src/content/photos/cms-test-photo.md`), `publish_at` = default "now" in New York at the time of the run:
+
+```
+---
+title: CMS test photo
+image: /assets/img/uploads/test-4032.webp
+alt: Test photo for the CMS phase
+credit: Test
+set: Live
+download_ok: false
+draft: true
+publish_at: 2026-12-09T08:39:00
+---
+```
+
+The upload (both entries chose the same file; Sveltia stored it once):
+
+```
+$ file <scratch>/local-final/src/assets/img/uploads/test-4032.webp; node -e '...sharp metadata...'
+<scratch>/local-final/src/assets/img/uploads/test-4032.webp: RIFF (little-endian) data, Web/P image
+webp 2400 1800
+```
+
+10.7 MB JPEG in, 2.58 MB WebP of 2400 x 1800 out: the transformation (webp, max 2400 px) works. HEIC itself is not tested (no HEIC file at hand; needs live sighting with an iPhone photo, S39).
+
+Roundtrips (change one field, save, change it back, save): Contact, Press entry `metal-planet-music`, Bio, Behind the Songs, Booking EPK. Sveltia rewrites the front matter: quotes dropped where YAML does not need them, single quotes where it does (`'01'`, `'122,000'`, titles with `: `), date strings unquoted, keys in config order, one blank line after the closing `---`. Contact (first 40 of 126 diff lines; the rest is the same pattern):
+
+```
+5c5
+< publish_at: "2026-10-14T12:00:00"
+---
+> publish_at: 2026-10-14T12:00:00
+8,12c8,12
+<     company: "Steve Karas Music"
+<     person: "Steve Karas"
+<     email: "skaras@skhmusic.com"
+<     url: "https://skhmusic.com"
+<     url_label: "Visit SKH Music"
+---
+>     company: Steve Karas Music
+>     person: Steve Karas
+>     email: skaras@skhmusic.com
+>     url: https://skhmusic.com
+>     url_label: Visit SKH Music
+14,17c14,17
+<     company: "Provogue Records / Artone Label Group"
+<     note: "Official record label for Sari Schorr."
+<     url: "https://www.mascotlabelgroup.com/collections/sari-schorr"
+<     url_label: "Visit Provogue Records"
+---
+>     company: Provogue Records / Artone Label Group
+>     url: https://www.mascotlabelgroup.com/collections/sari-schorr
+>     url_label: Visit Provogue Records
+>     note: Official record label for Sari Schorr.
+19,21c19,21
+<     company: "Elephant Communications"
+<     person: "Guy Bellamy"
+<     email: "guy@elephantcommunications.co.uk"
+---
+>     company: Elephant Communications
+>     person: Guy Bellamy
+>     email: guy@elephantcommunications.co.uk
+23,25c23,25
+<     company: "Elephant Communications"
+<     person: "Wayne Terrence Dobb"
+<     email: "wayne@elephantcommunications.co.uk"
+---
+>     company: Elephant Communications
+```
+
+Press `metal-planet-music`, full diff:
+
+```
+2,7c2,7
+< title: "Album Review: Sari Schorr — Running Wild"
+< quote: "The songwriting is stronger than ever."
+< source: "Metal Planet Music"
+< author: "Ritchie Birnie"
+< url: "https://metalplanetmusic.com/2026/09/album-review-sari-schorr-running-wild/"
+< date: "2026-09-01"
+---
+> source: Metal Planet Music
+> title: 'Album Review: Sari Schorr — Running Wild'
+> quote: The songwriting is stronger than ever.
+> author: Ritchie Birnie
+> url: https://metalplanetmusic.com/2026/09/album-review-sari-schorr-running-wild/
+> date: 2026-09-01
+10c10
+< publish_at: "2026-09-01"
+---
+> publish_at: 2026-09-01
+11a12
+> 
+```
+
+Bio, full diff:
+
+```
+6c6
+< publish_at: "2026-10-14T12:00:00"
+---
+> publish_at: 2026-10-14T12:00:00
+7a8
+> 
+```
+
+**Does the build read the rewritten files the same?** Scratch copy of the repo with the eight CMS files laid over `src/`, built, compared with a build of the repo itself:
+
+```
+$ rsync -a --exclude node_modules --exclude _site --exclude .git ./ <scratch>/repo-s33b/ && ln -s $PWD/node_modules <scratch>/repo-s33b/node_modules && rsync -a <scratch>/local-final/src/ <scratch>/repo-s33b/src/
+$ (cd <scratch>/repo-s33b && npx @11ty/eleventy --output=<scratch>/s33-cms2)
+[11ty] Copied 83 Wrote 70 files in 4.36 seconds (62.3ms each, v3.1.6)
+$ npx @11ty/eleventy --output=<scratch>/s33-ref2
+[11ty] Copied 82 Wrote 70 files in 4.30 seconds (61.4ms each, v3.1.6)
+$ diff -rq <scratch>/s33-ref2 <scratch>/s33-cms2 | grep -v '/assets/' | wc -l
+       0
+$ diff -rq <scratch>/s33-ref2 <scratch>/s33-cms2
+Only in <scratch>/s33-cms2/assets/img/opt: pB4z9qJiXt-1600.webp
+Only in <scratch>/s33-cms2/assets/img/opt: pB4z9qJiXt-400.webp
+Only in <scratch>/s33-cms2/assets/img/opt: pB4z9qJiXt-800.webp
+Only in <scratch>/s33-cms2/assets/img/uploads: test-4032.webp
+$ grep -c 'contact-card' <scratch>/s33-cms/contact/index.html      (run w2, same files)
+10
+$ grep -c 'news-card' <scratch>/s33-cms/press/index.html
+8
+$ test ! -d <scratch>/s33-cms/news/cms-test-post && echo "no cms-test-post page"
+no cms-test-post page
+$ grep -o '<meta name="robots"[^>]*>' <scratch>/s33-cms/epk-maximum-booking/index.html
+<meta name="robots" content="noindex, nofollow">
+```
+
+Every HTML file is byte-identical: the reformatting changes nothing on the site, the draft post builds no page, the booking EPK stays noindex. The three `opt` WebP files come from the uploaded image of the draft entries (the image pipeline runs for drafts too, known since S24) and are not referenced by any page.
+
+Repo checks after the hint fix:
+
+```
+$ npm run build
+[11ty] Copied 82 Wrote 70 files in 0.21 seconds (v3.1.6)
+$ npm run admin:smoke
+smoke ok
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run check:redirects
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+```
+
+Screenshots looked at: `pages_list.jpg` (six pages, help icon in the toolbar), `pages_behind-the-songs_editor.jpg` (all ten songs with number, title and story, preview pane matches), `pages_epk-maximum-booking_editor.jpg` (sections collapsed, hero photo path, figures), `news_new-post_filled.jpg` (uploaded image in the preview, two paragraphs). Images outside the media folder (`/assets/img/photos/...`, `/assets/img/epk-booking/...`) show a file icon instead of a thumbnail in local mode; the path is kept.
+
+### Sighting 7 checklist (Sophie, Chrome, about 20 minutes; blocks only S40)
+
+1. In Terminal: `cd ~/Projects/sarischorr-site && git checkout feat/cms && git pull && npm run dev`.
+2. In **Chrome** (not Safari or Firefox): `http://localhost:8080/admin/`, click **Work with Local Repository**, pick the folder `sarischorr-site`, allow Chrome to view and edit it.
+3. News > **New**: title `CMS test post`, leave Draft on, Publish at = a time tomorrow (New York time), Image: drag any photo from your Mac in (a phone photo is best), a teaser, two short paragraphs, **Save**.
+4. Pages > **Contact**: change the Search description, Save, change it back, Save. Then open **Behind the Songs** and **Booking EPK (hidden page)** and check you see the songs and the EPK sections.
+5. In Terminal: `git status --short`. Expected: new `src/content/news/cms-test-post.md`, new `src/assets/img/uploads/<name>.webp`, changed `src/content/pages/contact.md`. Tell the agent or CoS; they check the files against this block. Click the help icon (top left) once: it should open "How to update the site" in a new tab.
 
 ---
 

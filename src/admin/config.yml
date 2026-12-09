@@ -85,7 +85,7 @@ collections:
           hint: 'Crop focus of the card image. "50% 10%" shows more of the top. Empty = default.' }
       - { name: external_link, label: External link, widget: string, required: false,
           pattern: ['^https?://', 'Must start with http:// or https://'],
-          hint: 'Adds a button "Read on <site>" under the post.' }
+          hint: 'Adds a button "Read on" plus the name of that site under the post.' }
       - { name: tags, label: Tags, widget: list, required: false,
           hint: 'Not shown on the site yet.' }
       - { name: slug, label: Custom URL slug, widget: string, required: false,

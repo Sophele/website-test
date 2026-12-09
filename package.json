@@ -16,7 +16,8 @@
     "test:publish": "node scripts/test-publish.mjs",
     "migrate:news": "node scripts/migrate-news.mjs",
     "check:redirects": "node scripts/check-redirects.mjs",
-    "admin:smoke": "node scripts/admin-smoke.mjs"
+    "admin:smoke": "node scripts/admin-smoke.mjs",
+    "admin:local": "node scripts/admin-local.mjs"
   },
   "repository": {
     "type": "git",
