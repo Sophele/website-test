@@ -1,6 +1,6 @@
-NEXT: CoS review and sighting of PR feat/content-sync-2026-12 (new hidden booking EPK /epk-maximum-booking/, open questions in "Content sync 2026-12"), then Phase 3 (Sveltia CMS)
-LAST COMMIT: 7fec38a (C1); this commit = C2 (booking EPK page)
-BRANCH: feat/content-sync-2026-12
+NEXT: CoS review of PR feat/content-sync-2026-12-b (C3 to C6), then Phase 3 (Sveltia CMS)
+LAST COMMIT: 1d52c0c (C5); this commit = C6 (/maximum-booking -> booking EPK)
+BRANCH: feat/content-sync-2026-12-b
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
 # Build log, Phase 2 "Sammlungen"
@@ -1825,6 +1825,193 @@ Open questions for the CoS / Sophie (not decided by me):
 1. Should `/maximum-booking` (old Squarespace landing "Now Booking Europe 2026 - 2027", lastmod 2026-04-02) now redirect to `/epk-maximum-booking/` instead of `/contact/`? Live keeps both pages.
 2. Should the booking EPK be indexable (live is), or stay hidden like `/epk/`?
 3. The brief said the EPK was reworked "for summer 2027". The live `/epk` is unchanged since 14.10. and the booking EPK names no year beyond 2026; if Sari has a 2027 version somewhere else (draft, unlisted URL), it was not reachable: 18 guessed URLs (`/epk-2027`, `/booking`, `/epk-booking`, ...) all 404.
+
+Answers (Sophie via the CoS, after the merge of PR #4): 1. ~~no redirect at all, `/maximum-booking` is a 404 (C3)~~ corrected the same day: `/maximum-booking` redirects to `/epk-maximum-booking/` (C6); 2. the booking EPK stays hidden/noindex at `/epk-maximum-booking/`, no rename; 3. not pursued. Plus: Jeff Aug's phone on Contact (C4), `/behind-the-songs` as a real page (C5). See the follow-up below.
+
+---
+
+# Content sync 2026-12, follow-up
+
+Brief by the CoS after the merge of PR #4 (`main` = d47eb12). Branch `feat/content-sync-2026-12-b` from `main` after `git pull`. Same rules as the content sync: `C<n>` commits (numbering continues at C3), explicit `git add`, verify with verbatim samples, shots 1440/390 for changed pages in `docs/shots/content-sync/`, PR to `main`, not merged by me.
+
+Note on verification: `_site/` is never cleaned (nothing deleted), so it still holds the old `/maximum-booking/index.html` redirect page. Every `check:redirects` below therefore runs against a fresh scratch build: `node scripts/check-redirects.mjs <scratch>/<dir>`.
+
+## C3 /maximum-booking is a plain 404 (no redirect)
+
+**Superseded by C6** (correction by the CoS after Sophie's browser check): `/maximum-booking` redirects to `/epk-maximum-booking/`. The 404 state below held only between C3 and C6.
+
+Previous commit: d47eb12 `Merge pull request #4 from Sophele/feat/content-sync-2026-12`
+Commit: `C3: /maximum-booking is a plain 404, no redirect`
+
+Files: `src/_data/redirects.json` (the entry `{"from": "/maximum-booking", "to": "/contact/"}` becomes `"to": null`, moved into the block of the other deliberate 404s). `"to": null` is how `check:redirects` expects a deliberate 404; without any entry the URL would count as `UNHANDLED` and the script would fail. No redirect page is written for `null` entries.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/f3
+[11ty] Copied 79 Wrote 68 files in 6.27 seconds (92.2ms each, v3.1.6)
+$ find <scratch>/f3 -name '*.html' | wc -l
+      68
+$ test -e <scratch>/f3/maximum-booking/index.html && echo EXISTS || echo "no /maximum-booking page"
+no /maximum-booking page
+$ node scripts/check-redirects.mjs <scratch>/f3
+104 urls: 45 pages, 17 redirects, 42 deliberate 404, 0 unhandled
+$ grep -n maximum-booking src/_data/redirects.json
+21:  {"from": "/maximum-booking", "to": null},
+```
+
+Page count 69 -> 68 (the `/maximum-booking/` redirect page is gone from a fresh build). Redirects 18 -> 17, deliberate 404 41 -> 42. No page changed visibly, so no shots. Needs live sighting: on GitHub Pages `/maximum-booking` must show our 404 page (Phase 5, with the domain).
+
+## C4 Contact: phone for MAXIMUM Booking (Germany)
+
+Previous commit: 47b36ea `C3: /maximum-booking is a plain 404, no redirect`
+Commit: `C4: contact, phone for maximum booking`
+
+Files: `src/content/pages/contact.md` (MAXIMUM Booking entry gets `phone: "+49 (0) 177 642 4221"`), `docs/shots/content-sync/contact_{1440,390}.jpg`, `docs/shots/content-sync/measure.json`.
+
+Source: the live booking EPK `/epk-maximum-booking` (`+49 177 642 4221`, `tel:+491776424221`); live Contact has no number for MAXIMUM Booking. Format as the other agencies on the page: country code, `(0)`, spaced groups like Midnight Mango `+44 (0) 1458 210 400`. The template already strips `(0)` and spaces for the `tel:` link, so no template change.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/f4
+[11ty] Copied 79 Wrote 68 files in 6.29 seconds (92.5ms each, v3.1.6)
+$ find <scratch>/f4 -name '*.html' | wc -l
+      68
+$ grep -o 'href="tel:[^"]*">[^<]*' <scratch>/f4/contact/index.html
+href="tel:+441458210400">+44 (0) 1458 210 400
+href="tel:+491776424221">+49 (0) 177 642 4221
+href="tel:+46733707607">+46 (0)733707607
+$ node scripts/check-redirects.mjs <scratch>/f4
+104 urls: 45 pages, 17 redirects, 42 deliberate 404, 0 unhandled
+$ npm run shots -- --pages /contact/ --widths 1440,390 --out docs/shots/content-sync
+| contact | 1440 | 1440 | yes | true | true | - | - |
+| contact | 390 | 390 | yes | true | true | - | - |
+```
+
+Rendered card, verbatim from the built HTML: `<div class="contact-territory">Germany</div> <div class="contact-company">MAXIMUM Booking</div> <div class="contact-person">Jeff Aug</div> <div class="contact-detail"><a href="mailto:info@maximumbooking.com">info@<wbr>maximumbooking.com</a></div> <div class="contact-detail"><a href="tel:+491776424221">+49 (0) 177 642 4221</a></div> <div class="contact-detail">Weidachstr. 13</div> ...`
+
+Page count unchanged (68). Looked at `contact_1440.jpg` and `contact_390.jpg` (booking crops): the Germany card shows Jeff Aug, e-mail, the phone underlined like Midnight Mango's, then the address; the card grows by one line, neighbours unchanged, no overflow at 390.
+
+## C5 Behind the Songs page, reachable from Music
+
+Previous commit: 8e55d7a `C4: contact, phone for maximum booking`
+Commit: `C5: behind the songs page, linked from music`
+
+Files: `src/content/pages/behind-the-songs.md` (new: intro paragraph = Markdown body; `label`, `lede`, `songs_heading` and `songs[]` with `track`, `title`, `text` in front matter, so the CMS can pick them up as a list widget), `src/_includes/layouts/page-behind-the-songs.njk` (new partial), `src/_data/redirects.json` (`{"from": "/behind-the-songs", "to": null}` removed: the URL is a page now), `src/_data/nav.json` (MUSIC gets `"also": ["/behind-the-songs/"]`), `src/_includes/header.njk` (`aria-current` also for URLs in `also`), `src/music.njk` (button "Behind the Songs" under the track listing), `src/assets/css/site.css` (C5 block), `README.md` (pages row), `docs/shots/content-sync/{behind-the-songs,music}_{1440,390}.jpg`, `measure.json`.
+
+Source: NODEX `work/active/Sari/website/kassensturz-2026-12-09/raw/behind-the-songs.html` (live, 09.12.; lastmod 2026-10-11). One code block: eyebrow "Sari Schorr", H1 "Behind the Songs", subtitle "Running Wild · Lyric Synopsis", intro paragraph, heading "The Stories Behind Running Wild", ten song cards (track number, title, text), footer line "SARI SCHORR · RUNNING WILD · sarischorr.com". All text copied verbatim (apostrophes as live: straight in most places, curly in "they’re"; the ellipsis in "future generations…like me." kept). The page has **no song images** (the only `<img>` tags are the Squarespace header logo), so nothing went into the image pipeline.
+
+Nav decision: our header has no dropdowns (flat `nav.json`, eight items). Least invasive option, keeping the live structure "MUSIC > BEHIND THE SONGS": (1) no new top-level item; (2) on `/music/` a small outline button "Behind the Songs" directly under the track listing (the ten songs the page talks about); (3) on `/behind-the-songs/` the header keeps MUSIC marked (`aria-current="page"`), via a new optional `also` list on a nav item, so a visitor sees where they are; (4) a "Back to Music" button at the end of the page. The page is public (no `noindex`, not hidden), like any other page.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/f5
+[11ty] Copied 79 Wrote 69 files in 6.27 seconds (90.9ms each, v3.1.6)
+$ find <scratch>/f5 -name '*.html' | wc -l
+      69
+$ node scripts/check-redirects.mjs <scratch>/f5
+104 urls: 46 pages, 17 redirects, 41 deliberate 404, 0 unhandled
+$ grep -c 'class="card bts-song"' <scratch>/f5/behind-the-songs/index.html
+10
+$ grep -o '<h1>[^<]*</h1>\|<p class="lede">[^<]*</p>' <scratch>/f5/behind-the-songs/index.html
+<h1>Behind the Songs</h1>
+<p class="lede">Running Wild · Lyric Synopsis</p>
+<p class="lede">Tour dates, releases and the occasional note from the road.</p>     (footer)
+$ grep -o 'aria-current="page">[^<]*' <scratch>/f5/behind-the-songs/index.html <scratch>/f5/music/index.html
+<scratch>/f5/music/index.html:aria-current="page">MUSIC
+<scratch>/f5/behind-the-songs/index.html:aria-current="page">MUSIC
+$ grep -o 'href="/behind-the-songs/"[^>]*>[^<]*' <scratch>/f5/music/index.html
+href="/behind-the-songs/">Behind the Songs
+$ grep -o '<meta name="robots"[^>]*>' <scratch>/f5/behind-the-songs/index.html || echo "no robots meta"
+no robots meta
+$ grep -o 'future generations…like me.' <scratch>/f5/behind-the-songs/index.html
+future generations…like me.
+$ grep -c '—' <scratch>/f5/behind-the-songs/index.html
+0
+$ npm run build && npm run shots -- --pages /behind-the-songs/,/music/ --widths 1440,390 --out docs/shots/content-sync
+[11ty] Copied 79 Wrote 69 files in 0.38 seconds (v3.1.6)
+| behind-the-songs | 1440 | 1440 | yes | true | true | - | - |
+| behind-the-songs | 390 | 390 | yes | true | true | - | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+```
+
+Verbatim sample from the built page (card 04): `<p class="label">04</p> <h3>Man On Fire</h3> <p>This song was inspired by my father, a complicated man who faced more than his share of life&#39;s challenges. ... At its heart, the song is a tribute to resilience – the quiet courage it takes to endure, survive, and keep the fire burning even in the darkest moments. Dad never gave up.</p>`
+
+Page count 68 -> 69 (+1 `/behind-the-songs/index.html`); `check:redirects` pages 45 -> 46, deliberate 404 42 -> 41.
+
+Looked at `behind-the-songs_1440.jpg` (top 1800 px), `behind-the-songs_390.jpg` (top), `music_1440.jpg` (track listing area): 1440: title row, MUSIC underlined in gold in the header, intro at prose width, heading with rule, ten cards in two columns (track number in gold, Baskerville title, muted text), no overflow. 390: one column, everything readable. Music: the outline button sits under "10 Finding My Way", left aligned with the list.
+
+Deviations:
+- **One em dash replaced.** Live "a tribute to resilience—the quiet courage" (card 04). The house rule is no em dashes anywhere, so it reads "resilience – the quiet courage" (spaced en dash, the dash Sari uses elsewhere, e.g. "Sari Schorr – Running Wild"). Everything else is verbatim. If Sari's exact punctuation must win, it is a one-character edit in `behind-the-songs.md`.
+- Not carried over: Sari's own page footer "SARI SCHORR · RUNNING WILD · sarischorr.com" (our site footer instead), her drop-cap and colours (design stays ours).
+- "Back to Music" (button) and "Behind the Songs" (button label on Music) are my UI text.
+
+## C6 /maximum-booking redirects to the booking EPK (correction of C3)
+
+Previous commit: 1d52c0c `C5: behind the songs page, linked from music`
+Commit: `C6: /maximum-booking redirects to /epk-maximum-booking/`
+
+Correction by the CoS: Sophie saw live in her browser that `sarischorr.com/maximum-booking` forwards to `/epk-maximum-booking`. Mirror that with the same meta-refresh + canonical redirect page as our other redirects.
+
+Files: `src/_data/redirects.json` (`{"from": "/maximum-booking", "to": "/epk-maximum-booking/"}`, back in the redirect block; the `null` entry of C3 is gone). In NODEX (not committed): `work/active/Sari/website/kassensturz-2026-12-09/raw/maximum-booking-recheck.html` (the re-fetch below).
+
+Live re-fetch of `/maximum-booking` (executed 09.12., about 14:17 CET), verbatim:
+
+```
+$ curl -sI -A "Mozilla/5.0" https://www.sarischorr.com/maximum-booking
+HTTP/2 200
+age: 1815
+content-type: text/html;charset=utf-8
+date: Wed, 09 Dec 2026 12:46:13 GMT
+server: Squarespace
+content-length: 63021
+(no location header)
+$ curl -sL -A "Mozilla/5.0" -o mb.html -w "%{http_code} %{num_redirects} %{url_effective}\n" https://www.sarischorr.com/maximum-booking
+200 0 https://www.sarischorr.com/maximum-booking
+$ grep -o '<title>[^<]*' mb.html
+<title>Maximum Booking &mdash; Sari Schorr
+$ grep -o 'Now Booking[^<]*' mb.html | head -1
+Now Booking Europe 2026 - 2027
+$ curl -sL -H "Cache-Control: no-cache" -o /dev/null -w "%{http_code} redirects=%{num_redirects} final=%{url_effective}\n" "https://www.sarischorr.com/maximum-booking?nc=1796822195"
+200 redirects=0 final=https://www.sarischorr.com/maximum-booking?nc=1796822195
+$ curl -sI -A "Mozilla/5.0" "https://www.sarischorr.com/maximum-booking?nc=..." | grep -i "^HTTP\|^location\|^age"
+HTTP/2 200
+age: 0
+$ curl -sI -A "Mozilla/5.0" https://sarischorr.com/maximum-booking | grep -i "^HTTP\|^location"
+HTTP/2 301
+location: https://www.sarischorr.com/maximum-booking
+$ grep -io 'window\.location[^;]*\|location\.replace[^;]*\|location\.href[^;]*' mb.html
+(nothing)
+$ cmp raw/maximum-booking.html raw/maximum-booking-recheck.html && echo identical
+identical
+```
+
+**The two observations differ.** From here, `/maximum-booking` answers 200 with the old "Now Booking Europe 2026 - 2027" page, with no `location` header, no meta refresh and no JavaScript redirect in the HTML, also with a cache-busting query (`age: 0`, so not a stale CDN copy). The only redirect seen is the domain one (`sarischorr.com` -> `www.`). Sophie's browser sees a forward to `/epk-maximum-booking`. Why, is not verified. Possible causes, all unchecked: she is logged in to Squarespace and sees an unpublished URL mapping; a browser cache or bookmark; a mapping that Squarespace applies only to some clients. Built as the CoS decided regardless.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/f6
+[11ty] Copied 79 Wrote 70 files in 6.25 seconds (89.3ms each, v3.1.6)
+$ find <scratch>/f6 -name '*.html' | wc -l
+      70
+$ node scripts/check-redirects.mjs <scratch>/f6
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ grep -o '<meta http-equiv="refresh"[^>]*>\|<link rel="canonical"[^>]*>' <scratch>/f6/maximum-booking/index.html
+<meta http-equiv="refresh" content="0; url=https://www.sarischorr.com/epk-maximum-booking/">
+<link rel="canonical" href="https://www.sarischorr.com/epk-maximum-booking/">
+$ grep -rl 'epk-maximum-booking' <scratch>/f6 --include=index.html
+/maximum-booking/index.html
+```
+
+Page count 69 -> 70 (+1 redirect page `/maximum-booking/index.html`). Redirects 17 -> 18, deliberate 404 41 -> 40. The redirect page is the only file that points at the hidden booking EPK; that is the decision, not a leak. Side effect to know: its `canonical` points at a page that is `noindex` (harmless, search engines simply drop both). No page changed visibly, no shots. Needs live sighting: on GitHub Pages `/maximum-booking` lands on `/epk-maximum-booking/` (Phase 5, the redirect targets are absolute `https://www.sarischorr.com/...`).
+
+## Follow-up result
+
+Branch `feat/content-sync-2026-12-b`, C3 to C6. Page count: 69 at `main` (d47eb12) -> 70 (+1 `/behind-the-songs/`; `/maximum-booking/` is a redirect page as before, now to the booking EPK instead of `/contact/`). `check:redirects` on a fresh build: `104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled`. Shots: `docs/shots/content-sync/contact_*`, `behind-the-songs_*`, `music_*` (1440 and 390).
 
 ---
 

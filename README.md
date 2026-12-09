@@ -44,7 +44,7 @@ All editable content lives in Markdown files with front matter under `src/conten
 | videos | `src/content/videos/` | no own pages; Videos, Music and Home read them |
 | photos | `src/content/photos/` | no own pages; the Photos page and the photo heroes read them |
 | press | `src/content/press/` | no own pages; Press and Home read them |
-| pages | `src/content/pages/` | the fixed pages `bio.md`, `contact.md`, `press.md`, `epk.md`, `epk-maximum-booking.md` at `/<name>/` (both EPKs are hidden: `noindex`, not in nav, not linked; the booking EPK keeps all its text in front matter, C2) |
+| pages | `src/content/pages/` | the fixed pages `bio.md`, `contact.md`, `press.md`, `epk.md`, `epk-maximum-booking.md`, `behind-the-songs.md` at `/<name>/` (Behind the Songs: intro = body, songs[] = front matter, linked from Music, MUSIC marked in the header via `also` in `nav.json`, C5; both EPKs are hidden: `noindex`, not in nav, not linked; the booking EPK keeps all its text in front matter, C2) |
 
 The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts), and the S28 news field `image_position` (Phase 3 CMS field: text, optional; CSS `object-position` of the card crop, e.g. `"50% 10%"`, default `50% 30%`; rendered as an inline style on the card and post hero image only when set). Templates use no other fields. Each folder has an `example-draft.md` (never built) showing the fields.
 

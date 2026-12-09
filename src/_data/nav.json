@@ -1,6 +1,6 @@
 [
   { "label": "HOME", "url": "/" },
-  { "label": "MUSIC", "url": "/music/" },
+  { "label": "MUSIC", "url": "/music/", "also": ["/behind-the-songs/"] },
   { "label": "TOUR", "url": "/tour/" },
   { "label": "VIDEOS", "url": "/videos/" },
   { "label": "PHOTOS", "url": "/photos/" },

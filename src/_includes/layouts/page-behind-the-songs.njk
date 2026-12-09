@@ -1,0 +1,32 @@
+{#- Behind the Songs partial (src/content/pages/behind-the-songs.md via layouts/page.njk), C2 of the
+    content sync follow-up. Ported from the live /behind-the-songs (Kassensturz 5, 09.12.2026).
+    Title row (label, title, lede from front matter), intro = Markdown body, then one card
+    per song from the front matter list songs[] (track, title, text). Reached from the
+    Music page (link under the track listing); MUSIC stays marked in the header here
+    (nav.json "also"). -#}
+{% from "macros.njk" import titleRow %}
+{{ titleRow(label, title, lede) }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose bts-intro">
+      {{ content | safe }}
+    </div>
+
+    <div class="section-head bts-head">
+      <h2 class="section-title">{{ songs_heading }}</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-2">
+      {%- for s in songs %}
+      <article class="card bts-song">
+        <p class="label">{{ s.track }}</p>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.text }}</p>
+      </article>
+      {%- endfor %}
+    </div>
+
+    <p class="bts-back"><a class="btn btn-outline" href="/music/">Back to Music</a></p>
+  </div>
+</section>
