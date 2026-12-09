@@ -1,0 +1,20 @@
+{#- Consent banner (Phase 4). Included by base.njk only when consent.needed
+    (src/_data/consent.js, from tracking.json). Starts hidden; consent.js shows
+    it when no valid choice is stored, or when "Cookie settings" is clicked.
+    Without JavaScript it never shows and nothing loads. Both buttons carry the
+    same weight on purpose. First element in <body>, so keyboard users reach it
+    with the first Tab; the config and consent.js sit at the end of base.njk. -#}
+<section id="consent" class="consent" role="dialog" aria-modal="false"
+         aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <h2 id="consent-title" class="consent-title">Cookies</h2>
+  <p id="consent-text" class="consent-text">
+    With your permission this site uses {{ consent.services }} for advertising and to measure it.
+    These services set cookies and load only if you accept.
+    You can change your choice any time under Cookie settings at the bottom of the page.
+    <a href="/privacy/">Privacy Policy</a>
+  </p>
+  <div class="consent-actions">
+    <button type="button" class="btn btn-outline-light" data-consent-choice="accepted">Accept</button>
+    <button type="button" class="btn btn-outline-light" data-consent-choice="declined">Decline</button>
+  </div>
+</section>
