@@ -1,5 +1,6 @@
 // Sitemap coverage check (plan Phase 2, S23 and section 7).
-// Reads reference/sitemap-live-2026-10-14.txt (one path per line, lines
+// Reads reference/sitemap-live-2026-12-09.txt (Kassensturz 5; the 14.10. file
+// stays as history) (one path per line, lines
 // starting with # are comments) and checks every old URL against the built
 // site in _site/ (run `npm run build` first):
 //   page      a real page exists at <path>/index.html (no meta refresh)
@@ -11,7 +12,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 
-const SITEMAP = "reference/sitemap-live-2026-10-14.txt";
+const SITEMAP = "reference/sitemap-live-2026-12-09.txt";
 const OUT = process.argv[2] || "_site";
 
 const dec = (p) => {

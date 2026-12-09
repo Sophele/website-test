@@ -1683,6 +1683,45 @@ deploy: skipped
 
 ---
 
+# Content sync 2026-12 (Kassensturz 5)
+
+Brief by the CoS, 09.12.2026: bring the content of the new site up to the current live sarischorr.com, especially the EPK. Content only; design, tokens, layouts stay. Branch `feat/content-sync-2026-12` from `main` (6b3167d). Commits `C<n>: ...`, one per page or logical group, PR to `main` (not merged by me). Analysis (German) in NODEX `work/active/Sari/website/analyse-2026-12-09.md`, raw HTML and text extractions of every live URL in NODEX `work/active/Sari/website/kassensturz-2026-12-09/`.
+
+## Kassensturz 5 result (what changed live since 14.10.)
+
+Method (executed 09.12.): `sitemap.xml` fetched, every one of its 104 URLs plus `/`, `/music-lyrics`, `/store`, `robots.txt` fetched with curl (all 200 except `/store` 404; `/music-lyrics` lands on `/music`). Text, links, YouTube IDs, CDN images and tracking tags extracted per page and diffed against `reference/live-2026-10-14/` (home, music, videos, press, contact, epk, news: the seven pages frozen on 14.10.) and against the sitemap of 14.10.
+
+- **Sitemap:** 104 URLs (14.10.: 103). One new URL, none removed: `/epk-maximum-booking` (title "Booking", lastmod 2026-12-03). Every other `lastmod` is 2026-10-11 or older, i.e. before Kassensturz 4.
+- **Home, Music, Videos, Press, Contact, EPK (`/epk`), News:** visible text, links and YouTube IDs identical to 14.10. (diff empty; News differs only by a trailing slash on the CDN image URLs). The live `/epk` is NOT reworked: same sections, same "Lee Puddlefoot", lastmod 2026-09-11.
+- **The reworked EPK is a new page, `/epk-maximum-booking`:** a booking EPK ("Booking EPK", contact Jeff Aug / MAXIMUM Booking). It contains no "2027" and no "summer"; the "summer 2027" framing of the brief is not visible on the page. Tour and Photos (no 14.10. HTML frozen) have lastmod 2026-09-11 and 2026-09-17, so unchanged since Kassensturz 4.
+- **Not content, not built (report only):** Meta Pixel `1526462504068824` and `1539743972885048`, Google Ads `AW-734218669`, AdSense `ca-pub-7102065386923041`, MailerLite account `2244903`, on all 107 Squarespace pages of the crawl; Squarespace cookie banner off (`isCookieBannerEnabled: false`, accept type `OPT_IN`). Same as 14.10.
+
+## C1 Kassensturz 5 reference files, redirect check reads the 09.12. sitemap
+
+Previous commit: 6b3167d `Merge pull request #3 from Sophele/feat/epk`
+Commit: `C1: kassensturz 5 reference files, redirect check reads the 09.12. sitemap`
+
+Files: `reference/sitemap-live-2026-12-09.txt` (new; 104 paths, comment line first, same format as the 14.10. file), `reference/live-2026-12-09/epk-maximum-booking.html` and `reference/live-2026-12-09/epk.html` (raw live HTML of 09.12., the source for C2 and the proof that `/epk` is unchanged), `scripts/check-redirects.mjs` (reads the 09.12. sitemap; the 14.10. file stays as history).
+
+Verify (executed):
+
+```
+$ grep -v '^#' reference/sitemap-live-2026-12-09.txt | wc -l
+     104
+$ npx @11ty/eleventy --output=<scratch>/base     (main, before C1)
+[11ty] Wrote 68 files
+$ find <scratch>/base -name '*.html' | wc -l
+      68
+$ npm run build && npm run check:redirects
+[11ty] Copied 79 Wrote 68 files in 0.36 seconds (v3.1.6)
+UNHANDLED /epk-maximum-booking
+104 urls: 44 pages, 18 redirects, 41 deliberate 404, 1 unhandled
+```
+
+The one unhandled URL is the new booking EPK; C2 builds it as a page. Page count unchanged by C1: 68 before, 68 after (no source page touched). "Copied 79" instead of 74: the four C2 images were already in `src/assets/img/epk-booking/` (passthrough), not part of this commit.
+
+---
+
 # Phase 1 (history)
 
 ## Build log, Phase 1 "Geruest" (merged as PR #1)
