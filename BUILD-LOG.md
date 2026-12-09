@@ -1,5 +1,5 @@
-NEXT: D3 (Secondary text one step darker) of the Design settings package; then D4 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D1 (design.json, lib/design.js, tokens and fonts from templates); this commit = D2 (site.css on tokens, accent-text, header logo, design-shots)
+NEXT: D4 (check:design and the deploy block in the workflow); then D5 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D2 (site.css on tokens); this commit = D3 (muted #696e73)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -137,6 +137,27 @@ DIFF / 1440 1440x4119: 53881 differing pixels
 ```
 
 Scratch copies: "Readable accent text" on with today's colours gives `--accent-text: #836936` (as computed in the plan run); background `#11161a` gives the header `src="/assets/img/logo-white.png"` (default: `logo-black.png`).
+
+## D3 Secondary text one step darker
+
+Files: `src/_data/design.json` (`muted` `#6b7075` -> `#696e73`). Own commit, so it can be reverted alone (`git revert <D3 sha>`) if Sophie sees a difference. Reason: A3 and A5 (Secondary text on Background, and the reverse for the Info button hover) were 4.44:1, under 4.5:1; the check of D4 would block the first build.
+
+```
+$ node -e '... readDesign, deriveTokens, contrast ...'
+muted/background 4.57 muted/surface 4.86
+$ npx @11ty/eleventy --output=<scratch>/d3 --quiet && diff -rq <scratch>/d2 <scratch>/d3
+Files <scratch>/d2/assets/css/tokens.css and <scratch>/d3/assets/css/tokens.css differ
+$ diff <scratch>/d2/assets/css/tokens.css <scratch>/d3/assets/css/tokens.css
+21c21
+<   --muted:    #6b7075;
+---
+>   --muted:    #696e73;
+$ node scripts/design-shots.mjs --compare <scratch>/d2 <scratch>/d3 --pages /news/ --widths 1440 --keep <scratch>/d3keep
+DIFF /news/ 1440 1440x4738: 37857 differing pixels
+1 shots, 1 differing
+```
+
+The 37857 pixels are the anti-aliased grey text (dates, teasers), each off by about one step per channel. `docs/shots/design-settings/muted_before.jpg` and `muted_after.jpg` (the two PNGs of that run as JPEG). Looked at a 1200x700 crop of both (dates "31 MAY 2024", teasers): I cannot tell them apart. That is my eye on a 1x screenshot, not a test on Sophie's screens.
 
 # CMS logo
 
