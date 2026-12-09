@@ -40,7 +40,7 @@ The fonts on this site are stored on this site's own server. No font is loaded f
 
 ## Tour dates: Bandsintown
 
-The home page and the tour page load the current tour dates directly from Bandsintown [[TO FILL: Bandsintown's legal entity and country]] when the page opens. Your browser then sends your IP address and browser information to Bandsintown's servers. Ticket and info links lead to Bandsintown or the ticket seller. See the Bandsintown privacy policy: [[TO FILL: link]].
+The home page and the tour page load the current tour dates directly from Bandsintown [[TO FILL: Bandsintown's legal entity and country]] when the page opens. Your browser then sends your IP address and browser information to Bandsintown's servers. Ticket and info links lead to Bandsintown or the ticket seller. See the Bandsintown privacy policy: [[TO FILL: Bandsintown privacy policy link]].
 
 [[TO FILL: legal basis for loading tour dates from Bandsintown when the page opens]]
 

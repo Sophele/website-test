@@ -1,9 +1,129 @@
-NEXT: S37 (Paket B: accounts with Sari, see bauplan section 2); open: sighting 7 (Sophie, blocks only S40)
-LAST COMMIT: cbe8552 (S36 follow-up, tee); this commit = S36 part 3 (imageHtml fix, test post to draft, log)
-BRANCH: feat/cms
+NEXT: Phase 4 part 2 (Bandsintown, MailerLite form, Bandcamp, sitemap/robots/OG/CNAME); before go-live: Sari picks the tags, Sophie fills [[TO FILL]] in src/legal/; Paket B (S37) of Phase 3 still open
+LAST COMMIT: 7fb4fc5 (P4-4, button fix and screenshots); this commit = P4-5 (Phase 4 part 1 log)
+BRANCH: feat/phase4-consent-legal (stacked on feat/cms, PR #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
+
+# Phase 4 part 1 (consent, legal)
+
+Spec: CoS brief 09.12.2026 (plan `plan-neue-site-2026-10-12.md` Phase 4 points 4 and 5, checklist "Meta Pixel feuert erst nach Accept"; tags from `analyse-2026-12-09.md` section 3). Branch `feat/phase4-consent-legal` from `feat/cms` 4928185 (PR #6, open, not merged); this PR is stacked on #6 (base `feat/cms`). One step = one commit = one push, `P4-<n>: ...`. `<scratch>` = the agent's session scratchpad. Not in this part: Bandsintown, MailerLite, Bandcamp embeds, sitemap/robots/OG/CNAME.
+
+## Decisions
+
+- **No banner while every tag is off.** All four tags are `enabled: false` (Sari has not said which ones she uses). With all off, `consent.needed` is false and the build writes no banner, no config, no `consent.js` and no "Cookie settings" link. Reason: nothing else on the site needs consent as built: YouTube is click to play (player from youtube-nocookie.com only after the click, Phase 1 code unchanged), fonts are self-hosted, the newsletter forms are plain HTML (still `onsubmit="return false"`, unchanged), Bandcamp is a link. A banner with nothing to decide would only train people to click it away. Open point below on Bandsintown and the YouTube preview images, which do contact third parties on page load.
+- **Choice tied to the set of tags.** localStorage key `sari-consent`, value `{version, choice, at}`. `version` = `consentVersion` from tracking.json plus the sorted keys of the enabled tags, so switching a tag on asks everyone again; nobody's old Accept covers a tag added later.
+- **Decline after Accept** removes the tags' first-party cookies and reloads the page (a loaded script cannot be unloaded).
+- **Legal pages in `src/legal/`, not in `src/content/pages/`.** Exclusion from the CMS is automatic: `src/admin/config.yml` has no collection that points at `src/legal/` (the pages collection lists its files one by one), so the CMS config is unchanged. Being outside `src/content/` also keeps them out of `collections.pages` and out of the draft/publish_at rule.
+- **Placeholders** `[[TO FILL: ...]]` in the Markdown; filter `toFill` (eleventy.config.js) turns them into `<mark class="to-fill">` in a loud yellow outside the token palette on purpose. Draft status sits in front matter `legal_status`, written into the page only as an HTML comment, plus a Nunjucks comment in each Markdown file.
+- **No redirects.** The 09.12. sitemap (`reference/sitemap-live-2026-12-09.txt`, 104 URLs) has no imprint, privacy, legal, terms or cookie URL (grep, 0 hits); the live page texts have none either. The live newsletter form says "review our Privacy Policy" without a link (MailerLite embed in `/newsletter`).
+
+## P4-1 Consent banner, tags in one data file
+
+Commit 3e64ffc. Files: `src/_data/tracking.json` (the one file to switch tags; `_readme` lines explain), `src/_data/consent.js` (derives `needed`, `tags`, `version`, `services`; fails the build on an unknown type or an ID in the wrong format), `src/_includes/consent-banner.njk` (first element in `<body>`, starts `hidden`, `role="dialog"`, `aria-modal="false"`, labelled and described; Accept and Decline with the same style), `src/_includes/layouts/base.njk` (banner at top, config JSON and `consent.js` at the end, both only when needed), `src/_includes/footer.njk` (legal links Imprint, Privacy, and "Cookie settings" button when needed), `src/assets/js/consent.js`, `src/assets/css/site.css`, `docs/CONSENT.md` (how to switch a tag on). The footer links pointed at pages that came with P4-2 (one commit with two dead footer links, not deployed).
+
+```
+$ npx @11ty/eleventy --output=<scratch>/p4-1
+[11ty] Copied 83 Wrote 69 files in 3.10 seconds (44.9ms each, v3.1.6)
+$ diff <scratch>/base/index.html <scratch>/p4-1/index.html      (base = feat/cms 4928185)
+254a255,258
+>       <ul class="footer-legal" aria-label="Legal">
+>         <li><a href="/imprint/">Imprint</a></li>
+>         <li><a href="/privacy/">Privacy</a></li>
+>       </ul>
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/p4-1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npx @11ty/eleventy && npm run -s admin:smoke
+smoke ok
+```
+
+Manual build of a scratch copy with all four tags on: the banner text reads "With your permission this site uses Meta Pixel, Google Ads and Google AdSense for advertising and to measure it." and the config is `{"version":"1:google-ads,google-adsense,meta-pixel-a,meta-pixel-b","tags":[...]}`.
+
+## P4-2 Imprint and privacy placeholder pages
+
+Commit acc7047. Files: `src/legal/imprint.md` (`/imprint/`, "Imprint / Impressum"), `src/legal/privacy.md` (`/privacy/`, "Privacy Policy / Datenschutz"), `src/legal/legal.11tydata.js`, `src/_includes/layouts/legal.njk`, `eleventy.config.js` (filter `toFill`), `src/assets/css/site.css`. Indexable (no `noindex`), not in `nav.json`. Privacy has one section per service, written from what the build does (checked in the 09.12. build: third-party `src` on public pages = only `i.ytimg.com` preview images; Bandsintown fetched by `site.js` on `/` and `/tour/`; `unpkg.com` only on `/admin/`). No legal basis, retention period or rights wording is claimed; those are `[[TO FILL]]`. Entity names of Bandsintown, MailerLite and Bandcamp are placeholders too (not checked, so not written). No text copied from other websites.
+
+```
+$ npx @11ty/eleventy --output=<scratch>/p4-2
+[11ty] Copied 83 Wrote 71 files in 3.08 seconds (43.4ms each, v3.1.6)
+$ diff -rq <scratch>/p4-1 <scratch>/p4-2 | grep -v /assets/
+Only in <scratch>/p4-2: imprint
+Only in <scratch>/p4-2: privacy
+$ grep -c 'class="to-fill"' <scratch>/p4-2/imprint/index.html <scratch>/p4-2/privacy/index.html
+imprint/index.html:8
+privacy/index.html:20          (21 after the P4-5 wording fix, Bandsintown link placeholder)
+$ grep -c "\[\[" (each page)     1 each = only the DRAFT HTML comment, every placeholder converted
+$ test:publish 12 ok, 0 failed; check:redirects 0 unhandled; admin:smoke ok
+```
+
+## P4-3 check:consent
+
+Commit 9bf0ff4. `scripts/check-consent.mjs`, `npm run check:consent -- --scratch <dir> [--shots <dir>]`. Builds the repo as it is, and a scratch copy (repo without node_modules/_site/.git, node_modules symlinked) with every tag set to `enabled: true` in the copy's tracking.json; the repo file is never touched. Serves both, counts requests to facebook.net/.com, googletagmanager, googlesyndication, doubleclick, google-analytics, googleadservices in Playwright, then aborts them (nothing is sent to Meta or Google).
+
+Negative test: `consent.js` changed to load the tags before any choice; the check fails as it should (then `git checkout src/assets/js/consent.js`):
+
+```
+FAIL (b) first visit, before any choice: tracker requests: 3
+FAIL (b) second page, still no choice: tracker requests: 6
+FAIL (b) after Decline: tracker requests: 3
+FAIL (b) Decline, then 8 more page loads: no banner, tracker requests: 3
+FAIL (b) stored choice with an old version: banner again, tracker requests: 3
+5 failed
+```
+
+## P4-4 Button fix, screenshots
+
+Commit 7fb4fc5. First screenshots showed the banner buttons as light grey boxes with unreadable text: `.btn-outline-light` was made for `<a>`, a `<button>` keeps its browser background. Fixed with `background: transparent` in `.consent-actions .btn` (hover gold as elsewhere). Screenshots (looked at): `docs/shots/phase4/banner_1440.jpg`, `banner_390.jpg`, `footer_1440.jpg`, `footer_390.jpg` (all-on build, with "Cookie settings"), `imprint_1440.jpg`, `imprint_390.jpg`, `privacy_1440.jpg`, `privacy_390.jpg`. Banner at 390: 366 x 257 px, bottom of the viewport, no horizontal scroll.
+
+Full run of the check after the fix:
+
+```
+build as-is:  [11ty] Copied 83 Wrote 71 files in 3.06 seconds (43.1ms each, v3.1.6)
+build all-on: [11ty] Copied 83 Wrote 71 files in 3.06 seconds (43.0ms each, v3.1.6) (1526462504068824, 1539743972885048, AW-734218669, ca-pub-7102065386923041 enabled in the scratch copy)
+ok   (a) tags off, 8 pages: tracker requests: 0
+ok   (a) no banner element
+ok   (a) consent.js not requested: 0
+ok   (a) no Cookie settings link
+ok   (a) footer links Imprint and Privacy
+ok   (b) first visit: banner visible
+ok   (b) first visit, before any choice: tracker requests: 0
+ok   (b) second page, still no choice: tracker requests: 0
+ok   (b) first Tab lands inside the banner: Privacy Policy
+ok   (b) after Accept: tracker requests: 3 (connect.facebook.net, pagead2.googlesyndication.com, www.googletagmanager.com)
+ok   (b) after Accept: banner hidden
+ok   (b) reload after Accept: choice kept, tags load, no banner: 3 requests
+     stored: {"version":"1:google-ads,google-adsense,meta-pixel-a,meta-pixel-b","choice":"accepted","at":"2026-12-09T14:53:30.607Z"}
+ok   (b) footer Cookie settings reopens the banner
+ok   (b) reopened: focus on Accept: accepted
+ok   (b) Escape closes and returns focus to the footer link
+ok   (b) Accept then Decline: page reloads, no tracker requests after: 0
+ok   (b) after Decline: tracker requests: 0
+ok   (b) Decline, then 8 more page loads: no banner, tracker requests: 0
+ok   (b) Decline, footer link reopens the banner
+ok   (b) Decline then Accept: tags load without reload: 3
+ok   (b) stored choice with an old version: banner again, tracker requests: 0
+ok   (b) 390 px: banner inside the viewport: x 12, width 366, height 257
+ok   (b) 390 px: no horizontal scroll: scrollWidth 390
+ok   (b) 390 px: Accept loads the tags: 3
+consent ok
+```
+
+The 3 requests after Accept are the three loader scripts (aborted in the test). What the real scripts then send (Meta `/tr`, Google conversion pings) was not seen: **needs live sighting** with a tag switched on (Meta Pixel Helper / Network tab), after go-live.
+
+## P4-5 Log, one placeholder wording
+
+This commit: BUILD-LOG header and this section; `src/legal/privacy.md` Bandsintown link placeholder reads "Bandsintown privacy policy link" instead of "link".
+
+## Phase 4 part 1 result
+
+Open for Sophie / Sari:
+
+1. Which tags to switch on (Sari): pixel `1526462504068824`, pixel `1539743972885048`, Google Ads, AdSense. Until then all off, no banner.
+2. Fill the 29 `[[TO FILL]]` placeholders (8 imprint, 21 privacy), ideally with a lawyer's eye on legal bases and the imprint requirement.
+3. **Third-party contact on page load without consent, unchanged by this part:** Bandsintown (`rest.bandsintown.com`, fetched by the browser on `/` and `/tour/`) and the YouTube preview images (`i.ytimg.com`, 29 images on `/`, `/music/`, `/videos/`, `/epk/`, `/epk-maximum-booking/`). Both are described plainly in the privacy draft. Options for a later step: self-host the preview images at build time, and have the hourly build fetch the Bandsintown dates (plan Phase 4.1 already plans a JSON copy) so the browser never calls Bandsintown. Decide before go-live.
+4. Banner wording and look: needs Sophie's sighting (screenshots above).
 
 # Phase 3 Paket A (CMS)
 
