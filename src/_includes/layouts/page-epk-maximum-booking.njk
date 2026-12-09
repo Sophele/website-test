@@ -1,0 +1,178 @@
+{#- Booking EPK partial (src/content/pages/epk-maximum-booking.md via layouts/page.njk), C2.
+    Mirrors the live page /epk-maximum-booking of 09.12.2026 (Sari's booking EPK,
+    reference/live-2026-12-09/epk-maximum-booking.html) in our token set.
+    Hidden like /epk/: not in nav.json, not linked, noindex (front matter flags).
+    All text comes from the front matter; this file only holds the order of the
+    sections, as live: hero with two buttons and photo credit, jump links,
+    figures, lead quote, official videos, album, live show, selected press,
+    press photos, booking contact. -#}
+{% from "macros.njk" import videoCard %}
+
+{%- set heroImage = hero_image %}
+<section class="hero-photo hero-page hero-page--stacked epk-hero"{% include "hero-style.njk" %}>
+  <div class="hero-photo-media">
+    {% image hero_image, hero.alt, "100vw", "hero-photo-bg", "eager" %}
+  </div>
+  <div class="wrap">
+    <p class="label">{{ hero.label }}</p>
+    <h1>{{ hero.h1 }}</h1>
+    <p class="lede">{{ hero.lede }}</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="#live">Watch live</a>
+      <a class="btn btn-outline-light" href="#booking">Book Sari Schorr</a>
+    </div>
+    <p class="epk-hero-credit">{{ hero.credit }}</p>
+  </div>
+</section>
+
+<nav class="epk-jump" aria-label="On this page">
+  <div class="wrap">
+    <a href="#videos">Videos</a>
+    <a href="#music">Music</a>
+    <a href="#press">Press</a>
+    <a href="#photos">Photos</a>
+    <a href="#booking">Bookings</a>
+  </div>
+</nav>
+
+<section class="band-tight" aria-label="Streaming and video figures">
+  <div class="wrap">
+    <div class="grid grid-3 epk-stats">
+      {%- for s in stats %}
+      <div>
+        <strong>{{ s.value }}</strong>
+        <span>{{ s.text }}</span>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap">
+    <blockquote>
+      &ldquo;{{ lead_quote.text }}&rdquo;
+      <cite>{{ lead_quote.source }}</cite>
+    </blockquote>
+  </div>
+</section>
+
+<section class="band" id="videos">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title">Official videos</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="grid grid-3">
+      {%- for v in videos %}
+      {{ videoCard(v.youtube_id, v.title, "") }}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band band-dark" id="music">
+  <div class="wrap">
+    <div class="epk-album epk-album-booking">
+      {% image "/assets/img/cover.jpg", "Running Wild album cover", "(max-width: 860px) 320px, 200px", "", "lazy", [400, 800] %}
+      <div>
+        <p class="label">{{ album.label }}</p>
+        <h2 class="section-title">{{ album.title }}</h2>
+        <div class="rule"></div>
+        <p class="lede">{{ album.text }}</p>
+        <div class="btn-row">
+          {%- for l in album.links %}
+          <a class="btn {{ 'btn-primary' if loop.first else 'btn-outline' }}" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>
+          {%- endfor %}
+        </div>
+        <p class="epk-preview"><a href="{{ album.preview_url }}" target="_blank" rel="noopener">{{ album.preview_label }}</a> <span>(full album on Samply)</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="live">
+  <div class="wrap">
+    <div class="epk-live">
+      <div>
+        <p class="label">{{ live.label }}</p>
+        <h2 class="section-title">{{ live.title }}</h2>
+        <div class="rule"></div>
+        <p class="lede">{{ live.text }}</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="{{ live.full_set_url }}" target="_blank" rel="noopener">{{ live.full_set_label }}</a>
+          <a class="btn btn-outline" href="/tour/">Tour dates</a>
+        </div>
+      </div>
+      <div>
+        {{ videoCard(live.video_id, live.video_title, "") }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="quote" id="press">
+  <div class="wrap">
+    <p class="label">Selected press</p>
+    {%- for q in press_quotes %}
+    <blockquote>
+      &ldquo;{{ q.text }}&rdquo;
+      <cite><a href="{{ q.url }}" target="_blank" rel="noopener">{{ q.source }}</a></cite>
+    </blockquote>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="grid grid-2">
+      {%- for f in press_features %}
+      <article class="news-card">
+        <div class="news-body">
+          <div class="news-date">{{ f.kicker }}</div>
+          <h3 class="news-title"><a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.title }}</a></h3>
+          <p class="news-teaser">{{ f.text }}</p>
+          <a class="news-more" href="{{ f.url }}" target="_blank" rel="noopener">Read article</a>
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+    <p class="epk-more"><a class="btn btn-outline" href="/press/">More press coverage</a></p>
+  </div>
+</section>
+
+<section class="band band-tight" id="photos">
+  <div class="wrap">
+    <div class="section-head epk-photos-head">
+      <div>
+        <h2 class="section-title">Press photos</h2>
+        <div class="rule"></div>
+      </div>
+      <a class="btn btn-primary" href="{{ photos_download_url }}" target="_blank" rel="noopener">{{ photos_download_label }}</a>
+    </div>
+    <div class="grid grid-3">
+      {%- for p in photos %}
+      {%- set img = p.image | imageHtml(p.alt, "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw") %}
+      <figure class="photo-item">
+        <a href="{{ p.image }}" target="_blank" rel="noopener">{{ img | safe }}</a>
+        <figcaption class="photo-caption">Photo: {{ p.credit }}</figcaption>
+      </figure>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band band-dark" id="booking">
+  <div class="wrap">
+    <p class="label">{{ booking.label }}</p>
+    <h2 class="section-title">{{ booking.title }}</h2>
+    <div class="rule"></div>
+    <address class="epk-booking">
+      <span class="contact-person">{{ booking.person }}</span>
+      <span class="contact-company">{{ booking.company }}</span>
+      <a href="mailto:{{ booking.email }}?subject={{ booking.email_subject | urlencode }}">{{ booking.email }}</a>
+      <a href="tel:{{ booking.phone | replace(' ', '') }}">{{ booking.phone }}</a>
+      <a href="{{ booking.url }}" target="_blank" rel="noopener">{{ booking.url_label }}</a>
+    </address>
+  </div>
+</section>
