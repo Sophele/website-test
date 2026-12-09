@@ -1,5 +1,5 @@
-NEXT: D4 (check:design and the deploy block in the workflow); then D5 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D2 (site.css on tokens); this commit = D3 (muted #696e73)
+NEXT: D5 (font pairs); then D6 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D3 (muted #696e73); this commit = D4 (check:design, Design check step in the workflow, contrast gate in the build)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -158,6 +158,121 @@ DIFF /news/ 1440 1440x4738: 37857 differing pixels
 ```
 
 The 37857 pixels are the anti-aliased grey text (dates, teasers), each off by about one step per channel. `docs/shots/design-settings/muted_before.jpg` and `muted_after.jpg` (the two PNGs of that run as JPEG). Looked at a 1200x700 crop of both (dates "31 MAY 2024", teasers): I cannot tell them apart. That is my eye on a 1x screenshot, not a test on Sophie's screens.
+
+## D4 check:design and the deploy block in the workflow
+
+Files: `scripts/check-design.mjs` (new; `--data <dir>` checks another checkout, never the repo), `package.json` (script `check:design`), `.github/workflows/pages.yml` (step "Design check" after `npm ci`, before `npm run build`; on failure the block goes through `tee -a "$GITHUB_STEP_SUMMARY"` into log and Summary, exit 1; `deploy` has `needs: build`, so nothing is uploaded or deployed), `src/_data/designTokens.js` (contrast gate on: the build itself refuses the same settings), `lib/design.js` (failure block: one line per failing pair with both colours by their CMS names and hex codes, then "What to do" with each advice once, then how to fix and that new posts are held too).
+
+```
+$ npm run -s check:design; echo $?
+ok   A1  #1a1d20 on #f6f1e7: 15.04 (min 4.5) body text, headings, menu
+ok   A2  #1a1d20 on #fbf8f2: 15.97 (min 4.5) text on cards
+ok   A3  #696e73 on #f6f1e7: 4.57 (min 4.5) dates, captions
+ok   A4  #696e73 on #fbf8f2: 4.86 (min 4.5) small text on cards
+ok   A5  #f6f1e7 on #696e73: 4.57 (min 4.5) hover of the Info button in the tour list
+ok   A6  #0f1519 on #c19a4f: 7.01 (min 4.5) text on Accent buttons
+ok   A7  #0f1519 on #dcbb74: 9.99 (min 4.5) button hover
+ok   A8  #f2ede3 on #0f1519: 15.77 (min 4.5) footer and dark bands
+ok   A9  #ffffff on #0f1519: 18.39 (min 4.5) headings on dark
+ok   A9  #ffffff on #161d22: 17.03 (min 4.5) input fields on dark
+ok   A10 #9c9b96 on #0f1519: 6.60 (min 4.5) small text on dark
+ok   A10 #9e9e9a on #161d22: 6.34 (min 4.5) placeholders on dark
+ok   A11 #dcbb74 on #0f1519: 9.99 (min 4.5) labels and links on dark
+ok   A11 #dcbb74 on #161d22: 9.25 (min 4.5) labels and links on dark cards
+ok   A12 #c19a4f on #0f1519: 7.01 (min 3) lines, button borders and labels on dark
+ok   A13 #000000 on #f6f1e7: 18.65 (min 3) header logo
+ok   A14 #ffffff on #0f1519: 18.39 (min 3) white logo in the footer
+ok   B1  #c19a4f on #f6f1e7: 2.33 (min 2.3) labels, active menu item, tour dates, links
+ok   B2  #c19a4f on #fbf8f2: 2.48 (min 2.3) chips and Read more on cards
+design ok
+0
+```
+
+All values match the plan's table 5.2 (A3 and A5 now 4.57 after D3).
+
+Negative tests, each in its own scratch copy (`<scratch>/neg.sh <name> '<patch>'`: `mkcopy.sh`, patch merged into the copy's `design.json`, then `check-design.mjs --data <copy>`). FAIL lines and exit codes verbatim:
+
+```
+$ node scripts/check-design.mjs --data <scratch>/neg-text   (+"text":"#c8c8c8", )
+FAIL A1  #c8c8c8 on #f6f1e7: 1.49 (min 4.5) body text, headings, menu
+FAIL A2  #c8c8c8 on #fbf8f2: 1.58 (min 4.5) text on cards
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-accent-pale   (+"accent":"#f0e6c8", )
+FAIL B1  #f0e6c8 on #f6f1e7: 1.11 (min 2.3) labels, active menu item, tour dates, links
+FAIL B2  #f0e6c8 on #fbf8f2: 1.18 (min 2.3) chips and Read more on cards
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-accent-pale-readable   (+"accent":"#f0e6c8", +"readable_accent":true, )
+design ok
+exit 0
+$ node scripts/check-design.mjs --data <scratch>/neg-accent-dark   (+"accent":"#5a1e1e", )
+FAIL A6  #0f1519 on #5a1e1e: 1.44 (min 4.5) text on Accent buttons
+FAIL A12 #5a1e1e on #0f1519: 1.44 (min 3) lines, button borders and labels on dark
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-dark-light   (+"dark":"#e8e8e8" )
+FAIL A6  #e8e8e8 on #c19a4f: 2.14 (min 4.5) text on Accent buttons
+FAIL A7  #e8e8e8 on #ffffff: 1.23 (min 4.5) button hover
+FAIL A8  #f2ede3 on #e8e8e8: 1.05 (min 4.5) footer and dark bands
+FAIL A9  #ffffff on #e8e8e8: 1.23 (min 4.5) headings on dark
+FAIL A9  #ffffff on #eff0f1: 1.14 (min 4.5) input fields on dark
+FAIL A10 #eeebe5 on #e8e8e8: 1.03 (min 4.5) small text on dark
+FAIL A10 #f1eee8 on #eff0f1: 1.01 (min 4.5) placeholders on dark
+FAIL A11 #ffffff on #e8e8e8: 1.23 (min 4.5) labels and links on dark
+FAIL A11 #ffffff on #eff0f1: 1.14 (min 4.5) labels and links on dark cards
+FAIL A12 #c19a4f on #e8e8e8: 2.14 (min 3) lines, button borders and labels on dark
+FAIL A14 #ffffff on #e8e8e8: 1.23 (min 3) white logo in the footer
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-bg-grey   (+"background":"#777777", )
+FAIL A1  #1a1d20 on #777777: 3.78 (min 4.5) body text, headings, menu
+FAIL A3  #696e73 on #777777: 1.15 (min 4.5) dates, captions
+FAIL A5  #777777 on #696e73: 1.15 (min 4.5) hover of the Info button in the tour list
+FAIL B1  #c19a4f on #777777: 1.71 (min 2.3) labels, active menu item, tour dates, links
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-font   (+"font_pair":"nonsense" )
+- design.json: font_pair ("Fonts") is "nonsense", which is not one of the available pairs (classic). Choose a pair from the Fonts list.
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-accent-pale-readable | grep 'A6\|A12\|B1\|B2'
+ok   A6  #0f1519 on #f0e6c8: 14.77 (min 4.5) text on Accent buttons
+ok   A12 #f0e6c8 on #0f1519: 14.77 (min 3) lines, button borders and labels on dark
+ok   B1  #736e60 on #f6f1e7: 4.52 (min 4.5) labels, active menu item, tour dates, links
+ok   B2  #736e60 on #fbf8f2: 4.80 (min 4.5) chips and Read more on cards
+```
+
+The three presets of plan 1.4 (scratch copies `neg-preset-cream-gold`, `neg-preset-sunset-rust`, `neg-preset-midnight-gold`): `design ok`, exit 0 each.
+
+The full block for Sari, copy `neg-text` (this is what lands in the run summary):
+
+```
+
+DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+
+What is wrong:
+- "Text" (#c8c8c8) on "Background" (#f6f1e7) has a contrast of 1.49 to 1. It needs at least 4.5 to 1 (used for: body text, headings, menu).
+- "Text" (#c8c8c8) on "Cards" (#fbf8f2) has a contrast of 1.58 to 1. It needs at least 4.5 to 1 (used for: text on cards).
+
+What to do:
+- Choose a darker Text colour or a lighter Background (on a dark Background: a lighter Text colour).
+- Choose a darker Text colour or a lighter Cards colour.
+
+How to fix it: open sarischorr.com/admin, go to Design settings, change the setting named above
+(or put back the value you had before, see "Original settings" in the how-to) and save.
+Until this is fixed, new posts will not appear on the site either.
+```
+
+`accent` `#f0e6c8` with the switch on: passes, the small text becomes `#736e60`. It looks pale, but it is readable; the check measures legibility, not taste (as the plan says).
+
+The build refuses the same settings (fresh copy `neg-text-build`):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/neg-text-build-out --quiet; echo "build exit $?"
+build exit 1
+[11ty] DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+[11ty] - "Text" (#c8c8c8) on "Background" (#f6f1e7) has a contrast of 1.49 to 1. It needs at least 4.5 to 1 (used for: body text, headings, menu).
+[11ty] - "Text" (#c8c8c8) on "Cards" (#fbf8f2) has a contrast of 1.58 to 1. It needs at least 4.5 to 1 (used for: text on cards).
+$ npx @11ty/eleventy --output=<scratch>/d4 --quiet && diff -rq <scratch>/d3 <scratch>/d4; echo rc=$?
+rc=0
+```
+
+Action results (green run on the branch, red run on `test/design-fail`) are logged under D5, because they exist only after this push.
 
 # CMS logo
 

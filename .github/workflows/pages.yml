@@ -27,6 +27,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Design settings (D4): colours and fonts (from D6/D7 also the home
+      # sections and the menu) are checked before anything is built. On a
+      # failure the plain English block goes to the log and to the Summary tab
+      # of the run, and the job stops here: no artifact, no deploy, the live
+      # site stays as it is.
+      - name: Design check
+        run: |
+          if npm run -s check:design > design-check.txt 2>&1; then
+            cat design-check.txt
+          else
+            grep -v '^ok ' design-check.txt | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - run: npm run build
       # Phase 3, S36: list the built news pages in the run summary (Summary
       # tab of the run) and in the job log (gh run view <id> --log), so a

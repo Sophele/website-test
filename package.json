@@ -20,7 +20,8 @@
     "admin:local": "node scripts/admin-local.mjs",
     "admin:logo-shots": "node scripts/admin-logo-shots.mjs",
     "check:consent": "node scripts/check-consent.mjs",
-    "design:shots": "node scripts/design-shots.mjs"
+    "design:shots": "node scripts/design-shots.mjs",
+    "check:design": "node scripts/check-design.mjs"
   },
   "repository": {
     "type": "git",
