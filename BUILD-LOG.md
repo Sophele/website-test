@@ -1,5 +1,5 @@
-NEXT: D10 (final checks, PR). Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D8 (CMS collection, app_title); this commit = D9 (how-to, presets, README)
+NEXT: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); then merge order #6, #7, #8, this PR; live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D9 (how-to, presets, README); this commit = D10 (final checks, BUILD-LOG result)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -667,6 +667,76 @@ Looked at: Home 1440 of all four (top 2600 px side by side) and Midnight and Gol
 - Sunset Rust: rust buttons and labels, warmer dark bands (`#17110e`); fits the hero photo.
 - Midnight and Gold: the header is dark with the white logo, cards lift slightly from the page, tour rows and contact cards readable, the opened mobile menu dark with gold for HOME. Page background and dark bands are close, the band edges almost disappear (as the plan said).
 Shots: `docs/shots/design-settings/colors/<preset>/{home,news,contact,tour}_{1440,390}.jpg` and `home_390_menu-open.jpg`, presets `cream-gold`, `cream-gold-readable`, `sunset-rust`, `midnight-gold`. How-to page: `docs/shots/design-settings/how-to/admin-how-to_{1440,390}.jpg` (looked at the new section and the table at 1440). Needs live sighting: Midnight and Gold on a phone (plan section 10, item 4).
+
+## D10 Final checks, PR
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d10
+[11ty] Copied 111 Wrote 73 files in 3.06 seconds (42.0ms each, v3.1.6)
+$ diff -rq <scratch>/base <scratch>/d10 | wc -l
+      33
+$ diff -rq <scratch>/base <scratch>/d10 | grep -v '^Only in d10/assets/fonts'
+Files base/admin/config.yml and d10/admin/config.yml differ
+Files base/admin/how-to/index.html and d10/admin/how-to/index.html differ
+Files base/assets/css/site.css and d10/assets/css/site.css differ
+Files base/assets/css/tokens.css and d10/assets/css/tokens.css differ
+$ diff -rq <scratch>/base <scratch>/d10 | grep -c '^Only in d10/assets/fonts'
+29
+$ diff <scratch>/base/assets/css/tokens.css <scratch>/d10/assets/css/tokens.css
+12a13,14
+>   --ink-rgb:  15, 21, 25;   /* --ink as channels, for rgba() shades over photos */
+>   --ink-deep-rgb: 5, 10, 13;   /* --ink minus (10, 11, 12), mobile photo shade */
+19c21
+<   --muted:    #6b7075;
+---
+>   --muted:    #696e73;
+27a30
+>   --accent-text: #c19a4f;   /* accent for small text on light backgrounds */
+$ find <scratch>/base -name '*.html' | wc -l ; find <scratch>/d10 -name '*.html' | wc -l
+      72
+      72
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/d10 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run build && npm run -s admin:smoke
+[11ty] Copied 111 Wrote 73 files in 0.18 seconds (v3.1.6)
+smoke ok
+$ npm run -s check:design | tail -4
+ok   B2  #c19a4f on #fbf8f2: 2.48 (min 2.3) chips and Read more on cards
+ok   home sections: tour, video, news, press, newsletter
+ok   menu: 8 visible, 41 letters: HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+design ok
+$ node scripts/check-design.mjs --site _site | tail -2
+ok   menu targets: 8 internal pages exist in _site
+design ok
+$ npm run -s check:consent -- --scratch <scratch>/consent-d10 | tail -3
+ok   (b) 390 px: no horizontal scroll: scrollWidth 390
+ok   (b) 390 px: Accept loads the tags: 3
+consent ok
+$ node scripts/admin-local.mjs --out <scratch>/local-d10 --write --jpeg <scratch>/../test-4032.jpg; echo "exit $?"
+exit 0
+$ grep -c 'MISSING\|LEAKED\|error' <scratch>/local-d10.txt
+0
+sidebar: Design settings = 3
+write: design/look put back: byte-identical to the repo
+write: design/home put back: same data as the repo, other line breaks
+write: design/menu put back: DIFFERENT data: "[ { \"label\": \"HOME\", \"url\": \"/\", \"visible\": true }, { \"label\":
+10 files new or changed, 0 removed
+$ node scripts/shots.mjs --pages /,/music/ --widths 1440 --out <scratch>/shots-check | tail -2
+| home | 1440 | 1440 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+$ node scripts/design-shots.mjs --compare <scratch>/base <scratch>/d10 | tail -1
+30 shots, 30 differing
+$ node scripts/design-shots.mjs --compare <scratch>/d3 <scratch>/d10 --pages (all 14 except /admin/how-to/) | tail -1
+28 shots, 0 differing
+```
+
+Every HTML page except the how-to is byte-identical to before the package. The pixel differences against the base all come from D3 (Secondary text one step darker, 1760 to 120514 anti-aliased pixels per page, most on Behind the Songs, which has a lot of grey text): from D3 to D10 nothing visible changed on any page except the how-to (new section). Intentional differences against `feat/cms-logo`: `site.css` (tokens, `--accent-text`, lining-nums, the how-to table), `tokens.css` (3 new tokens, `--muted`), `admin/config.yml`, `admin/how-to/index.html`, 29 new files in `assets/fonts/`.
+
+## Design settings result
+
+Pushed `feat/design-settings` D1 to D10, PR to `feat/cms-logo` (stacked on #8). For Sophie first: the two decisions set as defaults (readable accent text off: compare `docs/shots/design-settings/colors/cream-gold` with `cream-gold-readable`; D3 muted, revertable alone) and the menu rule (D7: 1050 px row instead of the plan's 52 letters, a 9th item wraps between 961 and about 1050 px). Fallback used: D6 `asyncEach` (the plan's for-loop and its if-branch fallback both left the news section empty). Needs live sighting: colour picker with a real GitHub login in Chrome and Safari; the whole red/green path after the merge incl. the "Run failed" email and the Summary tab; five font pairs on iPhone and Retina; Midnight and Gold on a phone; 9-item menu on a 1024 px tablet; sign-in screen in the dark Sveltia theme. Throwaway branch `test/design-fail` stays until Sophie deletes it.
 
 # CMS logo
 
