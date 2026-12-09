@@ -19,7 +19,10 @@ backend:
 site_url: https://www.sarischorr.com
 display_url: https://www.sarischorr.com
 logo:
-  src: /assets/img/logo-black.png
+  # White logo on an ink plate (#0f1519): readable in Sveltia's light AND dark theme,
+  # on the sign-in screen, in the app bar and as the tab icon. Sveltia 0.273.1 has no
+  # light/dark variant for the logo (only src and show_in_header). BUILD-LOG "CMS logo".
+  src: /assets/img/logo-cms.png
 
 media_folder: /src/assets/img/uploads
 public_folder: /assets/img/uploads
