@@ -1,9 +1,77 @@
-NEXT: Phase 4 part 2 (Bandsintown, MailerLite form, Bandcamp, sitemap/robots/OG/CNAME); before go-live: Sari picks the tags, Sophie fills [[TO FILL]] in src/legal/; Paket B (S37) of Phase 3 still open
-LAST COMMIT: 7fb4fc5 (P4-4, button fix and screenshots); this commit = P4-5 (Phase 4 part 1 log)
-BRANCH: feat/phase4-consent-legal (stacked on feat/cms, PR #6)
+NEXT: merge order #6, #7, then this PR; then Phase 4 part 2 (Bandsintown, MailerLite form, Bandcamp, sitemap/robots/OG/CNAME); before go-live: Sari picks the tags, Sophie fills [[TO FILL]] in src/legal/; Paket B (S37) of Phase 3 still open; CMS logo needs live sighting on a Retina screen
+LAST COMMIT: 858aa76 (L1, CMS logo); this commit = L2 (CMS logo log)
+BRANCH: feat/cms-logo (stacked on feat/phase4-consent-legal, PR #7, which is stacked on feat/cms, PR #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
+
+# CMS logo
+
+Spec: CoS brief 09.12.2026 after Sophie's feedback the same day (dark logo on a dark background, almost unreadable at sign-in and top left; use the white logo; top-left logo a bit larger). Branch `feat/cms-logo` from `feat/phase4-consent-legal` fc2a790 (PR #7, open); this PR is stacked on #7. Commits `L<n>: ...`. `<scratch>` = the agent's session scratchpad. Public site header and footer logos are not touched (`git diff feat/phase4-consent-legal --stat -- src/_includes src/assets/css` is empty).
+
+## What Sveltia 0.273.1 offers (read in the bundle and `types/public.d.ts` from unpkg)
+
+- `logo` has exactly two options: `src` and `show_in_header` (JSON schema `LogoOptions`, `additionalProperties: false`). No light/dark variant, no size. `src` is used on the sign-in screen, in the app bar and as the favicon.
+- Sizes are fixed in Sveltia's component CSS: sign-in `.logo` `height: 160px; width: auto` (120px under 768px); app bar `img.logo` `width: 24px; height: 24px; object-fit: contain` inside a square 32px `button.iconic` (`aspect-ratio: 1/1`).
+- Custom CSS: no `registerCustomStyle`; `registerPreviewStyle` only styles the preview pane. A `<style>` in `src/admin/index.html` works because Sveltia renders into the normal document (no shadow DOM).
+- Theme: Sveltia sets `html[data-theme="light"|"dark"]` (auto from `prefers-color-scheme`, or the user's choice in Preferences).
+
+## Decision
+
+- **One logo treatment readable in both themes, through the official option.** `logo.src: /assets/img/logo-cms.png` = `logo-white.png` (650x225) centred on a plate in the site's `--ink` #0f1519, 750x300, corner radius 20px, transparent outside the corners. Made once with Playwright from `logo-white.png` (screenshot of a div with `omitBackground`; the one-off script stayed in `<scratch>`, the parameters are these). On the light theme it reads as a dark badge; on the dark theme the plate is close to the app bar colour and the white letters carry it. Also fixes the browser tab icon, which uses the same file.
+- **Not chosen: theme-aware swap** (white in dark, black in light) would need `html[data-theme=dark] img.logo { content: url(...) }` on the sign-in screen as well, i.e. CSS on Sveltia internals for the legibility itself. With the plate, legibility depends on no selector at all; only the size does.
+- **Size needs CSS** (no option). Two rules in `src/admin/index.html`, scoped to the app bar so the sign-in logo is not affected:
+  - `.sui.toolbar img.logo { width: auto; height: 32px; }`
+  - `.sui.toolbar button.iconic:has(> img.logo) { aspect-ratio: auto; width: auto; padding: 0 2px; }`
+  - Selectors relied on: `.sui.toolbar` (Sveltia UI toolbar, class `sui toolbar horizontal primary`), `img.logo`, `button.iconic`. If an upgrade renames them, the logo falls back to Sveltia's 24x24: still readable thanks to the plate, only small again. Check the app bar after every Sveltia version bump (`npm run admin:logo-shots`).
+
+## L1 Logo file, config, CSS, screenshot harness
+
+Commit 858aa76. Files: `src/assets/img/logo-cms.png` (new), `src/admin/config.yml` (`logo.src`, comment), `src/admin/index.html` (`<style>`, two rules), `scripts/admin-logo-shots.mjs` (new; serves `_site`, opens `/admin/` in Playwright Chromium with `colorScheme` light and dark, gets past sign-in with the OPFS trick of `admin-local.mjs`, prints `data-theme` and the rendered logo boxes, saves screenshots; `--dom` prints the parent chain of the app bar logo), `package.json` (script `admin:logo-shots`), `docs/shots/cms-logo/` (new).
+
+Sizes (rendered box of `img.logo`, 1440x900 viewport, from the script):
+
+| Place | Before | After |
+|---|---|---|
+| Sign-in | 462x160 (black logo, transparent) | 400x160 plate, letters about 347x120 |
+| App bar | 24x24 box, letters about 24x8 | 80x32 plate, letters about 69x24 |
+
+The app bar is 56px high; the 32px logo sits at y 12 like the 32px buttons next to it.
+
+```
+$ node scripts/admin-logo-shots.mjs --shots <scratch>/before --dom      (before, fc2a790)
+light: data-theme=light; sign-in logo /assets/img/logo-black.png 462x160 at 489,229
+light: app bar logo /assets/img/logo-black.png 24x24 at 14,16
+img.logo.svelte-15c9hhi 24x24
+  < button.sui.button.ghost.medium.svelte-1ejy9c4.iconic[role=button] 32x32
+  < div.buttons[role=none] 390x36
+  < div.inner.svelte-1b537d2[role=none] 0x0
+  < div.sui.toolbar.horizontal.primary.svelte-1b537d2[role=toolbar] 1440x56
+dark: data-theme=dark; sign-in logo /assets/img/logo-black.png 462x160 at 489,229
+dark: app bar logo /assets/img/logo-black.png 24x24 at 14,16
+$ npx @11ty/eleventy && node scripts/admin-logo-shots.mjs                 (after)
+light: data-theme=light; sign-in logo /assets/img/logo-cms.png 400x160 at 520,229
+light: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
+dark: data-theme=dark; sign-in logo /assets/img/logo-cms.png 400x160 at 520,229
+dark: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
+logo shots ok: docs/shots/cms-logo
+$ npm run -s admin:smoke
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- _site | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/consent | tail -1
+consent ok
+```
+
+Screenshots, looked at: `docs/shots/cms-logo/signin_light.png`, `signin_dark.png`, `appbar_light.png`, `appbar_dark.png`, plus `appbar_light_crop.png` and `appbar_dark_crop.png` (top left 480x72). In all four the white "SARI SCHORR" is clearly readable; before (`<scratch>/before/signin_dark.png`) the black logo on Sveltia's dark background was barely visible.
+
+Needs live sighting: (1) a Retina screen (shots are 1x; the 650px source is enough for 2x at 32px and 160px, not seen); (2) the browser tab icon with the plate (not captured by Playwright screenshots); (3) the app bar after a real GitHub login (the shots use local-repository mode; the header is the same component, not seen with GitHub); (4) Sveltia's Preferences theme switch overriding the system scheme (the shots only vary `prefers-color-scheme`).
+
+## L2 Log
+
+This section and the header lines.
 
 # Phase 4 part 1 (consent, legal)
 

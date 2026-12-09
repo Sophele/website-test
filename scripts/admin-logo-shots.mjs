@@ -5,7 +5,7 @@
 // holds a copy of src/ and a stub .git/HEAD). Writes nothing to the repo
 // except the screenshots.
 //
-// Usage: npm run build && npm run admin:logo-shots --  [--shots docs/shots/cms-logo] [--dom]
+// Usage: npm run build && npm run admin:logo-shots -- [--shots docs/shots/cms-logo] [--dom]
 
 import http from "node:http";
 import { readFile, readdir, stat, mkdir } from "node:fs/promises";
