@@ -1,5 +1,5 @@
-NEXT: finish "Content sync 2026-12, follow-up" (C4 contact phone, C5 Behind the Songs), then PR, then Phase 3 (Sveltia CMS)
-LAST COMMIT: 47b36ea (C3); this commit = C4 (contact phone)
+NEXT: C6 (/maximum-booking redirects to the booking EPK, correction of C3), then PR, then Phase 3 (Sveltia CMS)
+LAST COMMIT: 8e55d7a (C4); this commit = C5 (Behind the Songs)
 BRANCH: feat/content-sync-2026-12-b
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
@@ -1890,6 +1890,62 @@ $ npm run shots -- --pages /contact/ --widths 1440,390 --out docs/shots/content-
 Rendered card, verbatim from the built HTML: `<div class="contact-territory">Germany</div> <div class="contact-company">MAXIMUM Booking</div> <div class="contact-person">Jeff Aug</div> <div class="contact-detail"><a href="mailto:info@maximumbooking.com">info@<wbr>maximumbooking.com</a></div> <div class="contact-detail"><a href="tel:+491776424221">+49 (0) 177 642 4221</a></div> <div class="contact-detail">Weidachstr. 13</div> ...`
 
 Page count unchanged (68). Looked at `contact_1440.jpg` and `contact_390.jpg` (booking crops): the Germany card shows Jeff Aug, e-mail, the phone underlined like Midnight Mango's, then the address; the card grows by one line, neighbours unchanged, no overflow at 390.
+
+## C5 Behind the Songs page, reachable from Music
+
+Previous commit: 8e55d7a `C4: contact, phone for maximum booking`
+Commit: `C5: behind the songs page, linked from music`
+
+Files: `src/content/pages/behind-the-songs.md` (new: intro paragraph = Markdown body; `label`, `lede`, `songs_heading` and `songs[]` with `track`, `title`, `text` in front matter, so the CMS can pick them up as a list widget), `src/_includes/layouts/page-behind-the-songs.njk` (new partial), `src/_data/redirects.json` (`{"from": "/behind-the-songs", "to": null}` removed: the URL is a page now), `src/_data/nav.json` (MUSIC gets `"also": ["/behind-the-songs/"]`), `src/_includes/header.njk` (`aria-current` also for URLs in `also`), `src/music.njk` (button "Behind the Songs" under the track listing), `src/assets/css/site.css` (C5 block), `README.md` (pages row), `docs/shots/content-sync/{behind-the-songs,music}_{1440,390}.jpg`, `measure.json`.
+
+Source: NODEX `work/active/Sari/website/kassensturz-2026-12-09/raw/behind-the-songs.html` (live, 09.12.; lastmod 2026-10-11). One code block: eyebrow "Sari Schorr", H1 "Behind the Songs", subtitle "Running Wild · Lyric Synopsis", intro paragraph, heading "The Stories Behind Running Wild", ten song cards (track number, title, text), footer line "SARI SCHORR · RUNNING WILD · sarischorr.com". All text copied verbatim (apostrophes as live: straight in most places, curly in "they’re"; the ellipsis in "future generations…like me." kept). The page has **no song images** (the only `<img>` tags are the Squarespace header logo), so nothing went into the image pipeline.
+
+Nav decision: our header has no dropdowns (flat `nav.json`, eight items). Least invasive option, keeping the live structure "MUSIC > BEHIND THE SONGS": (1) no new top-level item; (2) on `/music/` a small outline button "Behind the Songs" directly under the track listing (the ten songs the page talks about); (3) on `/behind-the-songs/` the header keeps MUSIC marked (`aria-current="page"`), via a new optional `also` list on a nav item, so a visitor sees where they are; (4) a "Back to Music" button at the end of the page. The page is public (no `noindex`, not hidden), like any other page.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/f5
+[11ty] Copied 79 Wrote 69 files in 6.27 seconds (90.9ms each, v3.1.6)
+$ find <scratch>/f5 -name '*.html' | wc -l
+      69
+$ node scripts/check-redirects.mjs <scratch>/f5
+104 urls: 46 pages, 17 redirects, 41 deliberate 404, 0 unhandled
+$ grep -c 'class="card bts-song"' <scratch>/f5/behind-the-songs/index.html
+10
+$ grep -o '<h1>[^<]*</h1>\|<p class="lede">[^<]*</p>' <scratch>/f5/behind-the-songs/index.html
+<h1>Behind the Songs</h1>
+<p class="lede">Running Wild · Lyric Synopsis</p>
+<p class="lede">Tour dates, releases and the occasional note from the road.</p>     (footer)
+$ grep -o 'aria-current="page">[^<]*' <scratch>/f5/behind-the-songs/index.html <scratch>/f5/music/index.html
+<scratch>/f5/music/index.html:aria-current="page">MUSIC
+<scratch>/f5/behind-the-songs/index.html:aria-current="page">MUSIC
+$ grep -o 'href="/behind-the-songs/"[^>]*>[^<]*' <scratch>/f5/music/index.html
+href="/behind-the-songs/">Behind the Songs
+$ grep -o '<meta name="robots"[^>]*>' <scratch>/f5/behind-the-songs/index.html || echo "no robots meta"
+no robots meta
+$ grep -o 'future generations…like me.' <scratch>/f5/behind-the-songs/index.html
+future generations…like me.
+$ grep -c '—' <scratch>/f5/behind-the-songs/index.html
+0
+$ npm run build && npm run shots -- --pages /behind-the-songs/,/music/ --widths 1440,390 --out docs/shots/content-sync
+[11ty] Copied 79 Wrote 69 files in 0.38 seconds (v3.1.6)
+| behind-the-songs | 1440 | 1440 | yes | true | true | - | - |
+| behind-the-songs | 390 | 390 | yes | true | true | - | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+| music | 390 | 390 | yes | true | true | - | - |
+```
+
+Verbatim sample from the built page (card 04): `<p class="label">04</p> <h3>Man On Fire</h3> <p>This song was inspired by my father, a complicated man who faced more than his share of life&#39;s challenges. ... At its heart, the song is a tribute to resilience – the quiet courage it takes to endure, survive, and keep the fire burning even in the darkest moments. Dad never gave up.</p>`
+
+Page count 68 -> 69 (+1 `/behind-the-songs/index.html`); `check:redirects` pages 45 -> 46, deliberate 404 42 -> 41.
+
+Looked at `behind-the-songs_1440.jpg` (top 1800 px), `behind-the-songs_390.jpg` (top), `music_1440.jpg` (track listing area): 1440: title row, MUSIC underlined in gold in the header, intro at prose width, heading with rule, ten cards in two columns (track number in gold, Baskerville title, muted text), no overflow. 390: one column, everything readable. Music: the outline button sits under "10 Finding My Way", left aligned with the list.
+
+Deviations:
+- **One em dash replaced.** Live "a tribute to resilience—the quiet courage" (card 04). The house rule is no em dashes anywhere, so it reads "resilience – the quiet courage" (spaced en dash, the dash Sari uses elsewhere, e.g. "Sari Schorr – Running Wild"). Everything else is verbatim. If Sari's exact punctuation must win, it is a one-character edit in `behind-the-songs.md`.
+- Not carried over: Sari's own page footer "SARI SCHORR · RUNNING WILD · sarischorr.com" (our site footer instead), her drop-cap and colours (design stays ours).
+- "Back to Music" (button) and "Behind the Songs" (button label on Music) are my UI text.
 
 ---
 

@@ -1306,3 +1306,10 @@ p { margin: 0 0 var(--s4); }
 @media (max-width: 860px) {
   .epk-live { grid-template-columns: 1fr; }
 }
+/* C5 (content sync follow-up): Behind the Songs page and its link on Music. */
+.bts-intro { margin-bottom: var(--s8); font-size: 17px; }
+.bts-song h3 { font-size: 21px; letter-spacing: .02em; margin-bottom: var(--s3); }
+.bts-song .label { margin-bottom: var(--s2); }
+.bts-song p:last-child { margin: 0; color: var(--muted); }
+.bts-back { margin: var(--s7) 0 0; }
+.bts-link { margin: var(--s5) 0 0; }
