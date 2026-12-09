@@ -31,12 +31,13 @@ h1, h2, h3, h4 {
   font-weight: 700;
   margin: 0;
   line-height: 1.2;
+  font-variant-numeric: lining-nums;  /* Design settings: no old-style figures in any heading font (Playfair) */
 }
 
 p { margin: 0 0 var(--s4); }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
 }
 
@@ -67,7 +68,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
   margin: 0 0 var(--s3);
 }
 
@@ -189,9 +190,9 @@ p { margin: 0 0 var(--s4); }
   border-bottom: 2px solid transparent;
 }
 
-.site-nav a:hover { color: var(--gold); }
+.site-nav a:hover { color: var(--accent-text); }
 .site-nav a[aria-current="page"] {
-  color: var(--gold);
+  color: var(--accent-text);
   border-bottom-color: var(--gold);
 }
 
@@ -362,10 +363,10 @@ p { margin: 0 0 var(--s4); }
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(15, 21, 25, .55) 0%,
-    rgba(15, 21, 25, .18) 32%,
-    rgba(15, 21, 25, .72) 76%,
-    rgba(15, 21, 25, .95) 100%
+    rgba(var(--ink-rgb), .55) 0%,
+    rgba(var(--ink-rgb), .18) 32%,
+    rgba(var(--ink-rgb), .72) 76%,
+    rgba(var(--ink-rgb), .95) 100%
   );
 }
 
@@ -473,7 +474,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
 }
 
 .tour-strip-city {
@@ -587,7 +588,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
 }
 
 .tour-city {
@@ -693,7 +694,7 @@ p { margin: 0 0 var(--s4); }
 
 .track-num {
   font-family: var(--font-head);
-  color: var(--gold);
+  color: var(--accent-text);
   font-size: 13px;
 }
 
@@ -744,7 +745,7 @@ p { margin: 0 0 var(--s4); }
   justify-content: center;
   color: var(--white);
   font-size: 20px;
-  background: rgba(15, 21, 25, .25);
+  background: rgba(var(--ink-rgb), .25);
 }
 
 .play-badge span {
@@ -886,7 +887,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
   margin-bottom: var(--s3);
 }
 
@@ -911,7 +912,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
   text-decoration: none;
 }
 .news-more:hover { text-decoration: underline; }
@@ -927,7 +928,7 @@ p { margin: 0 0 var(--s4); }
   gap: var(--s3);
 }
 .archive-list a { color: var(--text); text-decoration: none; }
-.archive-list a:hover { color: var(--gold); }
+.archive-list a:hover { color: var(--accent-text); }
 .archive-date { min-width: 110px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 
 /* ---------- CONTACT ---------- */
@@ -955,7 +956,7 @@ p { margin: 0 0 var(--s4); }
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--gold);
+  color: var(--accent-text);
 }
 .contact-icon svg {
   width: 19px;
@@ -972,7 +973,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
   margin-bottom: var(--s2);
 }
 
@@ -990,7 +991,7 @@ p { margin: 0 0 var(--s4); }
 
 .contact-detail { font-size: 14px; }
 .contact-detail a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.contact-detail a:hover { color: var(--gold); }
+.contact-detail a:hover { color: var(--accent-text); }
 
 /* ---------- NEWSLETTER ---------- */
 
@@ -1130,7 +1131,7 @@ p { margin: 0 0 var(--s4); }
 .prose h2, .prose h3 { margin-top: var(--s6); }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose li + li { margin-top: var(--s2); }
-.prose a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+.prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .prose blockquote { margin-inline: 0; padding-left: var(--s4); border-left: 2px solid var(--line); }
 .prose img { max-width: 100%; }
 
@@ -1188,10 +1189,10 @@ p { margin: 0 0 var(--s4); }
 .hero-page::after {
   background: linear-gradient(
     180deg,
-    rgba(15, 21, 25, 0) 0%,
-    rgba(15, 21, 25, 0) 45%,
-    rgba(15, 21, 25, .65) 72%,
-    rgba(15, 21, 25, .94) 100%
+    rgba(var(--ink-rgb), 0) 0%,
+    rgba(var(--ink-rgb), 0) 45%,
+    rgba(var(--ink-rgb), .65) 72%,
+    rgba(var(--ink-rgb), .94) 100%
   );
 }
 .hero-page .wrap { padding-block: var(--s7) var(--s6); }
@@ -1213,10 +1214,10 @@ p { margin: 0 0 var(--s4); }
   .hero-page--overlay::after {
     background: linear-gradient(
       180deg,
-      rgba(5, 10, 13, 0) 0%,
-      rgba(5, 10, 13, 0) 38%,
-      rgba(5, 10, 13, .6) 62%,
-      rgba(5, 10, 13, .92) 100%
+      rgba(var(--ink-deep-rgb), 0) 0%,
+      rgba(var(--ink-deep-rgb), 0) 38%,
+      rgba(var(--ink-deep-rgb), .6) 62%,
+      rgba(var(--ink-deep-rgb), .92) 100%
     );
   }
   .hero-page--overlay .wrap { padding-block: 40px 34px; }
@@ -1230,7 +1231,7 @@ p { margin: 0 0 var(--s4); }
 .photo-item { margin: 0 0 var(--s5); }
 /* S22: news list pagination and post hero. */
 .news-title a { color: inherit; text-decoration: none; }
-.news-title a:hover { color: var(--gold); }
+.news-title a:hover { color: var(--accent-text); }
 .news-pagination {
   display: flex;
   justify-content: space-between;
@@ -1287,7 +1288,7 @@ p { margin: 0 0 var(--s4); }
 .epk-jump .wrap { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); padding-block: var(--s3); }
 .epk-jump a { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-2); text-decoration: none; }
 .epk-jump a:hover { text-decoration: underline; }
-.epk-stats strong { display: block; font-family: var(--font-head); font-size: clamp(24px, 2.6vw, 32px); color: var(--gold); }
+.epk-stats strong { display: block; font-family: var(--font-head); font-size: clamp(24px, 2.6vw, 32px); color: var(--accent-text); }
 .epk-stats span { display: block; margin-top: var(--s1); font-size: 14px; color: var(--muted); }
 .epk-album-booking { max-width: 900px; }
 .epk-album-booking .label { margin-bottom: var(--s3); }
@@ -1323,7 +1324,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
 }
 
 /* ---- Phase 4: footer legal links, consent banner, legal pages ---- */
@@ -1403,3 +1404,12 @@ p { margin: 0 0 var(--s4); }
 .legal h2 { font-size: 22px; }
 .legal h3 { font-size: 18px; }
 .legal code { font-size: .92em; }
+
+/* Design settings (D2). --accent-text is the accent colour of small text on
+   light backgrounds (tokens.css: the accent itself, or a darker shade when
+   "Readable accent text" is on). Dark areas keep the plain accent, which is
+   readable there. Buttons, lines and hover backgrounds always use --gold. */
+.band-dark, .hero-album, .hero-photo, .hero-page, .quote, .next-show, .press-box,
+.newsletter, .site-footer, .consent, .epk-jump, .epk-kit, .epk-booking {
+  --accent-text: var(--gold);
+}

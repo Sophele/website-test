@@ -1,5 +1,5 @@
-NEXT: D2 (site.css hangs fully on the tokens) of the Design settings package; then D3 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: 5e64fb6 (L2, CMS logo log); this commit = D1 (design.json, lib/design.js, tokens and fonts from templates)
+NEXT: D3 (Secondary text one step darker) of the Design settings package; then D4 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D1 (design.json, lib/design.js, tokens and fonts from templates); this commit = D2 (site.css on tokens, accent-text, header logo, design-shots)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -70,6 +70,73 @@ exit 1
 ```
 
 `--gold-2` for `#336699`: accent + (27, 33, 37) = `#4e87be`, below 4.5:1 on Dark, stepped towards white to `#5289bf`.
+
+## D2 site.css hangs fully on the tokens
+
+Files: `src/assets/css/site.css` (13 fixed `rgba(15, 21, 25, x)` / `rgba(5, 10, 13, x)` became `rgba(var(--ink-rgb), x)` / `rgba(var(--ink-deep-rgb), x)`; `h1, h2, h3, h4` get `font-variant-numeric: lining-nums`; the focus outline and 16 text colours use `--accent-text`; new block at the end sets `--accent-text: var(--gold)` in the dark areas of plan 1.2), `src/_design/tokens.css.njk` (three new tokens), `src/_includes/header.njk` (logo file from `designTokens.headerLogo`), `scripts/design-shots.mjs` (new; `--compare` and `--matrix`), `package.json` (script `design:shots`).
+
+The 22 `color: var(--gold)` hits (grep counts `border-color` too), one by one:
+- Text, now `--accent-text` (16): `.label`, `.site-nav a:hover`, `.site-nav a[aria-current="page"]` (text), `.tour-strip-date`, `.tour-date`, `.track-num`, `.chip` (text), `.news-more`, `.archive-list a:hover`, `.contact-icon`, `.contact-territory`, `.contact-detail a:hover`, `.prose a`, `.news-title a:hover`, `.epk-stats strong`, `.news-archive-year`. Plus `:focus-visible` outline.
+- Stay `--gold` (6, lines and borders): `.btn-primary`, `.btn-outline`, `.btn-outline-light` border-color, the active menu underline (`border-bottom-color`), `.site-social a:hover` and `.platform:hover` (gold background with ink text).
+- Hover states on a gold background (`background: var(--gold); color: var(--ink)`) are unchanged.
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d2 --quiet
+[11ty] Copied 82 Wrote 73 files in 3.05 seconds (41.7ms each, v3.1.6)
+$ diff -rq <scratch>/base <scratch>/d2
+Files <scratch>/base/assets/css/site.css and <scratch>/d2/assets/css/site.css differ
+Files <scratch>/base/assets/css/tokens.css and <scratch>/d2/assets/css/tokens.css differ
+$ diff <scratch>/base/assets/css/tokens.css <scratch>/d2/assets/css/tokens.css
+12a13,14
+>   --ink-rgb:  15, 21, 25;   /* --ink as channels, for rgba() shades over photos */
+>   --ink-deep-rgb: 5, 10, 13;   /* --ink minus (10, 11, 12), mobile photo shade */
+27a30
+>   --accent-text: #c19a4f;   /* accent for small text on light backgrounds */
+$ grep -c 'rgba(15, 21, 25\|rgba(5, 10, 13' src/assets/css/site.css
+0
+$ node scripts/design-shots.mjs --compare <scratch>/base <scratch>/d2 --keep <scratch>/d2keep
+same / 1440 1440x4119: 0 differing pixels
+same / 390 390x5632: 0 differing pixels
+same /music/ 1440 1440x3108: 0 differing pixels
+same /music/ 390 390x6357: 0 differing pixels
+same /tour/ 1440 1440x2015: 0 differing pixels
+same /tour/ 390 390x2100: 0 differing pixels
+same /videos/ 1440 1440x4258: 0 differing pixels
+same /videos/ 390 390x7595: 0 differing pixels
+same /photos/ 1440 1440x2968: 0 differing pixels
+same /photos/ 390 390x5565: 0 differing pixels
+same /press/ 1440 1440x3025: 0 differing pixels
+same /press/ 390 390x4506: 0 differing pixels
+same /news/ 1440 1440x4738: 0 differing pixels
+same /news/ 390 390x6137: 0 differing pixels
+same /contact/ 1440 1440x2435: 0 differing pixels
+same /contact/ 390 390x3806: 0 differing pixels
+same /bio/ 1440 1440x2387: 0 differing pixels
+same /bio/ 390 390x2723: 0 differing pixels
+same /behind-the-songs/ 1440 1440x2723: 0 differing pixels
+same /behind-the-songs/ 390 390x5438: 0 differing pixels
+same /epk/ 1440 1440x2857: 0 differing pixels
+same /epk/ 390 390x5118: 0 differing pixels
+same /epk-maximum-booking/ 1440 1440x5670: 0 differing pixels
+same /epk-maximum-booking/ 390 390x9425: 0 differing pixels
+same /imprint/ 1440 1440x1702: 0 differing pixels
+same /imprint/ 390 390x2346: 0 differing pixels
+same /news/sari-sells-out-london/ 1440 1440x2494: 0 differing pixels
+same /news/sari-sells-out-london/ 390 390x3438: 0 differing pixels
+same /admin/how-to/ 1440 1440x2599: 0 differing pixels
+same /admin/how-to/ 390 390x3758: 0 differing pixels
+30 shots, 0 differing
+```
+
+`lining-nums` moves nothing with Libre Baskerville (0 pixels on every page), so it stays in `site.css` for every pair. Proof that the comparison sees a change (accent `#336699` copy from D1):
+
+```
+$ node scripts/design-shots.mjs --compare <scratch>/base <scratch>/n1out --pages / --widths 1440
+DIFF / 1440 1440x4119: 53881 differing pixels
+1 shots, 1 differing
+```
+
+Scratch copies: "Readable accent text" on with today's colours gives `--accent-text: #836936` (as computed in the plan run); background `#11161a` gives the header `src="/assets/img/logo-white.png"` (default: `logo-black.png`).
 
 # CMS logo
 

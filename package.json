@@ -19,7 +19,8 @@
     "admin:smoke": "node scripts/admin-smoke.mjs",
     "admin:local": "node scripts/admin-local.mjs",
     "admin:logo-shots": "node scripts/admin-logo-shots.mjs",
-    "check:consent": "node scripts/check-consent.mjs"
+    "check:consent": "node scripts/check-consent.mjs",
+    "design:shots": "node scripts/design-shots.mjs"
   },
   "repository": {
     "type": "git",

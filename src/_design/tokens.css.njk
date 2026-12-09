@@ -11,6 +11,8 @@
   /* Surfaces */
   --ink:      {{ designTokens.ink }};   /* dark surface */
   --ink-2:    {{ designTokens.ink2 }};   /* card on dark */
+  --ink-rgb:  {{ designTokens.inkRgb }};   /* --ink as channels, for rgba() shades over photos */
+  --ink-deep-rgb: {{ designTokens.inkDeepRgb }};   /* --ink minus (10, 11, 12), mobile photo shade */
   --paper:    {{ designTokens.paper }};   /* light surface, page background */
   --paper-2:  {{ designTokens.paper2 }};   /* card on light */
   --white:    #ffffff;
@@ -26,6 +28,7 @@
   --line-soft: {{ designTokens.lineSoftRgba }};
   --gold:     {{ designTokens.gold }};
   --gold-2:   {{ designTokens.gold2 }};
+  --accent-text: {{ designTokens.accentText }};   /* accent for small text on light backgrounds */
 
   /* Type */
   --font-head: {{ designTokens.fontHead | safe }};
