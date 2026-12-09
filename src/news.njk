@@ -2,41 +2,37 @@
 layout: layouts/base.njk
 title: News
 description: "News from Sari Schorr: album, single and tour announcements."
-pagination:
-  data: collections.newsByDate
-  size: 12
-  alias: posts
-permalink: "/news/{% if pagination.pageNumber > 0 %}page/{{ pagination.pageNumber + 1 }}/{% endif %}"
+permalink: /news/
 ---
-{#- News list: 12 posts per page from collections.newsByDate (newest first),
-    /news/, /news/page/2/, ... Drafts are not in the collection. -#}
+{#- News list (Phase 3, S34): the newest posts as cards (collections.newsRecent,
+    count = settings.newsRecentCount), every older post in a year archive
+    (collections.newsArchiveByYear). No pagination; /news/page/N/ is no longer
+    built. Drafts and scheduled posts are not in the collections. -#}
 {% from "macros.njk" import titleRow, newsCard %}
-{%- set pageCount = pagination.pages | length %}
-{{ titleRow("Latest" if pagination.pageNumber == 0 else "Page " + (pagination.pageNumber + 1) + " of " + pageCount, "News", "Album, single and tour announcements." if pagination.pageNumber == 0 else "") }}
+{{ titleRow("Latest", "News", "Album, single and tour announcements.") }}
 
 <section class="band">
   <div class="wrap">
     <div class="grid grid-2">
-      {%- for post in posts %}
+      {%- for post in collections.newsRecent %}
       {%- set img = (post.data.image | imageHtml(post.data.image_alt or post.data.title, "(max-width: 620px) 100vw, 50vw", "", "lazy", [400, 800])) if post.data.image else "" %}
       {{ newsCard(post, img) }}
       {%- endfor %}
     </div>
 
-    {%- if pageCount > 1 %}
-    <nav class="news-pagination" aria-label="News pages">
-      {%- if pagination.href.previous %}
-      <a class="btn btn-outline" href="{{ pagination.href.previous }}" rel="prev">Newer</a>
-      {%- else %}
-      <span></span>
-      {%- endif %}
-      <span class="news-pagination-count">Page {{ pagination.pageNumber + 1 }} of {{ pageCount }}</span>
-      {%- if pagination.href.next %}
-      <a class="btn btn-outline" href="{{ pagination.href.next }}" rel="next">Older</a>
-      {%- else %}
-      <span></span>
-      {%- endif %}
-    </nav>
+    {%- if collections.newsArchiveByYear | length %}
+    <div class="section-head news-archive">
+      <h2 class="section-title">Archive</h2>
+      <div class="rule"></div>
+    </div>
+    {%- for group in collections.newsArchiveByYear %}
+    <h3 class="news-archive-year">{{ group.year }}</h3>
+    <ul class="archive-list">
+      {%- for item in group.items %}
+      <li class="archive-item"><span class="archive-date">{{ item.data.date | siteDate }}</span><a href="{{ item.url }}">{{ item.data.title }}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- endfor %}
     {%- endif %}
   </div>
 </section>

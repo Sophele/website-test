@@ -1,4 +1,5 @@
-import { toInstant, formatSite } from "./lib/tz.js";
+import { readFileSync } from "node:fs";
+import { toInstant, formatSite, SITE_TZ } from "./lib/tz.js";
 import { imageShortcode } from "./lib/images.js";
 
 // Sort key for front matter dates (site wall clock rule, lib/tz.js).
@@ -50,6 +51,24 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection("newsByDate", (api) =>
     api.getFilteredByTag("news").sort(byDesc((i) => i.data.date ?? i.date))
   );
+  // /news/ (Phase 3, S34): the newest settings.newsRecentCount posts as cards,
+  // every older post in a year archive. Year = calendar year of `date` in
+  // SITE_TZ. Shape: [{ year: "2024", items: [...] }], years and items newest first.
+  const settings = JSON.parse(readFileSync("src/_data/settings.json", "utf8"));
+  const recentCount = Number(settings.newsRecentCount) || 6;
+  const yearOf = new Intl.DateTimeFormat("en", { timeZone: SITE_TZ, year: "numeric" });
+  const newsSorted = (api) => api.getFilteredByTag("news").sort(byDesc((i) => i.data.date ?? i.date));
+  eleventyConfig.addCollection("newsRecent", (api) => newsSorted(api).slice(0, recentCount));
+  eleventyConfig.addCollection("newsArchiveByYear", (api) => {
+    const groups = [];
+    for (const item of newsSorted(api).slice(recentCount)) {
+      const year = yearOf.format(instant(item.data.date ?? item.date));
+      const last = groups[groups.length - 1];
+      if (last && last.year === year) last.items.push(item);
+      else groups.push({ year, items: [item] });
+    }
+    return groups;
+  });
   eleventyConfig.addCollection("videosByDate", (api) =>
     api.getFilteredByTag("videos").sort(byDesc((i) => i.data.date ?? i.date))
   );

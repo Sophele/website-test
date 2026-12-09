@@ -1,5 +1,5 @@
-NEXT: S34 (news page: six cards and a year archive); open: sighting 7 (Sophie, blocks only S40)
-LAST COMMIT: 800d403 (S32 part 2); this commit = S33
+NEXT: S35 (how-to page and cms custom page); open: sighting 7 (Sophie, blocks only S40)
+LAST COMMIT: 34c6ec3 (S33); this commit = S34
 BRANCH: feat/cms
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -421,6 +421,52 @@ Screenshots looked at: `pages_list.jpg` (six pages, help icon in the toolbar), `
 3. News > **New**: title `CMS test post`, leave Draft on, Publish at = a time tomorrow (New York time), Image: drag any photo from your Mac in (a phone photo is best), a teaser, two short paragraphs, **Save**.
 4. Pages > **Contact**: change the Search description, Save, change it back, Save. Then open **Behind the Songs** and **Booking EPK (hidden page)** and check you see the songs and the EPK sections.
 5. In Terminal: `git status --short`. Expected: new `src/content/news/cms-test-post.md`, new `src/assets/img/uploads/<name>.webp`, changed `src/content/pages/contact.md`. Tell the agent or CoS; they check the files against this block. Click the help icon (top left) once: it should open "How to update the site" in a new tab.
+
+## S34 News page: six cards plus year archive
+
+Previous commit: 34c6ec3 `S33: local mode test without the folder picker (opfs), format verified, sighting 7 checklist`
+Commit: `S34: news page with six cards and a year archive, pagination removed`
+
+Files: `src/_data/settings.json` (`"newsRecentCount": 6`), `eleventy.config.js` (reads settings.json with `readFileSync` + `JSON.parse`; collections `newsRecent` and `newsArchiveByYear`; year = `Intl.DateTimeFormat("en", { timeZone: SITE_TZ, year: "numeric" })` of `date`, i.e. New York, not Berlin as the plan wrote before NACHTRAG 0), `src/news.njk` (no pagination, `permalink: /news/`, title row "Latest / News / Album, single and tour announcements.", `grid-2` of six `newsCard`s, then "Archive" `section-head` and per year `<h3 class="news-archive-year">` + `<ul class="archive-list">` with `<li class="archive-item"><span class="archive-date">`), `src/assets/css/site.css` (S34 block at the end: `.news-archive` spacing, `.news-archive-year` small gold caps; `.archive-list`/`.archive-date` reused from the mock-up rules, `.news-pagination` rules left in place), `docs/shots/news_{1440,390}.jpg`, `docs/shots/measure.json`.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 82 Wrote 68 files in 0.19 seconds (v3.1.6)
+$ grep -c 'class="news-card"' _site/news/index.html
+6
+$ grep -o 'class="archive-item"' _site/news/index.html | wc -l
+      30
+$ grep -o '<h3 class="news-archive-year">[0-9]*' _site/news/index.html | sed 's/.*>//' | tr '\n' ' '
+2023 2022 2020 2019 2018 2017
+$ npx @11ty/eleventy --output=<scratch>/s34
+[11ty] Copied 82 Wrote 68 files in 3.21 seconds (47.3ms each, v3.1.6)
+$ test ! -d <scratch>/s34/news/page && echo ok
+ok
+$ find <scratch>/s34 -name index.html | wc -l
+      68
+$ find <scratch>/s34 -name '*.html' | wc -l
+      69
+$ grep -c 'Newer\|Older' <scratch>/s34/news/index.html
+0
+$ grep -c 'class="news-card"' <scratch>/s34/index.html
+6
+$ node scripts/check-redirects.mjs <scratch>/s34
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run test:publish
+12 ok, 0 failed
+$ grep -o 'archive-date">[^<]*</span><a href="[^"]*">[^<]*' <scratch>/s34/news/index.html | head -1; ... | tail -1
+archive-date">30 Oct 2023</span><a href="/news/the-distance/">“The Distance”
+archive-date">10 Sep 2017</span><a href="/news/on-tour-with-walter-trout/">On Tour with Walter Trout
+$ npm run shots -- --pages /news/ --widths 1440,390
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+```
+
+Counts: 30 archive items = 36 published posts minus 6 cards. Six year headings (2023, 2022, 2020, 2019, 2018, 2017; no post dated 2021 or 2024 among positions 7 to 36), inside the plan's 6 to 8. Index files 70 -> 68 (the two list pages `/news/page/2/`, `/news/page/3/` are gone; plan: 68 - 2 on the October numbers). `_site/news/page/` still holds the old pages because `_site` is never cleaned; the scratch build is the proof. Home unchanged (3 press + 3 news cards).
+
+Looked at `docs/shots/news_1440.jpg` (crop from 1500 px: last card row, "ARCHIVE" heading with gold rule, gold year labels, date column 110 px, titles) and `news_390.jpg` (archive part: one column, long titles such as "Robin Trower Recruits Sari Schorr For 'Joyful Sky'" wrap below their date, from the existing `flex-wrap` rule; `scrollWidth` 390).
 
 ---
 
