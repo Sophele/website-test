@@ -16,6 +16,10 @@
 //     scrollWidth. The repo's own design.json is never touched.
 //     --pages /a/,/b/ overrides the page list; --widths 1440,390 the widths.
 //
+//   node scripts/design-shots.mjs --shoot <site> --out <dir> [--pages /a/,/b/]
+//     JPEG screenshots of one built folder (scratch builds with changed
+//     home.json or nav.json), <out>/<page>_<width>.jpg.
+//
 // --compare aborts every request that does not go to the local server
 // (Bandsintown, YouTube thumbnails), so the shots are repeatable. --matrix
 // lets them through (shots for people to look at), unless --offline is given.
@@ -37,7 +41,7 @@ const { values: args, positionals } = parseArgs({
   options: {
     compare: { type: "boolean" }, matrix: { type: "string" }, out: { type: "string" },
     scratch: { type: "string" }, keep: { type: "string" }, pages: { type: "string" },
-    widths: { type: "string" }, offline: { type: "boolean" },
+    widths: { type: "string" }, offline: { type: "boolean" }, shoot: { type: "string" },
   },
 });
 
@@ -244,7 +248,34 @@ async function matrix(kind) {
   if (bad) process.exit(1);
 }
 
-if (args.compare) {
+// --shoot <site> --out <dir>: JPEG screenshots of an already built folder
+// (scratch builds of D6 and D7), <out>/<page>_<width>.jpg.
+async function shoot(site, outDir) {
+  const out = path.resolve(ROOT, outDir);
+  await mkdir(out, { recursive: true });
+  const pages = args.pages ? args.pages.split(",") : ["/"];
+  const server = await serve(path.resolve(site), 8754);
+  const browser = await chromium.launch();
+  try {
+    for (const url of pages) {
+      for (const width of WIDTHS) {
+        const { ctx, page } = await open(browser, "http://127.0.0.1:8754", url, width, !!args.offline);
+        const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+        await page.screenshot({ path: path.join(out, `${slug(url)}_${width}.jpg`), fullPage: true, type: "jpeg", quality: 70 });
+        await ctx.close();
+        console.log(`shot ${url} ${width}: scrollWidth ${sw} -> ${path.relative(ROOT, path.join(out, `${slug(url)}_${width}.jpg`))}`);
+      }
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+if (args.shoot) {
+  if (!args.out) throw new Error("--out <dir> is required with --shoot");
+  await shoot(args.shoot, args.out);
+} else if (args.compare) {
   if (positionals.length !== 2) {
     console.error("usage: node scripts/design-shots.mjs --compare <siteA> <siteB> [--keep <dir>]");
     process.exit(2);

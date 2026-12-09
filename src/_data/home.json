@@ -1,0 +1,9 @@
+{
+  "sections": [
+    { "key": "tour", "name": "Tour dates", "visible": true },
+    { "key": "video", "name": "Featured video", "visible": true },
+    { "key": "news", "name": "Latest news", "visible": true },
+    { "key": "press", "name": "Latest press", "visible": true },
+    { "key": "newsletter", "name": "Mailing list", "visible": true }
+  ]
+}

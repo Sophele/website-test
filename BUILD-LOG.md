@@ -1,5 +1,5 @@
-NEXT: D6 (home page sections); then D7 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D4 (check:design, deploy block); this commit = D5 (five font pairs)
+NEXT: D7 (menu); then D8 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D5 (five font pairs); this commit = D6 (home page sections)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -388,6 +388,76 @@ Until this is fixed, new posts will not appear on the site either.
 ```
 
 `test/design-fail` (one commit on top of D4, Text `#c8c8c8`, message "TEST ONLY, do not merge") stays on GitHub until Sophie deletes it. `feat/**` push runs only; the branch name keeps it out of push runs. Whether GitHub sends the "Run failed" email to the account that saved is not visible from here: needs live sighting (plan 5.4, item 1). The Summary tab rendering also needs a live look (the CLI does not show it).
+
+## D6 Home page sections
+
+Files: `src/_data/home.json` (new, today's order, all visible), `src/_data/homeSections.js` (new; reads home.json through `readHome` of `lib/design.js`: unknown or doubled key stops the build with the plain English block, a known key missing from the file is shown at the end, all off is allowed), `src/_includes/home/{tour,video,news,press}.njk` (new; the four blocks moved out of `src/index.njk` as they were, each imports its own macros; the video include finds the featured video itself), `src/index.njk` (hero, then a loop over `homeSections`; `newsletter` uses the shared `newsletter.njk`, unchanged), `lib/design.js` (`HOME_SECTIONS`, `readHome`), `scripts/check-design.mjs` (also checks home.json, one extra line "ok   home sections: ..."), `scripts/design-shots.mjs` (new mode `--shoot <site> --out <dir>` for scratch builds).
+
+**Fallback finding (plan section 3).** The plan's first choice, `{% for %}` with a dynamic `{% include %}`, renders the news section as nothing at all (the async `imageHtml` filter inside the include; `grep -c 'Latest news'` = 0). The plan's fallback, five `{% if s.key == ... %}` branches with fixed includes inside the same `for`, gives the same empty result (tested, `<scratch>/d6b`). What works: Nunjucks `{% asyncEach s in homeSections %}` with the dynamic include. Used that; it is the plan's main structure with `asyncEach` instead of `for`. The blank line between sections is emitted by the loop (none before "video", whose block always started directly after the tour block), so the default output stays byte-identical.
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d6 --quiet
+[11ty] Copied 111 Wrote 73 files in 0.22 seconds (v3.1.6)
+$ cmp <scratch>/d5c/index.html <scratch>/d6/index.html && echo same
+same
+$ diff -rq <scratch>/d5c <scratch>/d6; echo rc=$?
+rc=0
+$ npm run -s check:design | tail -1
+design ok
+```
+
+Scratch copies (`<scratch>/home.sh <name> '<sections>'`: `mkcopy.sh`, sections written into the copy's home.json, build into `<scratch>/h-<name>-out`):
+
+```
+(a) order press, news, video, tour, newsletter
+build exit 0
+$ grep -o 'class="label">[^<]*' <scratch>/h-a-out/index.html
+class="label">New album
+class="label">Running Wild
+class="label">News
+class="label">Official video
+class="label">On tour
+class="label">Stay in touch
+class="label">Elsewhere
+class="label">Join the mailing list
+(b) video and newsletter off
+build exit 0
+$ grep -c 'Official video' <scratch>/h-b-out/index.html
+0
+$ grep -c 'id="newsletter"' <scratch>/h-b-out/index.html
+0
+$ diff -rq <scratch>/d6 <scratch>/h-b-out
+Files d6/index.html and h-b-out/index.html differ
+(c) all off
+build exit 0
+$ grep -o 'class="label">[^<]*' <scratch>/h-c-out/index.html
+class="label">New album
+class="label">Elsewhere
+class="label">Join the mailing list
+$ grep -c 'site-footer\|hero-photo hero-home-b' <scratch>/h-c-out/index.html
+2
+(d) key "nonsense"
+build exit 1
+[11ty] 2. DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+[11ty] - home.json: section 1 has the unknown key "nonsense" (known: tour, video, news, press, newsletter)
+(e) press missing from the file
+build exit 0
+$ grep -o 'class="label">[^<]*' <scratch>/h-e-out/index.html
+class="label">New album
+class="label">On tour
+class="label">Official video
+class="label">News
+class="label">Stay in touch
+class="label">Running Wild
+class="label">Elsewhere
+class="label">Join the mailing list
+$ node scripts/check-design.mjs --data <scratch>/h-e | grep home
+ok   home sections: tour, video, news, newsletter, press
+```
+
+("Running Wild" is the label of the press section, "Stay in touch" the mailing list band, "Elsewhere" and "Join the mailing list" are in the footer; the "(d)" log line starts with "2." because Eleventy numbers the nested error causes.)
+
+Shots: `docs/shots/design-settings/home-order/a-press-news-video-tour/home_{1440,390}.jpg` and `.../b-video-and-mailing-list-off/home_{1440,390}.jpg` (`node scripts/design-shots.mjs --shoot <scratch>/h-a-out --out ...`). Looked at both at 1440: (a) press cards right under the hero, then news, the dark video band, the tour list, the mailing list band, the footer; spacing between bands as on every other page. (b) hero, tour, news, press, then straight into the footer; the footer still has its sign-up field. No section lost its images (the news cards show their photos in both).
 
 # CMS logo
 
