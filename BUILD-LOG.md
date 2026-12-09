@@ -1,9 +1,75 @@
-NEXT: merge order #6, #7, then this PR; then Phase 4 part 2 (Bandsintown, MailerLite form, Bandcamp, sitemap/robots/OG/CNAME); before go-live: Sari picks the tags, Sophie fills [[TO FILL]] in src/legal/; Paket B (S37) of Phase 3 still open; CMS logo needs live sighting on a Retina screen
-LAST COMMIT: 858aa76 (L1, CMS logo); this commit = L2 (CMS logo log)
-BRANCH: feat/cms-logo (stacked on feat/phase4-consent-legal, PR #7, which is stacked on feat/cms, PR #6)
+NEXT: D2 (site.css hangs fully on the tokens) of the Design settings package; then D3 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: 5e64fb6 (L2, CMS logo log); this commit = D1 (design.json, lib/design.js, tokens and fonts from templates)
+BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
+
+# Design settings
+
+Spec: NODEX `work/active/Sari/website/bauplan-design-settings-2026-12-09.md` (German, the authority), steps D0 to D10. Coordinator decisions 09.12.2026 (Sophie authorised the plan's defaults, reviews afterwards): five font pairs (classic default, vintage, poster, editorial, slab; not elegant); colour presets Cream and Gold (default), Sunset Rust, Midnight and Gold; "Readable accent text" default off; D3 muted `#696e73` in its own commit; `app_title: Sari Schorr`; the contrast check blocks the deploy, with a plain English message that names the failing colour pair, says what to do, and says that new posts are held too. Branch `feat/design-settings` from `feat/cms-logo` 5e64fb6; PR with base `feat/cms-logo` (stacked on #8). Commits `D<n>: ...`, one step = one commit = one push. `<scratch>` = the agent's session scratchpad; trial builds only there. Sample renders of the plan run: branch `docs/design-samples` (reference only, not merged).
+
+Scratch copies for negative tests: `<scratch>/mkcopy.sh <dir>` = rsync of the repo without `node_modules`, `_site`, `.git`, `docs/shots`, `node_modules` symlinked (pattern of `check-consent.mjs`). The repo itself is never edited for a negative test.
+
+## D0 Baseline (no commit)
+
+```
+$ git checkout -b feat/design-settings          (from feat/cms-logo 5e64fb6)
+$ npx @11ty/eleventy --output=<scratch>/base
+[11ty] Copied 84 Wrote 71 files in 3.05 seconds (43.0ms each, v3.1.6)
+$ find <scratch>/base -name '*.html' | wc -l
+      72
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/base | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run build && npm run -s admin:smoke | tail -1
+smoke ok
+$ shasum -a 256 <scratch>/base/assets/css/{tokens,fonts,site}.css <scratch>/base/index.html
+963582502962456a812251924d170b1aef321c1aa8a3bb126dbb36e78d815ef9  tokens.css
+9e685ae50649e26193fe39701c1e46555631ae8036eb1dbec9f390f27fdde625  fonts.css
+58167357f95aa97a0c7beea9332fec33be88137d8be25b127244f089b828a933  site.css
+2995e3608b06f35b041cbaa7f6c49803aa82815718aed4d5e411445f6d59fef4  index.html
+$ npx @11ty/eleventy --output=<scratch>/base2 --quiet && diff -rq <scratch>/base <scratch>/base2; echo rc=$?
+rc=0                                                  (the build is deterministic, so byte comparisons are meaningful)
+```
+
+## D1 lib/design.js, design.json, tokens and fonts from templates
+
+Files: `lib/design.js` (new: hex parsing, WCAG luminance and contrast, derived colours of plan 1.2, the contrast pairs of plan 5.2, format validation, the plain English failure block), `src/_data/design.json` (new, today's values, `muted` still `#6b7075`), `src/_design/font-pairs.json` (new, only `classic`), `git mv src/assets/css/tokens.css src/_design/tokens.css.njk` and `git mv src/assets/css/fonts.css src/_design/fonts.css.njk` (values replaced by `designTokens.*`; fonts.css loops over the faces of the chosen pair, body first, then heading, as before), `src/_design/_design.11tydata.js` (permalink `/assets/css/<fileSlug>`, excluded from collections), `src/_data/designTokens.js` (new, calls `buildTokens` of `lib/design.js`; in D1 format errors only, the contrast gate is switched on in D4).
+
+Derivation rule (plan 1.2): today's distance of a derived value to its base is added per channel; `--gold-2` = accent + (27, 33, 37), stepped towards white in 2 percent steps until 4.5:1 on Dark and `--ink-2`. Readable accent text = accent stepped in 2 percent steps towards black (on a dark background: towards white) until 4.5:1 on Background and Cards.
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d1
+[11ty] Copied 82 Wrote 73 files in 3.06 seconds (41.9ms each, v3.1.6)
+$ diff -rq <scratch>/base <scratch>/d1; echo "diff rc=$?"
+diff rc=0
+$ cmp <scratch>/base/assets/css/tokens.css <scratch>/d1/assets/css/tokens.css && echo same
+same
+$ cmp <scratch>/base/assets/css/fonts.css <scratch>/d1/assets/css/fonts.css && echo same
+same
+$ test ! -e <scratch>/d1/_design && echo ok
+ok
+```
+
+"Copied 82 Wrote 73" instead of "Copied 84 Wrote 71": the two CSS files are now written by templates, not copied. Output identical.
+
+Negative tests (scratch copies):
+
+```
+$ <scratch>/mkcopy.sh <scratch>/n1 && (accent -> #336699) && npx @11ty/eleventy --output=<scratch>/n1out --quiet
+$ grep -E -- '--gold|--line:' <scratch>/n1out/assets/css/tokens.css
+  --line:     rgba(51, 102, 153, .38);
+  --gold:     #336699;
+  --gold-2:   #5289bf;
+$ <scratch>/mkcopy.sh <scratch>/n2 && (text -> "kaputt") && npx @11ty/eleventy --output=<scratch>/n2out --quiet; echo "exit $?"
+exit 1
+[11ty] DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+[11ty] - design.json: colors.text ("Text") is "kaputt", expected a colour code like #f6f1e7
+```
+
+`--gold-2` for `#336699`: accent + (27, 33, 37) = `#4e87be`, below 4.5:1 on Dark, stepped towards white to `#5289bf`.
 
 # CMS logo
 
