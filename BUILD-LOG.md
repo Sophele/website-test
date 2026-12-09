@@ -1,5 +1,5 @@
-NEXT: D7 (menu); then D8 to D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D5 (five font pairs); this commit = D6 (home page sections)
+NEXT: D8 (CMS collection Design settings, app_title); then D9, D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D6 (home page sections); this commit = D7 (menu)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -458,6 +458,73 @@ ok   home sections: tour, video, news, newsletter, press
 ("Running Wild" is the label of the press section, "Stay in touch" the mailing list band, "Elsewhere" and "Join the mailing list" are in the footer; the "(d)" log line starts with "2." because Eleventy numbers the nested error causes.)
 
 Shots: `docs/shots/design-settings/home-order/a-press-news-video-tour/home_{1440,390}.jpg` and `.../b-video-and-mailing-list-off/home_{1440,390}.jpg` (`node scripts/design-shots.mjs --shoot <scratch>/h-a-out --out ...`). Looked at both at 1440: (a) press cards right under the hero, then news, the dark video band, the tour list, the mailing list band, the footer; spacing between bands as on every other page. (b) hero, tour, news, press, then straight into the footer; the footer still has its sign-up field. No section lost its images (the news cards show their photos in both).
+
+## D7 Menu
+
+Files: `src/_data/menu.js` (new; reads nav.json through `readMenu` of `lib/design.js`, returns the visible items as `{ label, href, external, also }`, a broken menu stops the build with the plain English block), `src/_includes/header.njk` (loops over `menu`; external items get `target="_blank" rel="noopener"` and are never marked; the `aria-current` logic with `also` is unchanged), `lib/design.js` (`MENU_PAGES`, `readMenu`, `menuMaxChars`), `scripts/check-design.mjs` (menu line, `--site <dir>` checks that every internal target exists; output order now: contrast rows, home sections, menu, "design ok"), `scripts/shots.mjs` (skips items without `url`, one line). `src/_data/nav.json` unchanged.
+
+```
+$ git diff --stat feat/cms-logo -- src/_data/nav.json
+                                           (empty)
+$ npx @11ty/eleventy --output=<scratch>/d7 --quiet && diff -rq <scratch>/d6 <scratch>/d7; echo rc=$?
+rc=0
+$ grep -o 'aria-current="page">[^<]*' <scratch>/d7/behind-the-songs/index.html
+aria-current="page">MUSIC
+$ npm run -s check:design | tail -3
+ok   home sections: tour, video, news, press, newsletter
+ok   menu: 8 visible, 41 letters: HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+design ok
+$ node scripts/check-design.mjs --site <scratch>/d7 | tail -2
+ok   menu targets: 8 internal pages exist in <scratch>/d7
+design ok
+$ node scripts/check-design.mjs --site <scratch>/emptysite      (empty folder: every target missing)
+- menu: "HOME" points to /, but the built site has no such page
+- menu: "MUSIC" points to /music/, but the built site has no such page
+...
+```
+
+Scratch copies (`<scratch>/menu.sh <name> '<edit>'`: `mkcopy.sh`, nav.json edited in the copy, build into `<scratch>/m-<name>-out`):
+
+```
+PHOTOS visible: false                  -> build exit 0
+  d7: 8 links in the menu of /music/
+  m-photos-off-out: 7 links in the menu of /music/
+  >HOME</a> >MUSIC</a> >TOUR</a> >VIDEOS</a> >PRESS</a> >NEWS</a> >CONTACT</a> 
+  check-design --data <scratch>/m-photos-off --site <scratch>/m-photos-off-out:
+  ok   menu: 7 visible, 35 letters: HOME MUSIC TOUR VIDEOS PRESS NEWS CONTACT
+  ok   menu targets: 7 internal pages exist in m-photos-off-out
+  design ok
+new item {"label":"Shop","external_url":"https://sarischorr.bandcamp.com"} -> build exit 0
+  <a href="https://sarischorr.bandcamp.com" target="_blank" rel="noopener">Shop</a>
+all-off -> build exit 1
+  [11ty] - menu: no visible item. At least one menu item must be shown
+label17b -> build exit 1
+  [11ty] - menu: menu item 3 ("TOUR DATES TICKET") has a label of 17 characters, at most 16 fit
+nonsense -> build exit 1
+  [11ty] - menu: menu item 3 ("TOUR") points to "/nonsense/", which is not one of the site's pages (/, /music/, /tour/, /videos/, /photos/, /press/, /news/, /contact/, /bio/, /behind-the-songs/)
+http -> build exit 1
+  [11ty] - menu: menu item 9 ("Shop") has the External link "http://sarischorr.bandcamp.com"; it must start with https://
+both -> build exit 1
+  [11ty] - menu: menu item 3 ("TOUR") needs either a Page or an External link, not both
+toolong -> build exit 1
+  [11ty] - menu: the 9 visible labels have 52 letters together; with 9 items at most 46 fit on one line. Shorten a label or hide an item
+ten -> build exit 1
+  [11ty] - menu: 10 visible items, at most 9 fit on one line
+```
+
+(`label17b` = TOUR renamed "TOUR DATES TICKET", 17 characters; `http` = Shop with `http://`; `both` = TOUR with Page and External link; `toolong` = a 9th item "MERCH STORE" (9 items, 52 letters); `ten` = BIO and SHOP added, 10 items.)
+
+**Measurement for rule 5 (plan section 4), and a correction of the plan's 52.** `<scratch>/navmax.mjs` loads `/music/` of each font pair's matrix build, replaces the menu with N items of the letters of today's labels (and, as a worst case, all "W") and finds the largest total that keeps the row on one line with the header height unchanged:
+
+```
+site-fonts-classic: 961 9 items mix: 38; 961 8 items mix: 41; 961 7 items mix: 43; 961 6 items mix: 45; 961 9 items W: 27; 961 8 items W: 29; 1050 9 items mix: 46; 1050 8 items mix: 49; 1050 7 items mix: 51; 1050 6 items mix: 54; 1050 9 items W: 33; 1050 8 items W: 35
+site-fonts-vintage: 961 9 items mix: 38; 961 8 items mix: 41; 961 7 items mix: 43; 961 6 items mix: 45; 961 9 items W: 27; 961 8 items W: 29; 1050 9 items mix: 46; 1050 8 items mix: 49; 1050 7 items mix: 51; 1050 6 items mix: 54; 1050 9 items W: 33; 1050 8 items W: 35
+site-fonts-poster: 961 9 items mix: 43; 961 8 items mix: 45; 961 7 items mix: 48; 961 6 items mix: 51; 961 9 items W: 31; 961 8 items W: 33; 1050 9 items mix: 53; 1050 8 items mix: 56; 1050 7 items mix: 58; 1050 6 items mix: 61; 1050 9 items W: 38; 1050 8 items W: 40
+site-fonts-editorial: 961 9 items mix: 43; 961 8 items mix: 46; 961 7 items mix: 49; 961 6 items mix: 51; 961 9 items W: 34; 961 8 items W: 36; 1050 9 items mix: 53; 1050 8 items mix: 56; 1050 7 items mix: 59; 1050 6 items mix: 62; 1050 9 items W: 41; 1050 8 items W: 44
+site-fonts-slab: 961 9 items mix: 39; 961 8 items mix: 41; 961 7 items mix: 43; 961 6 items mix: 45; 961 9 items W: 28; 961 8 items W: 30; 1050 9 items mix: 47; 1050 8 items mix: 50; 1050 7 items mix: 52; 1050 6 items mix: 55; 1050 9 items W: 35; 1050 8 items W: 36
+```
+
+Result: today's 8 items with 41 letters are already exactly the 961 px limit of Classic and Vintage. A 961 px rule would forbid any added item, including the plan's own "Shop" example. The check therefore uses the 1050 px row: `3 x letters + 8 x items <= 210` (9 items: 46 letters, 8: 48, 7: 51, 6: 54), at most 9 items. Consequence: a 9th item fits from about 1050 px up; between 961 and about 1050 px the row breaks into two lines. Shots of exactly that case (Shop added, 9 items, 45 letters, Classic, the widest pair) at 1440, 1050, 961 and 390: `docs/shots/design-settings/menu/shop-9-items-classic/tour_{1440,1050,961,390}.jpg`. Looked at the header of each: 1440 and 1050 one line; at 961 "SHOP" drops alone to a second line and the header grows, readable but not pretty; 390 shows the hamburger as always. All-W labels wrap much earlier (27 to 41 letters): the rule assumes ordinary words. Decision for Sophie: keep 1050 (more freedom, a possible second line on narrow laptops) or go strict to 961 (no item can be added without shortening another).
 
 # CMS logo
 

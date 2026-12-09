@@ -1,26 +1,29 @@
-// Design check (Design settings, D4). Plain Node, no browser, under a second.
+// Design check (Design settings, D4 to D7). Plain Node, no browser, under a second.
 //
-//   npm run check:design                    checks the repo
-//   node scripts/check-design.mjs --data <dir>   checks the files of another
-//                                           checkout (a scratch copy), never the repo
+//   npm run check:design                          checks the repo
+//   node scripts/check-design.mjs --data <dir>    checks the files of another
+//                                                 checkout (a scratch copy), never the repo
+//   ... --site <dir>                              also checks that every internal menu
+//                                                 target exists in a built folder
 //
-// Reads src/_data/design.json and src/_design/font-pairs.json, checks the
-// format (six colour codes, the font pair and its files) and home.json (D6:
-// known and unique section keys), works out the
-// derived colours and prints one line per contrast pair of the plan
-// (lib/design.js). Ends with "design ok", or prints the plain English block
-// for Sari and exits 1. The same rules run inside the build
-// (src/_data/designTokens.js), so there is no way around them.
-// In GitHub Actions the workflow copies the block into the run summary.
+// Checks, with the same rules as the build (lib/design.js):
+// - design.json and font-pairs.json: six colour codes, the font pair and its
+//   files, then one line per contrast pair of the plan (A1 to A14, B1, B2);
+// - home.json (D6): known and unique section keys;
+// - nav.json (D7): label, one target, known page or https link, something
+//   visible, fits on one line.
+// Ends with "design ok", or prints the plain English block for Sari and
+// exits 1. In GitHub Actions the workflow copies the block into the run summary.
 
 import { parseArgs } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
-import { readDesign, validateDesign, deriveTokens, contrastChecks, checkLine, failureReport, readHome } from "../lib/design.js";
+import { existsSync } from "node:fs";
+import { readDesign, validateDesign, deriveTokens, contrastChecks, checkLine, failureReport, readHome, readMenu } from "../lib/design.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const { values: args } = parseArgs({ options: { data: { type: "string" } } });
+const { values: args } = parseArgs({ options: { data: { type: "string" }, site: { type: "string" } } });
 const DIR = path.resolve(args.data || ROOT);
 
 let design;
@@ -33,18 +36,35 @@ try {
 }
 
 const errors = validateDesign(design, pairs, DIR);
+const rows = errors.length ? [] : contrastChecks(deriveTokens(design, pairs));
+for (const r of rows) console.log(checkLine(r));
+
+const readJson = (name) => JSON.parse(readFileSync(path.join(DIR, "src/_data", name), "utf8"));
 
 // Home page sections (D6): same rules as src/_data/homeSections.js.
 try {
-  const home = readHome(JSON.parse(readFileSync(path.join(DIR, "src/_data/home.json"), "utf8")));
+  const home = readHome(readJson("home.json"));
   errors.push(...home.errors);
   if (!home.errors.length) console.log(`ok   home sections: ${home.sections.map((s) => s.key).join(", ") || "(none, hero and footer only)"}`);
 } catch (e) {
   errors.push(`home.json cannot be read: ${e.message}`);
 }
-const formatOk = validateDesign(design, pairs, DIR).length === 0;
-const rows = formatOk ? contrastChecks(deriveTokens(design, pairs)) : [];
-for (const r of rows) console.log(checkLine(r));
+
+// Menu (D7): same rules as src/_data/menu.js; with --site also the targets.
+try {
+  const menu = readMenu(readJson("nav.json"));
+  errors.push(...menu.errors);
+  if (!menu.errors.length) {
+    console.log(`ok   menu: ${menu.items.length} visible, ${menu.items.reduce((n, i) => n + i.label.length, 0)} letters: ${menu.items.map((i) => i.label).join(" ")}`);
+    if (args.site) {
+      const missing = menu.items.filter((i) => !i.external && !existsSync(path.join(args.site, i.href, "index.html")));
+      for (const m of missing) errors.push(`menu: "${m.label}" points to ${m.href}, but the built site has no such page`);
+      if (!missing.length) console.log(`ok   menu targets: ${menu.items.filter((i) => !i.external).length} internal pages exist in ${args.site}`);
+    }
+  }
+} catch (e) {
+  errors.push(`nav.json cannot be read: ${e.message}`);
+}
 
 if (errors.length || rows.some((r) => !r.ok)) {
   console.log("");

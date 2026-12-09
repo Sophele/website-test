@@ -84,7 +84,7 @@ function slugFor(url) {
 async function pageList() {
   if (args.pages) return args.pages.split(",").map((u) => u.trim()).filter(Boolean);
   const nav = JSON.parse(await readFile(path.join(ROOT, "src", "_data", "nav.json"), "utf8"));
-  const urls = nav.map((n) => n.url);
+  const urls = [...new Set(nav.filter((n) => n.url).map((n) => n.url))]; // external links have no url (D7)
   if (!urls.includes("/bio/")) urls.push("/bio/");
   return urls;
 }

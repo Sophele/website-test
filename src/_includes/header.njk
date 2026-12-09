@@ -5,9 +5,11 @@
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu"><span></span></button>
     <nav class="site-nav" aria-label="Main">
-      {%- for item in nav %}
-      {#- "also": sub-pages that keep this item marked (C5: /behind-the-songs/ under MUSIC, as in the live MUSIC folder). #}
-      <a href="{{ item.url }}"{% if page.url == item.url or (item.also and page.url in item.also) %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {%- for item in menu %}
+      {#- menu: the visible items of nav.json (src/_data/menu.js, Design settings D7).
+          "also": sub-pages that keep this item marked (C5: /behind-the-songs/ under MUSIC, as in the live MUSIC folder).
+          An external link opens in a new tab and is never marked. #}
+      <a href="{{ item.href }}"{% if item.external %} target="_blank" rel="noopener"{% elif page.url == item.href or (item.also and page.url in item.also) %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {%- endfor %}
     </nav>
     {% include "social.njk" %}
