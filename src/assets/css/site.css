@@ -1277,3 +1277,32 @@ p { margin: 0 0 var(--s4); }
 }
 /* S30: Home hero meta line breaks at the middle dot, not inside a half. */
 .hero-meta span { white-space: nowrap; }
+/* C2 (content sync 12/2026): hidden booking EPK /epk-maximum-booking/.
+   Reuses hero-page, quote, news-card, video-card, photo-item and the S26
+   .epk-album; adds only what the live page has and our set had not:
+   hero buttons + credit, jump links, figures row, live row, booking address. */
+.epk-hero .btn-row { margin-top: var(--s5); }
+.epk-hero-credit { margin: var(--s4) 0 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-on-ink); }
+.epk-jump { background: var(--ink-2); border-top: 1px solid var(--line); }
+.epk-jump .wrap { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); padding-block: var(--s3); }
+.epk-jump a { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-2); text-decoration: none; }
+.epk-jump a:hover { text-decoration: underline; }
+.epk-stats strong { display: block; font-family: var(--font-head); font-size: clamp(24px, 2.6vw, 32px); color: var(--gold); }
+.epk-stats span { display: block; margin-top: var(--s1); font-size: 14px; color: var(--muted); }
+.epk-album-booking { max-width: 900px; }
+.epk-album-booking .label { margin-bottom: var(--s3); }
+.epk-preview { margin: var(--s5) 0 0; font-size: 14px; color: var(--muted-on-ink); }
+.epk-preview a { color: var(--gold-2); }
+.epk-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: center; }
+.quote cite a { color: inherit; text-decoration: none; }
+.quote cite a:hover { color: var(--gold-2); }
+.epk-more { margin: var(--s6) 0 0; }
+.epk-photos-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s4); }
+.epk-photos-head .rule { margin-bottom: 0; }
+.epk-booking { display: flex; flex-direction: column; gap: var(--s2); font-style: normal; }
+.epk-booking .contact-person { margin: 0; font-size: 16px; color: var(--white); }
+.epk-booking .contact-company { color: var(--text-on-ink); }
+.epk-booking a { color: var(--gold-2); overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .epk-live { grid-template-columns: 1fr; }
+}

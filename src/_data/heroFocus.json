@@ -4,5 +4,6 @@
   "/assets/img/photos/01-weyfest-sorenti.jpg": { "desktop": "50% 40%", "mobile": "50% 50%", "zoom": 1 },
   "/assets/img/photos/05-hookrock-broeckx.jpg": { "desktop": "50% 30%", "mobile": "60% 30%", "zoom": 1 },
   "/assets/img/photos/06-montbeliard-petit-a.jpg": { "desktop": "50% 35%", "mobile": "45% 40%", "zoom": 1.25 },
-  "/assets/img/photos/09-montbeliard-petit-b.jpg": { "desktop": "50% 5%", "mobile": "39% 13%", "zoom": 1.4 }
+  "/assets/img/photos/09-montbeliard-petit-b.jpg": { "desktop": "50% 5%", "mobile": "39% 13%", "zoom": 1.4 },
+  "/assets/img/epk-booking/losberger.jpg": { "desktop": "45% 28%", "mobile": "45% 30%", "zoom": 1.3 }
 }

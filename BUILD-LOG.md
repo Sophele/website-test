@@ -1,6 +1,6 @@
-NEXT: Phase 3 (Sveltia CMS), after merge of feat/epk
-LAST COMMIT: 078ccf1 (S30); this commit = S30 follow-up (Action result)
-BRANCH: feat/epk
+NEXT: CoS review and sighting of PR feat/content-sync-2026-12 (new hidden booking EPK /epk-maximum-booking/, open questions in "Content sync 2026-12"), then Phase 3 (Sveltia CMS)
+LAST COMMIT: 7fec38a (C1); this commit = C2 (booking EPK page)
+BRANCH: feat/content-sync-2026-12
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
 # Build log, Phase 2 "Sammlungen"
@@ -1680,6 +1680,151 @@ $ gh run view 38723609583 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
 build: success
 deploy: skipped
 ```
+
+---
+
+# Content sync 2026-12 (Kassensturz 5)
+
+Brief by the CoS, 09.12.2026: bring the content of the new site up to the current live sarischorr.com, especially the EPK. Content only; design, tokens, layouts stay. Branch `feat/content-sync-2026-12` from `main` (6b3167d). Commits `C<n>: ...`, one per page or logical group, PR to `main` (not merged by me). Analysis (German) in NODEX `work/active/Sari/website/analyse-2026-12-09.md`, raw HTML and text extractions of every live URL in NODEX `work/active/Sari/website/kassensturz-2026-12-09/`.
+
+## Kassensturz 5 result (what changed live since 14.10.)
+
+Method (executed 09.12.): `sitemap.xml` fetched, every one of its 104 URLs plus `/`, `/music-lyrics`, `/store`, `robots.txt` fetched with curl (all 200 except `/store` 404; `/music-lyrics` lands on `/music`). Text, links, YouTube IDs, CDN images and tracking tags extracted per page and diffed against `reference/live-2026-10-14/` (home, music, videos, press, contact, epk, news: the seven pages frozen on 14.10.) and against the sitemap of 14.10.
+
+- **Sitemap:** 104 URLs (14.10.: 103). One new URL, none removed: `/epk-maximum-booking` (title "Booking", lastmod 2026-12-03). Every other `lastmod` is 2026-10-11 or older, i.e. before Kassensturz 4.
+- **Home, Music, Videos, Press, Contact, EPK (`/epk`), News:** visible text, links and YouTube IDs identical to 14.10. (diff empty; News differs only by a trailing slash on the CDN image URLs). The live `/epk` is NOT reworked: same sections, same "Lee Puddlefoot", lastmod 2026-09-11.
+- **The reworked EPK is a new page, `/epk-maximum-booking`:** a booking EPK ("Booking EPK", contact Jeff Aug / MAXIMUM Booking). It contains no "2027" and no "summer"; the "summer 2027" framing of the brief is not visible on the page. Tour and Photos (no 14.10. HTML frozen) have lastmod 2026-09-11 and 2026-09-17, so unchanged since Kassensturz 4.
+- **Not content, not built (report only):** Meta Pixel `1526462504068824` and `1539743972885048`, Google Ads `AW-734218669`, AdSense `ca-pub-7102065386923041`, MailerLite account `2244903`, on all 107 Squarespace pages of the crawl; Squarespace cookie banner off (`isCookieBannerEnabled: false`, accept type `OPT_IN`). Same as 14.10.
+
+## C1 Kassensturz 5 reference files, redirect check reads the 09.12. sitemap
+
+Previous commit: 6b3167d `Merge pull request #3 from Sophele/feat/epk`
+Commit: `C1: kassensturz 5 reference files, redirect check reads the 09.12. sitemap`
+
+Files: `reference/sitemap-live-2026-12-09.txt` (new; 104 paths, comment line first, same format as the 14.10. file), `reference/live-2026-12-09/epk-maximum-booking.html` and `reference/live-2026-12-09/epk.html` (raw live HTML of 09.12., the source for C2 and the proof that `/epk` is unchanged), `scripts/check-redirects.mjs` (reads the 09.12. sitemap; the 14.10. file stays as history).
+
+Verify (executed):
+
+```
+$ grep -v '^#' reference/sitemap-live-2026-12-09.txt | wc -l
+     104
+$ npx @11ty/eleventy --output=<scratch>/base     (main, before C1)
+[11ty] Wrote 68 files
+$ find <scratch>/base -name '*.html' | wc -l
+      68
+$ npm run build && npm run check:redirects
+[11ty] Copied 79 Wrote 68 files in 0.36 seconds (v3.1.6)
+UNHANDLED /epk-maximum-booking
+104 urls: 44 pages, 18 redirects, 41 deliberate 404, 1 unhandled
+```
+
+The one unhandled URL is the new booking EPK; C2 builds it as a page. Page count unchanged by C1: 68 before, 68 after (no source page touched). "Copied 79" instead of 74: the four C2 images were already in `src/assets/img/epk-booking/` (passthrough), not part of this commit.
+
+## C2 Booking EPK page (hidden), mirrors live /epk-maximum-booking
+
+Previous commit: 7fec38a `C1: kassensturz 5 reference files, redirect check reads the 09.12. sitemap`
+Commit: `C2: booking epk page (hidden), mirrors live /epk-maximum-booking`
+
+Files: `src/content/pages/epk-maximum-booking.md` (new, all text in front matter), `src/_includes/layouts/page-epk-maximum-booking.njk` (new partial, picked up by `page.njk` through the existing `page-<file name>.njk` rule), `src/assets/img/epk-booking/{losberger,lindzrs-media,csaszar,blackham}.jpg` (new images), `src/_data/heroFocus.json` (focus for the Losberger hero), `src/assets/css/site.css` (C2 block at the end), `src/content/pages/pages.11tydata.js` and `src/_includes/layouts/page.njk` (comments), `README.md` (pages row), `docs/shots/content-sync/` (new shots + `measure.json`).
+
+Source: `reference/live-2026-12-09/epk-maximum-booking.html` (one Squarespace code block, Sari's own markup). Every visible text is copied verbatim into the front matter (curly quotes, en dashes in "Sari Schorr – Running Wild" and the middle dots in the press kickers as live; no em dash on the page, `grep -c '—'` = 0).
+
+Section order as live, each in our token set:
+
+| Live section | Ours |
+|---|---|
+| Hero: Losberger photo, "Booking EPK", "Sari Schorr", "Rock, soul & blues from New York City", buttons Watch live / Book Sari Schorr, "Photo by Christophe Losberger" | `hero-photo hero-page--stacked` (as Tour/Press/Bio) plus `.btn-row` and a credit line; buttons jump to `#live` and `#booking` |
+| Own top nav (Videos, Music, Press, Photos, Bookings, as anchors) | `.epk-jump` bar under the hero, same five anchors; the site header stays |
+| Figures: "Nearly 230,000 / Spotify streams", "Over 215,000 / YouTube views across three official Running Wild videos", "122,000 / YouTube views for “Mr. In The Middle”" | `grid-3 .epk-stats` (new, small) |
+| Lead quote Classic Rock Magazine | `.quote` band |
+| Official videos: Mr. In The Middle `mx_EO6SQFTA`, Running Wild `-dyri3e_Uis`, Cool Hand Rider `9mBCZkYWZFQ` | three `videoCard`s (click to play, as everywhere) |
+| Album: cover, "2026 Studio Album", text, Spotify album / Apple Music buttons, Samply full-album player | S26 `.epk-album` on `band-dark`, our `cover.jpg`; buttons as live; Samply as a link, see deviations |
+| Live: "The live show / Live at Rockpalast", text, "Watch the full WDR set" (`HDxUze7WOEY`), "Tour dates", video "“Peace of Mind” live" `PIpi6PdNP4o` | `.epk-live` (new, 2 columns, 1 under 860 px) with `videoCard` |
+| Selected press: 2 quotes (Emerging Rock Bands, Maximum Volume Music) + 10 feature links | `.quote` band with linked cites + 10 `news-card`s (kicker, linked title, teaser, "Read article") in `grid-2`, then "More press coverage" -> `/press/` |
+| Press photos: download button + 3 photos with credit | `grid-3` of `photo-item` figures (WebP via `imageHtml`, each links to the full JPG), button "Download high-res photos" (same Drive folder as live) |
+| Booking: Jeff Aug, MAXIMUM Booking, mailto with subject, phone, maximumbooking.com | `band-dark`, `<address class="epk-booking">` |
+
+Template extension (new in our design, said here as asked): the jump-link bar, the figures row, the live row and the booking address did not exist in the token set; the C2 CSS block adds them with existing tokens only (no new colours, fonts or sizes outside the scale). Everything else reuses existing classes.
+
+Images (downloaded 09.12. from the Squarespace CDN with `?format=2500w`; the CDN returns the stored original width, all smaller than 2500):
+
+| File | Size | Source URL |
+|---|---|---|
+| `src/assets/img/epk-booking/losberger.jpg` (hero) | 1600 x 1068, 214 KB | `https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/f047ec3b-d11d-4f9a-8b75-6b531bb87339/SARI_SCHORR_by_Christofe_Losberger-Web.jpg` |
+| `src/assets/img/epk-booking/lindzrs-media.jpg` | 1080 x 688, 159 KB | `https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/61a3b647-beb5-4029-bec8-cd27b8920604/Sari%2BSchorr-LindZrs%2BMedia.jpeg` |
+| `src/assets/img/epk-booking/csaszar.jpg` | 1500 x 1003, 275 KB | `https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/31afea7a-18a9-47d1-b35c-430480787204/Sari%2BSchorr%2Bby%2BMarta%2BCsaszar--WEB.jpg` |
+| `src/assets/img/epk-booking/blackham.jpg` | 1280 x 853, 191 KB | `https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/a054383a-a61a-45ad-bc3e-dfefdd8a7a10/SARI%2B_SCHORR_by_Rob_Blackham-Web.2.jpg` |
+
+Hidden like `/epk/`: `noindex: true`, `hidden: true`, not in `nav.json`, not linked from any page. `/epk-maximum-booking` is now a page in `check:redirects`; no redirect entry added or changed (it replaces no old URL; `/maximum-booking` still points to `/contact/`, see open questions).
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/c2b
+[11ty] Copied 79 Wrote 69 files in 6.18 seconds (89.6ms each, v3.1.6)
+$ find <scratch>/c2b -name '*.html' | wc -l
+      69
+$ ls <scratch>/c2b/assets/img/opt | wc -l          (main: 155)
+     164
+$ npm run build && npm run check:redirects && npm run test:publish
+[11ty] Copied 79 Wrote 69 files in 0.55 seconds (v3.1.6)
+104 urls: 45 pages, 18 redirects, 41 deliberate 404, 0 unhandled
+12 ok, 0 failed
+$ F=<scratch>/c2b/epk-maximum-booking/index.html
+$ grep -o '<meta name="robots"[^>]*>' $F
+<meta name="robots" content="noindex, nofollow">
+$ grep -o 'data-video="[^"]*"' $F
+data-video="mx_EO6SQFTA"
+data-video="-dyri3e_Uis"
+data-video="9mBCZkYWZFQ"
+data-video="PIpi6PdNP4o"
+$ grep -c 'class="news-card"' $F
+10
+$ grep -o 'href="mailto:[^"]*"\|href="tel:[^"]*"' $F
+href="mailto:info@maximumbooking.com?subject=Sari%20Schorr%20Booking%20Inquiry"
+href="tel:+491776424221"
+$ grep -o '<strong>Nearly 230,000</strong>' $F
+<strong>Nearly 230,000</strong>
+$ grep -o '<h3 class="news-title"><a [^>]*>Den tøffeste dama i gata</a>' $F
+<h3 class="news-title"><a href="https://bluesnews.no/musikkanmeldelser/bn146-september-2026/den-toeffeste-dama-i-gata" target="_blank" rel="noopener">Den tøffeste dama i gata</a>
+$ grep -o '<span class="contact-person">Jeff Aug</span>' $F
+<span class="contact-person">Jeff Aug</span>
+$ grep -c '—' $F
+0
+$ grep -rl 'epk-maximum-booking' <scratch>/c2b --include=index.html | grep -v '/epk-maximum-booking/' | wc -l
+       0
+$ npm run shots -- --pages /epk-maximum-booking/,/epk/ --widths 1440,390 --out docs/shots/content-sync
+| page | width | scrollWidth | ok | Libre Baskerville 700 | Inter 400 | first tour row | notes |
+|---|---|---|---|---|---|---|---|
+| epk-maximum-booking | 1440 | 1440 | yes | true | true | - | - |
+| epk-maximum-booking | 390 | 390 | yes | true | true | - | - |
+| epk | 1440 | 1440 | yes | true | true | - | - |
+| epk | 390 | 390 | yes | true | true | - | - |
+```
+
+Page count: 68 before (main), 69 after (+1 `/epk-maximum-booking/index.html`). WebP files 155 -> 164 (+9: hero 400/800/1600, three photos at 400/800 each).
+
+Text diff live vs build (`cmp` of the extracted text of `reference/live-2026-12-09/epk-maximum-booking.html` against the built page): what is left is only the live "Watch on YouTube" fallback links (our cards are click to play), the Classic Rock cite link to `https://www.sarischorr.com/epk` (dropped, see deviations), the footer line "Sari Schorr official website" (our site footer instead) and the Squarespace header/nav.
+
+Looked at `docs/shots/content-sync/epk-maximum-booking_1440.jpg` (in four crops) and `_390.jpg` (in six crops), plus the top of `epk_1440.jpg`:
+- 1440: hero with the singer right of the text, face free, buttons and credit readable; jump bar on ink-2 under the hero; three figures in gold Baskerville; quote band; three video cards; album on ink with cover 200 px, buttons, Samply link; live row text left, Rockpalast thumbnail right; press quote band; 10 cards in two columns; "More press coverage"; photo row of three with credits (heights differ by a few px, the three originals have slightly different ratios); booking block on ink; site footer. Nothing cut, no overflow.
+- 390: stacked hero (photo frame on top, zoom 1.3, head and mic in frame), text and both buttons below, jump bar wraps to two lines; figures stacked; all sections one column; e-mail, phone and URL in gold, no overflow (`scrollWidth` 390).
+- `/epk/` unchanged by this package (same as S26 shots).
+
+Deviations:
+- **Samply player not embedded.** Live embeds the Samply full-album player as an iframe (600 px high). Our site loads no third-party frame before a click (YouTube cards are click to play; Bandsintown is a fetch). Rendered as the link "Listen to Running Wild" (to the same Samply embed URL, new tab) with "(full album on Samply)". Click-to-load would need a change in `site.js`; not done in a content package.
+- **Press feature thumbnails not carried over.** Live shows a 72 px thumbnail per feature (album artwork from linkfire, one hotlinked image from bluesnews.de, three Squarespace press photos). Hotlinking third-party images is out; the cards are text-only, like our Press page cards.
+- **Classic Rock cite link dropped.** Live links the lead quote's source to `https://www.sarischorr.com/epk`; `/epk/` is hidden (S26 rule: no page links to it), so the cite is plain text.
+- **Links inside the site are relative** (`/tour/`, `/press/`) instead of live absolute `https://www.sarischorr.com/tour` and `/press`.
+- **noindex + hidden is our choice, not live:** the live page has no robots meta and is in the Squarespace sitemap; it is not in the live nav. Same treatment as `/epk/` in S26.
+- **Album cover:** live hotlinks the linkfire artwork (`linkstorage.linkfire.com/.../artwork-440x440.jpg`); we use our own `cover.jpg` (same Running Wild cover).
+- **"Peace of Mind" live (`PIpi6PdNP4o`) is not added to the videos collection,** because the live Videos page does not list it (unchanged since 14.10.). It lives only in the booking EPK front matter.
+- The ten press features are not added to the press collection either (live `/press` unchanged since 14.10.).
+
+Open questions for the CoS / Sophie (not decided by me):
+1. Should `/maximum-booking` (old Squarespace landing "Now Booking Europe 2026 - 2027", lastmod 2026-04-02) now redirect to `/epk-maximum-booking/` instead of `/contact/`? Live keeps both pages.
+2. Should the booking EPK be indexable (live is), or stay hidden like `/epk/`?
+3. The brief said the EPK was reworked "for summer 2027". The live `/epk` is unchanged since 14.10. and the booking EPK names no year beyond 2026; if Sari has a 2027 version somewhere else (draft, unlisted URL), it was not reachable: 18 guessed URLs (`/epk-2027`, `/booking`, `/epk-booking`, ...) all 404.
 
 ---
 

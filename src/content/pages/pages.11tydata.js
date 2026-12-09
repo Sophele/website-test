@@ -1,4 +1,7 @@
-// Fixed pages: bio.md, contact.md, press.md, epk.md (S26). Fields: title, body,
+// Fixed pages: bio.md, contact.md, press.md, epk.md (S26),
+// epk-maximum-booking.md (C2, booking EPK; its sections are front matter
+// fields: hero, stats, lead_quote, videos, album, live, press_quotes,
+// press_features, photos_download_*, photos, booking). Fields: title, body,
 // hero_image, seo_description, and for contact.md the structured list
 // contacts[] (group, territory, company, person, email, phone, url, address;
 // CoS correction 1; from S19b also the optional url_label = link text, default
