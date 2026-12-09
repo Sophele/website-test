@@ -1,5 +1,5 @@
-NEXT: D8 (CMS collection Design settings, app_title); then D9, D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D6 (home page sections); this commit = D7 (menu)
+NEXT: D9 (how-to, preset files, README); then D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D7 (menu); this commit = D8 (CMS collection Design settings, app_title)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -525,6 +525,78 @@ site-fonts-slab: 961 9 items mix: 39; 961 8 items mix: 41; 961 7 items mix: 43; 
 ```
 
 Result: today's 8 items with 41 letters are already exactly the 961 px limit of Classic and Vintage. A 961 px rule would forbid any added item, including the plan's own "Shop" example. The check therefore uses the 1050 px row: `3 x letters + 8 x items <= 210` (9 items: 46 letters, 8: 48, 7: 51, 6: 54), at most 9 items. Consequence: a 9th item fits from about 1050 px up; between 961 and about 1050 px the row breaks into two lines. Shots of exactly that case (Shop added, 9 items, 45 letters, Classic, the widest pair) at 1440, 1050, 961 and 390: `docs/shots/design-settings/menu/shop-9-items-classic/tour_{1440,1050,961,390}.jpg`. Looked at the header of each: 1440 and 1050 one line; at 961 "SHOP" drops alone to a second line and the header grows, readable but not pretty; 390 shows the hamburger as always. All-W labels wrap much earlier (27 to 41 letters): the rule assumes ordinary words. Decision for Sophie: keep 1050 (more freedom, a possible second line on narrow laptops) or go strict to 961 (no item can be added without shortening another).
+
+## D8 CMS: collection "Design settings", app_title
+
+Files: `src/admin/config.yml` (`app_title: Sari Schorr` next to `site_url`; divider and the file collection `design` with `look`, `home`, `menu` at the end of `collections`, as in plan 1.3; the menu hint names the measured limit; no line of `backend` touched), `scripts/admin-local.mjs` (the three design editors in the editor pass; new part 4b reads what each editor shows and takes light-theme shots; with `--write` one roundtrip per design file, the changed file kept in `<out>/steps/`), `docs/shots/design-settings/cms/` (new). The other collection shots that `--shots` also writes were moved out of the repo into `<scratch>/cms-other`; only `design_*` is committed.
+
+Sveltia behaviours the plan flagged as unverified, all seen working in the OPFS run (no fallback needed):
+- `root: true` on the menu list: nav.json stays a top-level list (`head -c 1` = `[`), MUSIC keeps `also`.
+- `widget: hidden` inside list items (`key`, `also`): no UI. `readonly: true` on the section name: input is read-only.
+- Colour field: `allowInput` gives a text box next to the swatch; a typed `#cf6a3a` is saved as typed, lower case (the build lowercases anyway). Clicking the swatch opens Chromium's own picker (RGB fields, eyedropper), shot `design_look_colour_picker_clicked_light.jpg`.
+- Saving the menu adds `"visible": true` to every item (the default of the switch); saving home.json writes the same data with one key per line. Both build to the same site.
+- `allow_add: false` / `allow_remove: false` on the sections list: no Add button, no remove button. The menu list has Add and remove (max 9, min 1).
+
+```
+$ npm run build && npm run -s admin:smoke
+[11ty] Copied 111 Wrote 73 files in 0.18 seconds (v3.1.6)
+smoke ok
+$ node scripts/admin-local.mjs --out <scratch>/local-d8b --shots docs/shots/design-settings/cms --write --jpeg <scratch>/../test-4032.jpg
+copied 256 files of src/ into OPFS folder "sarischorr-site" (+ .git/HEAD stub)
+sidebar: News = 42
+sidebar: Videos = 20
+sidebar: Photos = 10
+sidebar: Press quotes = 8
+sidebar: Pages = 6
+sidebar: Design settings = 3
+editor design/look: 3 labels expected, 3 on screen; hidden - without UI
+editor design/home: 1 labels expected, 1 on screen; hidden - without UI
+editor design/menu: 1 labels expected, 1 on screen; hidden - without UI
+design look: 8 of 8 field labels on screen; 6 colour pickers; values #f6f1e7 #fbf8f2 #1a1d20 #696e73 #c19a4f #0f1519; switch false
+design home: "5 Sections"; entries Tour dates (read-only), Featured video (read-only), Latest news (read-only), Latest press (read-only), Mailing list (read-only); switches true,true,true,true,true; Add button absent; remove buttons 0 (close icons 0); key field without UI
+design menu: "8 Menu items"; labels HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT; Add button present; also field without UI
+write: design/look Accent typed as #cf6a3a: after save "{ \"colors\": { \"background\": \"#f6f1e7\", \"surface\": \"#fbf8f2\", \"text\": \"#1a1d20\", \"muted\": \"#696e73\", \"accent\": \"#cf6a3a\", \"dark\": \"#0f1519\" }, \"readable_accent\": false, \"font_pair\": \"classic\" } "
+write: design/look put back: byte-identical to the repo
+write: design/home Featured video switched off: after save "{ \"sections\": [ { \"key\": \"tour\", \"name\": \"Tour dates\", \"visible\": true }, { \"key\": \"video\", \"name\": \"Featured video\", \"visible\": false }, { \"key\": \"news\", \"name\": \"Latest news\", \"visible\": true }, { \"key\": \"press\", \"name\": \"Latest press\", \"visible\": true }, { \"key\": \"newsletter\", \"name\": \"Mailing list\", \"visible\": true } ] } "
+write: design/home put back: same data as the repo, other line breaks
+write: design/menu TOUR renamed TOUR DATES: after save "[ { \"label\": \"HOME\", \"url\": \"/\", \"visible\": true }, { \"label\": \"MUSIC\", \"url\": \"/music/\", \"visible\": true, \"also\": [ \"/behind-the-songs/\" ] }, { \"label\": \"TOUR DATES\", \"url\": \"/tour/\", \"visible\": true }, { \"label\": \"VIDEOS\", \"url\": \"/videos/\", \"visible\": true }, { \"label\": \"PHOTOS\", \"url\": \"/photos/\", \"visible\": true }, { \"label\": \"PRESS\", \"url\": \"/press/\", \"visible\": true }, { \"label\": \"NEWS\", \"u"
+write: design/menu put back: DIFFERENT data: "[ { \"label\": \"HOME\", \"url\": \"/\", \"visible\": true }, { \"label\": \"MUSIC\", \"url\": \"/music/\", \"visible\": true, \"also\": [ \"/behind-the-songs/\" ] }, { \"label\": \"TOUR\", \"url\": \"/tour/\", \"visible\": true }, { \"label\": \"VIDEOS\", \"url\": \"/videos/\", \"visible\": true }, { \"label\": \"PHOTOS\", \"url\": \"/photos/\", \"visible\": true }, { \"label\": \"PRESS\", \"url\": \"/press/\", \"visible\": true }, { \"label\": \"NEWS\", \"url\": \""
+changed: src/_data/nav.json (632 bytes)
+changed: src/_data/home.json (460 bytes)
+10 files new or changed, 0 removed
+```
+
+(The news, photos and pages lines of the same run are unchanged from S33 and C2: every editor "N labels expected, N on screen", the five roundtrips "changed and changed back". Full report: `<scratch>/local-d8b/report.txt`.) The menu "put back" line says "DIFFERENT data" only because of the added `"visible": true` per item.
+
+Build with the files the CMS wrote, in a scratch copy:
+
+```
+$ head -c 1 <scratch>/local-d8b/src/_data/nav.json
+[
+$ <scratch>/mkcopy.sh <scratch>/c8 && cp <scratch>/local-d8b/src/_data/{nav,home}.json <scratch>/c8/src/_data/ && npx @11ty/eleventy --output=<scratch>/c8out --quiet
+[11ty] Copied 111 Wrote 73 files in 3.05 seconds (41.8ms each, v3.1.6)
+$ diff -rq <scratch>/d7 <scratch>/c8out
+Files d7/admin/config.yml and c8out/admin/config.yml differ
+$ <scratch>/mkcopy.sh <scratch>/c8b && cp <scratch>/local-d8b/steps/design-changed.json <scratch>/c8b/src/_data/design.json && npx @11ty/eleventy --output=<scratch>/c8bout --quiet
+$ grep -- '--gold:' <scratch>/c8bout/assets/css/tokens.css
+  --gold:     #cf6a3a;
+$ node scripts/check-design.mjs --data <scratch>/c8b | tail -1
+design ok
+```
+
+`app_title`:
+
+```
+$ node scripts/admin-logo-shots.mjs --shots <scratch>/title
+light: data-theme=light; sign-in logo /assets/img/logo-cms.png 400x160 at 520,229
+light: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
+dark: data-theme=dark; sign-in logo /assets/img/logo-cms.png 400x160 at 520,229
+dark: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
+```
+
+The sign-in screen now reads "Sari Schorr" under the logo (before: "Sveltia CMS"); `docs/shots/design-settings/cms/design_signin_title_light.jpg`. Logo sizes unchanged.
+
+Looked at (light theme, 1440): Colours and fonts (six swatches with hex boxes and hints, the switch off, the five font pairs as radio buttons with Classic chosen), Home page sections collapsed (five numbered rows with the section names, drag handles, up/down arrows, no Add) and expanded (read-only name, switch), Menu collapsed (eight labels, Add Menu item) and expanded (Label, Page select, empty External link, switch), the colour picker open over the Text field. Shots: `docs/shots/design-settings/cms/design_{look_editor_light,home_editor_collapsed_light,home_editor_expanded_light,menu_editor_collapsed_light,menu_editor_expanded_light,look_colour_picker_clicked_light,signin_title_light,list}.jpg` (plus the tall editor-pass shots `design_{look,home,menu}_editor.jpg`). Needs live sighting: the colour picker in Chrome and Safari with a real GitHub login, the dark Sveltia theme, and the sign-in screen after a real login abort (plan section 10, items 1 and 6).
 
 # CMS logo
 
