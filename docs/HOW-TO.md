@@ -40,6 +40,37 @@ Each is one entry.
 
 Bio, Behind the Songs, Contact, Press, EPK and Booking EPK. You can change their text and the search description (the line Google shows under the link). Contact holds the list of agencies; Behind the Songs holds one card per song. The two EPK pages are hidden from the menu and from Google, and they stay hidden. A new hero photo on Bio, Press or the Booking EPK needs a focal point; ask Sophie after you change it.
 
+## Design settings
+
+Under Design settings you can change how the site looks. There are three parts.
+
+- Colours and fonts: six colours and one of five font pairs. Click a colour to open the picker, or type a colour code.
+- Home page sections: drag the sections into a new order, or switch one off. The big photo at the top and the footer always stay.
+- Menu: rename an item, drag it to a new place, hide it, or add a link to another website. Keep the labels short: with nine items, about 46 letters fit on one line.
+
+Every change is checked before it goes live. If text would be too hard to read on its background, or the menu would be empty or too long, the site is not updated and keeps showing the last working version. You then get an email from GitHub with the subject "Run failed". Open it, click "View workflow run" and read the box at the top: it says in plain words which colours or which setting is the problem and what to change.
+
+Important: while such a change is waiting to be fixed, new posts do not appear on the site either. So after a design change, wait two minutes, reload the site and check that your change is there. If nothing changed, look in your inbox or write to Sophie.
+
+"Readable accent text": when it is on, small text in the accent colour (labels, dates, links) is darkened a little so it is easier to read. Buttons and lines keep the accent colour.
+
+To go back: put the fields back to the original settings below and save. Nothing is ever lost. Every save is stored, and Sophie can bring back any earlier version.
+
+Original settings: Background #f6f1e7, Cards #fbf8f2, Text #1a1d20, Secondary text #696e73, Accent #c19a4f, Dark sections and footer #0f1519, Readable accent text off, Fonts Classic. Home page order: Tour dates, Featured video, Latest news, Latest press, Mailing list, all on. Menu: Home, Music, Tour, Videos, Photos, Press, News, Contact.
+
+Two more looks that are known to work (type the six codes into the colour fields):
+
+| | Sunset Rust | Midnight and Gold |
+|---|---|---|
+| Background | #f3ece1 | #11161a |
+| Cards | #faf6ef | #1a2126 |
+| Text | #1f1a17 | #ece7dc |
+| Secondary text | #6d655e | #a3a29c |
+| Accent | #cf6a3a | #c9a253 |
+| Dark sections and footer | #17110e | #090c0f |
+
+Sunset Rust takes the rust of the album cover. Midnight and Gold makes the whole site dark; the logo at the top turns white by itself.
+
 ## Please do not change
 
 Anything outside this editor: repository settings, the build workflow, redirects, site settings. Please do not delete photos that a page still uses. To take something off the site, switch Draft on instead of deleting it.

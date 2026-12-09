@@ -1134,6 +1134,9 @@ p { margin: 0 0 var(--s4); }
 .prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .prose blockquote { margin-inline: 0; padding-left: var(--s4); border-left: 2px solid var(--line); }
 .prose img { max-width: 100%; }
+/* Tables in Markdown (how-to page, Design settings D9; no other page has one). */
+.prose table { border-collapse: collapse; font-size: 14px; }
+.prose th, .prose td { text-align: left; padding: var(--s1) var(--s5) var(--s1) 0; border-bottom: 1px solid var(--line-soft); }
 
 /* Home variant B (S16, rolled out S24): photo hero + album band. */
 .album-band .hero-album-grid img { box-shadow: none; }

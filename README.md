@@ -27,6 +27,7 @@ npm run shots      # screenshots of all pages at 1440/1050/780/390 into docs/sho
 npm run clean      # deletes _site/
 npm run fonts:copy # re-copies the six woff2 files from node_modules/@fontsource into src/assets/fonts/
 npm run test:publish     # test matrix for the publish rule (lib/publish.js), exits 1 on a failing row
+npm run check:design     # design settings: contrast, fonts, home sections, menu (see "Design settings")
 npm run check:redirects  # every URL of the old sitemap is a page, a redirect page or a deliberate 404
                          # (reads reference/sitemap-live-2026-10-14.txt and _site/; run `npm run build` first)
 npm run migrate:news     # re-imports the news of the old Squarespace site (see "Content" below)
@@ -58,7 +59,28 @@ Old URLs: `src/_data/redirects.json` maps each old Squarespace path to its new t
 
 ## Pages
 
-`/` (Home), `/music/`, `/tour/`, `/videos/`, `/photos/`, `/press/`, `/news/`, `/contact/`, `/bio/`. The main nav is `src/_data/nav.json`; Bio and the store links sit in the footer under "Elsewhere".
+`/` (Home), `/music/`, `/tour/`, `/videos/`, `/photos/`, `/press/`, `/news/`, `/contact/`, `/bio/`. The main nav is `src/_data/nav.json` (editable in the CMS, see "Design settings"); Bio and the store links sit in the footer under "Elsewhere".
+
+## Design settings
+
+Colours, fonts, the order of the home page sections and the menu are editable in the CMS (Design settings, plan NODEX `work/active/Sari/website/bauplan-design-settings-2026-12-09.md`, BUILD-LOG "Design settings").
+
+Files:
+- `src/_data/design.json`: six colours, `readable_accent`, `font_pair`. Rendered into `/assets/css/tokens.css` and `/assets/css/fonts.css` by `src/_design/tokens.css.njk` and `src/_design/fonts.css.njk` (data: `src/_data/designTokens.js`). Derived colours (`--gold-2`, `--ink-2`, `--line`, `--accent-text`, the shades over photos) and the header logo (black or white) are worked out in `lib/design.js`.
+- `src/_data/home.json`: sections below the home hero, order and on/off (`src/_data/homeSections.js`, includes in `src/_includes/home/`).
+- `src/_data/nav.json`: the menu, still a plain list; optional `external_url`, `visible`, `also` (`src/_data/menu.js`, used by `header.njk`).
+- `src/_design/font-pairs.json`: the five font pairs; font files and licences in `src/assets/fonts/` (provenance in `src/assets/fonts/SOURCES.md`).
+- `reference/design-presets/*.json`: Cream and Gold (= the original settings), Sunset Rust, Midnight and Gold.
+
+Check: `npm run check:design` (also `--data <dir>` for another checkout, `--site <dir>` for menu targets in a build). WCAG contrast of 19 colour pairs, the font pair and its files, home sections, menu rules. The same rules run inside the build, and the workflow runs the check before the build: a failing setting stops the deploy, the site stays on the last good version, and the plain English reason is in the run's Summary tab. Until it is fixed, scheduled posts do not appear either.
+
+Reset: `cp reference/design-presets/cream-gold.json src/_data/design.json && npm run check:design`, commit, push. Or revert the CMS commit: `git log --oneline -- src/_data/design.json src/_data/home.json src/_data/nav.json`, then `git revert --no-edit <sha> && git push`.
+
+Add a font pair: `npm pack @fontsource/<name>@<version>` into a scratch folder (no new npm dependency), copy the latin woff2 files (heading 400, 700, 400 italic; text 400, 500, 600) and `LICENSE` as `LICENSE-<name>.txt` into `src/assets/fonts/`, add a row per file to `SOURCES.md`, add the pair to `src/_design/font-pairs.json` and an option to `font_pair` in `src/admin/config.yml`, then `node scripts/design-shots.mjs --matrix fonts --out <dir>` and look at the shots (menu row at 961 and 1050 px).
+
+Add a page to the menu choices: one line in `MENU_PAGES` (`lib/design.js`) and one option under the menu's `url` field in `src/admin/config.yml`.
+
+Pixel comparison of two builds: `node scripts/design-shots.mjs --compare <siteA> <siteB>` (15 pages at 1440 and 390, 0 differing pixels expected when nothing visible changed).
 
 ## Folder map
 
@@ -76,6 +98,9 @@ scripts/shots.mjs              serves _site, Playwright screenshots + measure.js
 scripts/test-publish.mjs       test matrix for lib/publish.js
 scripts/migrate-news.mjs       Squarespace news JSON -> src/content/news/*.md + images (one-off, 14 Oct 2026)
 scripts/check-redirects.mjs    old sitemap coverage check
+scripts/check-design.mjs       design settings check (contrast, fonts, home sections, menu)
+scripts/design-shots.mjs       pixel comparison of two builds, design matrix screenshots
+lib/design.js                  colour maths, derived tokens, contrast pairs, home and menu rules
 src/
   _data/site.json              name, url, default description, social links, store links
   _data/nav.json               main nav items
@@ -99,8 +124,13 @@ src/
   content/                     the five collections (see "Content")
     content.11tydata.js        publish hook: not published = no output, not in collections
     <name>/<name>.11tydata.js  per collection: tag, permalink, layout
-  assets/css/                  tokens.css (= mock-up), site.css (mock-up + "Eleventy build additions"), fonts.css
-  assets/fonts/                self-hosted Inter and Libre Baskerville (woff2) + licences
+  _design/                     tokens.css.njk and fonts.css.njk (rendered to /assets/css/), font-pairs.json (Design settings)
+  _data/design.json, home.json design settings (colours, fonts; home sections)
+  _data/designTokens.js        design.json -> token values (lib/design.js)
+  _data/homeSections.js, menu.js  checked home sections and menu items for the templates
+  _includes/home/              the home page sections (tour, video, news, press)
+  assets/css/                  site.css (mock-up + "Eleventy build additions"); tokens.css and fonts.css come from src/_design/
+  assets/fonts/                self-hosted fonts of the five pairs (woff2) + licences + SOURCES.md
   assets/js/site.js            = mock-up site.js (nav toggle, Bandsintown, click-to-play)
   assets/img/                  images from the mock-up (covers, photos/), as-is
   assets/img/news/<slug>/      hero and inline images of the migrated news posts

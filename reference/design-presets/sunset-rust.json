@@ -1,0 +1,12 @@
+{
+  "colors": {
+    "background": "#f3ece1",
+    "surface": "#faf6ef",
+    "text": "#1f1a17",
+    "muted": "#6d655e",
+    "accent": "#cf6a3a",
+    "dark": "#17110e"
+  },
+  "readable_accent": false,
+  "font_pair": "classic"
+}

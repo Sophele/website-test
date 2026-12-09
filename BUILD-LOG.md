@@ -1,5 +1,5 @@
-NEXT: D9 (how-to, preset files, README); then D10. Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D7 (menu); this commit = D8 (CMS collection Design settings, app_title)
+NEXT: D10 (final checks, PR). Unchanged from before: merge order #6, #7, #8, then this PR; Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: D8 (CMS collection, app_title); this commit = D9 (how-to, presets, README)
 BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
@@ -597,6 +597,76 @@ dark: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
 The sign-in screen now reads "Sari Schorr" under the logo (before: "Sveltia CMS"); `docs/shots/design-settings/cms/design_signin_title_light.jpg`. Logo sizes unchanged.
 
 Looked at (light theme, 1440): Colours and fonts (six swatches with hex boxes and hints, the switch off, the five font pairs as radio buttons with Classic chosen), Home page sections collapsed (five numbered rows with the section names, drag handles, up/down arrows, no Add) and expanded (read-only name, switch), Menu collapsed (eight labels, Add Menu item) and expanded (Label, Page select, empty External link, switch), the colour picker open over the Text field. Shots: `docs/shots/design-settings/cms/design_{look_editor_light,home_editor_collapsed_light,home_editor_expanded_light,menu_editor_collapsed_light,menu_editor_expanded_light,look_colour_picker_clicked_light,signin_title_light,list}.jpg` (plus the tall editor-pass shots `design_{look,home,menu}_editor.jpg`). Needs live sighting: the colour picker in Chrome and Safari with a real GitHub login, the dark Sveltia theme, and the sign-in screen after a real login abort (plan section 10, items 1 and 6).
+
+## D9 How-to, preset files, README
+
+Files: `docs/HOW-TO.md` (new section "Design settings" after "The fixed pages", text of plan 6.2 plus: the menu length, what "Readable accent text" does, the preset table; "Please do not change" unchanged), `reference/design-presets/{cream-gold,sunset-rust,midnight-gold}.json` (new, full design.json each; `cream-gold.json` is byte-identical to today's `src/_data/design.json`, so `cp` restores it), `README.md` (section "Design settings": files, check, reset, adding a font pair or a menu page, pixel comparison; folder map and script list updated), `src/assets/css/site.css` (two rules for `.prose table`: the preset table on the how-to page rendered as an unstyled grid with the two column headings run together; no other built page has a `<table>`, checked with `grep -rl '<table'`), `scripts/design-shots.mjs` (`--matrix` also saves `home_<width>_menu-open.jpg` below 961 px).
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d9b --quiet
+[11ty] Copied 111 Wrote 73 files in 3.08 seconds (42.2ms each, v3.1.6)
+$ grep -c '<h2' <scratch>/d9b/admin/how-to/index.html
+10
+$ grep -c $'\u2014' docs/HOW-TO.md
+0
+$ cmp reference/design-presets/cream-gold.json src/_data/design.json && echo "cream-gold = design.json"
+cream-gold = design.json
+$ for k in cream-gold sunset-rust midnight-gold; do (copy, cp preset to design.json, check, build); done
+cream-gold: design ok, build: [11ty] Copied 111 Wrote 73 files in 3.05 seconds (41.8ms each, v3.1.6)
+sunset-rust: design ok, build: [11ty] Copied 111 Wrote 73 files in 3.07 seconds (42.1ms each, v3.1.6)
+midnight-gold: design ok, build: [11ty] Copied 111 Wrote 73 files in 3.07 seconds (42.0ms each, v3.1.6)
+$ node scripts/design-shots.mjs --compare <scratch>/d9 <scratch>/d9b --pages /,/news/sari-sells-out-london/,/bio/,/admin/how-to/     (the table CSS)
+same / 1440 1440x4119: 0 differing pixels
+same / 390 390x5632: 0 differing pixels
+same /news/sari-sells-out-london/ 1440 1440x2494: 0 differing pixels
+same /news/sari-sells-out-london/ 390 390x3438: 0 differing pixels
+same /bio/ 1440 1440x2387: 0 differing pixels
+same /bio/ 390 390x2723: 0 differing pixels
+DIFF /admin/how-to/ 1440 1440x3710: size differs: 1440x3710 vs 1440x3721 differing pixels
+DIFF /admin/how-to/ 390 390x5560: size differs: 390x5560 vs 390x5565 differing pixels
+8 shots, 2 differing
+$ node scripts/design-shots.mjs --matrix colors --out docs/shots/design-settings/colors --scratch <scratch>/mxc
+ok   cream-gold / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold /contact/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold /contact/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold /tour/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold /tour/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold-readable / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold-readable / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold-readable /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold-readable /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold-readable /contact/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold-readable /contact/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold-readable /tour/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold-readable /tour/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   midnight-gold / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   midnight-gold / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   midnight-gold /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   midnight-gold /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   midnight-gold /contact/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   midnight-gold /contact/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   midnight-gold /tour/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   midnight-gold /tour/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   sunset-rust / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   sunset-rust / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   sunset-rust /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   sunset-rust /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   sunset-rust /contact/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   sunset-rust /contact/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   sunset-rust /tour/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   sunset-rust /tour/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+matrix colors ok: docs/shots/design-settings/colors
+```
+
+Looked at: Home 1440 of all four (top 2600 px side by side) and Midnight and Gold at 390 (menu open, Tour, Contact, News).
+- Cream and Gold: today's site.
+- Cream and Gold, readable accent text on: the tour dates, the small labels ("ON TOUR", "NEWS") and the active menu item turn dark bronze (`#836936`); buttons, lines and the hero stay gold. Calmer, the gold character stays.
+- Sunset Rust: rust buttons and labels, warmer dark bands (`#17110e`); fits the hero photo.
+- Midnight and Gold: the header is dark with the white logo, cards lift slightly from the page, tour rows and contact cards readable, the opened mobile menu dark with gold for HOME. Page background and dark bands are close, the band edges almost disappear (as the plan said).
+Shots: `docs/shots/design-settings/colors/<preset>/{home,news,contact,tour}_{1440,390}.jpg` and `home_390_menu-open.jpg`, presets `cream-gold`, `cream-gold-readable`, `sunset-rust`, `midnight-gold`. How-to page: `docs/shots/design-settings/how-to/admin-how-to_{1440,390}.jpg` (looked at the new section and the table at 1440). Needs live sighting: Midnight and Gold on a phone (plan section 10, item 4).
 
 # CMS logo
 

@@ -11,7 +11,8 @@
 //     Makes a scratch copy of the repo per font pair (src/_design/font-pairs.json)
 //     or per colour preset (reference/design-presets/*.json, plus
 //     cream-gold-readable = cream-gold with "Readable accent text" on), builds
-//     it, and saves JPEG screenshots to <out>/<variant>/<page>_<width>.jpg.
+//     it, and saves JPEG screenshots to <out>/<variant>/<page>_<width>.jpg
+//     (plus home_<width>_menu-open.jpg below 961 px: the mobile menu opened).
 //     Prints per shot whether the heading and text fonts are loaded and the
 //     scrollWidth. The repo's own design.json is never touched.
 //     --pages /a/,/b/ overrides the page list; --widths 1440,390 the widths.
@@ -231,6 +232,12 @@ async function matrix(kind) {
             }), [head, body]);
             const file = path.join(out, v.name, `${slug(url)}_${width}.jpg`);
             await page.screenshot({ path: file, fullPage: true, type: "jpeg", quality: 70 });
+            if (url === "/" && width <= 960) {
+              // the mobile menu, opened (viewport only)
+              await page.click(".nav-toggle");
+              await page.waitForTimeout(400);
+              await page.screenshot({ path: path.join(out, v.name, `home_${width}_menu-open.jpg`), type: "jpeg", quality: 70 });
+            }
             await ctx.close();
             const ok = m.head && m.body && m.scrollWidth === width;
             if (!ok) bad++;
