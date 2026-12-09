@@ -1379,7 +1379,8 @@ p { margin: 0 0 var(--s4); }
   display: flex;
   gap: var(--s3);
 }
-.consent-actions .btn { flex: 1 1 0; }
+.consent-actions .btn { flex: 1 1 0; background: transparent; }  /* <button> has a UA background */
+.consent-actions .btn:hover { background: var(--gold); color: var(--ink); }
 @media (max-width: 480px) {
   .consent {
     left: var(--s3);
