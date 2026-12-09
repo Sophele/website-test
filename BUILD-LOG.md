@@ -1,6 +1,6 @@
-NEXT: CoS review and sighting of PR feat/content-sync-2026-12 (new hidden booking EPK /epk-maximum-booking/, open questions in "Content sync 2026-12"), then Phase 3 (Sveltia CMS)
-LAST COMMIT: 7fec38a (C1); this commit = C2 (booking EPK page)
-BRANCH: feat/content-sync-2026-12
+NEXT: finish "Content sync 2026-12, follow-up" (C4 contact phone, C5 Behind the Songs), then PR, then Phase 3 (Sveltia CMS)
+LAST COMMIT: d47eb12 (merge of PR #4); this commit = C3 (/maximum-booking 404)
+BRANCH: feat/content-sync-2026-12-b
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
 
 # Build log, Phase 2 "Sammlungen"
@@ -1825,6 +1825,40 @@ Open questions for the CoS / Sophie (not decided by me):
 1. Should `/maximum-booking` (old Squarespace landing "Now Booking Europe 2026 - 2027", lastmod 2026-04-02) now redirect to `/epk-maximum-booking/` instead of `/contact/`? Live keeps both pages.
 2. Should the booking EPK be indexable (live is), or stay hidden like `/epk/`?
 3. The brief said the EPK was reworked "for summer 2027". The live `/epk` is unchanged since 14.10. and the booking EPK names no year beyond 2026; if Sari has a 2027 version somewhere else (draft, unlisted URL), it was not reachable: 18 guessed URLs (`/epk-2027`, `/booking`, `/epk-booking`, ...) all 404.
+
+Answers (Sophie via the CoS, after the merge of PR #4): 1. no redirect at all, `/maximum-booking` is a 404 (C3); 2. the booking EPK stays hidden/noindex at `/epk-maximum-booking/`, no rename; 3. not pursued. Plus: Jeff Aug's phone on Contact (C4), `/behind-the-songs` as a real page (C5). See the follow-up below.
+
+---
+
+# Content sync 2026-12, follow-up
+
+Brief by the CoS after the merge of PR #4 (`main` = d47eb12). Branch `feat/content-sync-2026-12-b` from `main` after `git pull`. Same rules as the content sync: `C<n>` commits (numbering continues at C3), explicit `git add`, verify with verbatim samples, shots 1440/390 for changed pages in `docs/shots/content-sync/`, PR to `main`, not merged by me.
+
+Note on verification: `_site/` is never cleaned (nothing deleted), so it still holds the old `/maximum-booking/index.html` redirect page. Every `check:redirects` below therefore runs against a fresh scratch build: `node scripts/check-redirects.mjs <scratch>/<dir>`.
+
+## C3 /maximum-booking is a plain 404 (no redirect)
+
+Previous commit: d47eb12 `Merge pull request #4 from Sophele/feat/content-sync-2026-12`
+Commit: `C3: /maximum-booking is a plain 404, no redirect`
+
+Files: `src/_data/redirects.json` (the entry `{"from": "/maximum-booking", "to": "/contact/"}` becomes `"to": null`, moved into the block of the other deliberate 404s). `"to": null` is how `check:redirects` expects a deliberate 404; without any entry the URL would count as `UNHANDLED` and the script would fail. No redirect page is written for `null` entries.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/f3
+[11ty] Copied 79 Wrote 68 files in 6.27 seconds (92.2ms each, v3.1.6)
+$ find <scratch>/f3 -name '*.html' | wc -l
+      68
+$ test -e <scratch>/f3/maximum-booking/index.html && echo EXISTS || echo "no /maximum-booking page"
+no /maximum-booking page
+$ node scripts/check-redirects.mjs <scratch>/f3
+104 urls: 45 pages, 17 redirects, 42 deliberate 404, 0 unhandled
+$ grep -n maximum-booking src/_data/redirects.json
+21:  {"from": "/maximum-booking", "to": null},
+```
+
+Page count 69 -> 68 (the `/maximum-booking/` redirect page is gone from a fresh build). Redirects 18 -> 17, deliberate 404 41 -> 42. No page changed visibly, so no shots. Needs live sighting: on GitHub Pages `/maximum-booking` must show our 404 page (Phase 5, with the domain).
 
 ---
 
