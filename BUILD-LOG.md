@@ -1,9 +1,136 @@
-NEXT: Sophie reviews PR #10 (home like live plus follow-up F1 to F3, stacked on #9): side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: F2 (hero and tour texts from home.json, CMS fields); this commit = F3 (shots, BUILD-LOG Home follow-up)
+NEXT: Sophie reviews PR #10 (home like live, follow-up F1 to F3, follow-up 2 G1 to G4: tour page, imprint and privacy, MUSIC submenu; stacked on #9): tour credit "Charlie Cooper" derived from the file name, to confirm; imprint/privacy titles still "Imprint / Impressum" and "Privacy Policy / Datenschutz"; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: G3 (MUSIC submenu); this commit = G4 (shots, BUILD-LOG Follow-up 2)
 BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Follow-up 2 (11.12.2026)
+
+Task (coordinator, Sophie 11.12.2026): A) tour page: live tour hero photo, Sari visible (dark only behind the text), H1 "Tour dates", lower heading and intro removed, "More dates coming soon" prominent, texts in the CMS; B) imprint and privacy: no email and no postal address of Sari, German-specific parts removed, responsible Sari Schorr, contact via the Contact page; C) MUSIC gets a submenu Discography / Behind the Songs, hover and keyboard on desktop, indented on mobile, editable in the CMS menu, 1050 px rule kept. Same branch `feat/home-live`, PR #10. A run stopped on a usage limit after G2; resumed from `git status` (G1, G2 committed; tour CSS fix and `scripts/tour-legal-shots.mjs` uncommitted) and the CMS test re-run.
+
+## G1 Tour page (commit e25449d; empty-band CSS fix in G3)
+
+- Photo: `src/assets/img/tour-hero-alford-cooper.jpg`, downloaded from the live tour hero URL `https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/077200a8-ebba-424e-b50c-326be2993027/Sari_Schorr-CCooper-AlfordRBF-3_BW.jpg` with `Accept: image/jpeg` (without it the CDN sends WebP): JPEG 2500 x 1667, 583,666 bytes, no author in the file.
+- Credit: alt text "Sari Schorr live. Photo: Charlie Cooper, Alford Rock and Blues Festival, UK" (pattern of the photos collection). DERIVED: the file name says "CCooper" and "AlfordRBF"; the photos entry `alford-cooper.md` (another photo of the same festival) credits "Charlie Cooper". Not confirmed by Sari or the photographer.
+- Focus `heroFocus.json`: desktop `0% 30%`, mobile `30% 40%`, zoom 1.
+- `src/_includes/hero-page.njk`: optional `hero.variant` adds the class `hero-page--<variant>` (no change for Videos, Press, Bio: their HTML is byte-identical). `src/tour.njk`: variant `side`, texts from `src/_data/tourPage.json` (label "Live", title "Tour dates", line "On tour again in 2027. More dates coming soon."). `settings.tourLede` is no longer used (the key stays in settings.json).
+- Look: the photo box starts at 38 % of the width with a short fade at its left edge (0 to 8 % of the box); the text block is at most 360 px wide, so Sari and both arms stay right of the text and undimmed. Under 900 px: photo on top (3:2), text below. The line under the title is in the heading font, 22 px (19 px mobile), accent colour: shown in the hero, so it is there also when Bandsintown lists nothing.
+- `src/_includes/tour-table.njk` (only /tour/ uses it): heading "Tour dates", rule and the intro with the show count removed; one small line under the table: "Dates and ticket links update automatically from Bandsintown."
+- No show listed: site.js writes "More dates coming soon." into the next-show card and the table; on /tour/ both, the table head and the empty next-show band are hidden (CSS `:has()`), so the hero line stands alone above the note.
+- CMS: Pages > Tour (`src/_data/tourPage.json`: Small heading, Title, Line under the title). How-to: fixed pages paragraph.
+- The old heading "Running Wild European Tour 2026" was not on /tour/ (see Home follow-up).
+
+## G2 Imprint and privacy (commit ac512c0)
+
+- `src/legal/imprint.md`: "Responsible for this website: Sari Schorr". "Contact": link to /contact/ and who to ask for what (management Steve Karas, Steve Karas Music; booking and local enquiries the agent of the territory, e.g. Jeff Aug (MAXIMUM Booking, Germany), Sandra Camenzind (Mix Max Music, Switzerland), Sören Andersson (Sören DP-Agency, Norway / Sweden); press Elephant Communications), names exactly as in `src/content/pages/contact.md`, no email, phone or address. Removed: Company details, Responsible for the content ("Verantwortlich für den Inhalt"), Language (German version).
+- `src/legal/privacy.md`, "Who is responsible": Sari Schorr, questions via the Contact page to her management Steve Karas (Steve Karas Music). The two controller placeholders are gone; the other placeholders unchanged.
+- Contact page check: Steve Karas (Management, and Booking Mexico, North and South America as SKH Music), Jeff Aug, Sandra Camenzind, Sören Andersson are all on it. Nothing missing.
+- Remaining placeholders (`mark.to-fill` on the built pages): imprint 1 (photo credits paragraph), privacy 19.
+- Not changed: the page titles "Imprint / Impressum" and "Privacy Policy / Datenschutz" still carry the German word; Sophie decides.
+
+## G3 MUSIC submenu (commit 6abfd2e)
+
+- `src/_data/nav.json`: MUSIC gets `children`: Discography (/music/), Behind the Songs (/behind-the-songs/). No "Music" child. `also` stays.
+- `lib/design.js` `readMenu`: optional `children` per item: label 1 to 24 characters, one target (page of the site or https link), optional on/off, at most 6, one level only (a child with its own children is an error). The internal child targets are added to `also`, so MUSIC stays marked on both pages. `MENU_SUB_EXTRA` = 0 (see measurement). `scripts/check-design.mjs`: lists the submenus; `--site` checks the child targets too.
+- `src/_includes/header.njk`: an item with children renders as `.nav-item.has-sub`: the item link (still goes to /music/), an arrow button (`aria-expanded`, `aria-controls`, hidden label "MUSIC submenu") and the list. Items without children render as before.
+- `src/assets/js/site.js` initNav: focus inside the item opens, the arrow toggles, Esc closes and returns focus to the arrow, leaving the item closes. Hover is CSS.
+- CSS: the arrow sits in the 24 px gap after the label (absolute), so the row is not wider. First version (arrow in the flow) made the row 604 px and broke it into two lines at 961 px; fixed.
+- Mobile (hamburger, under 961 px): no arrow, the entries are listed indented under MUSIC.
+- CMS, Design settings > Menu: each item gets an optional list "Submenu" (Label, Page, External link; max 6). How-to: Menu line.
+- The "Behind the Songs" button on the Music page stays (`src/music.njk:55`).
+
+Negative tests (`readMenu` on a copy of nav.json in memory; `check:design --data <scratch>/hl/navneg`):
+
+```
+child with own submenu: menu: submenu item 1 ("Discography") of menu item 2 ("MUSIC") has its own submenu; only one level is possible
+child unknown page: menu: submenu item 2 ("Behind the Songs") of menu item 2 ("MUSIC") points to "/shop/", which is not one of the site's pages (...)
+child http link: menu: submenu item 2 ("Behind the Songs") of menu item 2 ("MUSIC") has the External link "http://x.com"; it must start with https://
+seven children: menu: the submenu of menu item 2 ("MUSIC") has 7 visible entries, at most 6 are possible
+child label 25 chars: menu: submenu item 1 ("AAAAAAAAAAAAAAAAAAAAAAAAA") of menu item 2 ("MUSIC") has a label of 25 characters, at most 24 fit
+children not a list: menu: the submenu of menu item 2 ("MUSIC") must be a list
+child hidden: ok
+$ node scripts/check-design.mjs --data <scratch>/hl/navneg >/dev/null; echo "check:design exit=$?"     (child with own submenu)
+check:design exit=1
+(build of the same copy: "There was a problem importing 'src/_data/menu.js'" with the same line)
+```
+
+Measurement and keyboard (`node scripts/menu-sub-shots.mjs`; base = feat/design-settings with `--site <scratch>/hl/base --only-measure`):
+
+```
+base   1050: menu row one line (nav 586 x 29 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+base    961: menu row one line (nav 586 x 29 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+first  961: menu row 2 LINES (nav 587 x 82 px)                       (arrow in the flow, 604 px wide at 1050)
+1050: menu row one line (nav 586 x 29 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+961: menu row one line (nav 586 x 29 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+1440 hover: submenu open
+1050 hover: submenu open
+keyboard: focus on "MUSIC", submenu open, aria-expanded true
+keyboard: Tab Tab -> focus on "Discography", submenu open
+keyboard: Esc -> submenu closed, aria-expanded false, focus on .nav-sub-toggle
+keyboard: Enter on the arrow -> submenu open, aria-expanded true
+keyboard: Tab out to "TOUR" -> submenu closed
+390 mobile menu open on /behind-the-songs/: submenu listed; marked: MUSIC, Behind the Songs
+```
+
+## G4 Verify
+
+```
+$ npx @11ty/eleventy --output=<scratch>/hl/g4
+[11ty] Copied 113 Wrote 73 files in 4.92 seconds (67.4ms each, v3.1.6)
+$ diff -rq <scratch>/hl/base <scratch>/hl/g4      (base = feat/design-settings aa86eaa)
+non-HTML: admin/config.yml, assets/css/site.css, assets/js/site.js differ; new images home-hero-portrait.jpg, tour-hero-alford-cooper.jpg and their WebP files; old home hero WebP gone
+html differing: 52 of 72        (every page with the header: the menu block)
+differ outside the menu: ['/admin/how-to/index.html', '/imprint/index.html', '/index.html', '/privacy/index.html', '/tour/index.html']
+$ npm run -s check:design | tail -2
+ok   menu: 8 visible, 41 letters: HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT; submenus: MUSIC (Discography, Behind the Songs)
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/g4 | tail -2
+ok   menu targets: 10 internal targets exist in <scratch>/hl/g4
+design ok
+$ npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/g4 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent4 | tail -1
+consent ok
+```
+
+Tour and legal shots (`node scripts/tour-legal-shots.mjs`, then `npm run shots -- --pages /tour/ --out docs/shots/tour-legal`):
+
+```
+1440 tour: photo box x 547 w 893 h 560; text x 154-514; 5 rows
+1050 tour: photo box x 399 w 651 h 560; text x 24-384; 5 rows
+780 tour: photo box x 0 w 780 h 520; text x 24-756; 5 rows
+390 tour: photo box x 0 w 390 h 260; text x 24-366; 5 rows
+1440 tour-empty: next-show card display none; visible "coming soon" lines below the hero 0; hero line "On tour again in 2027. More dates coming soon."
+390 tour-empty: next-show card display none; visible "coming soon" lines below the hero 0; hero line "On tour again in 2027. More dates coming soon."
+imprint: 1 TO FILL marks
+privacy: 19 TO FILL marks
+compare_tour_1440.jpg: live left, new right
+| tour | 1440 | 1440 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller \| 🇩🇪Germany \| TICKETS | - |
+```
+
+Files in `docs/shots/tour-legal/`: `tour_<w>.jpg` (full page), `tour-hero_<w>.jpg`, `fold_tour_1440.jpg`, `compare_tour_1440.jpg`, `tour-empty_1440.jpg`, `tour-empty_390.jpg`, `imprint_1440.jpg`, `imprint_390.jpg`, `privacy_1440.jpg`, `privacy_390.jpg`, `menu-open_1440.jpg`, `menu-open_1050.jpg`, `menu-open-keyboard_1440.jpg`, `menu-open_390.jpg`.
+
+Seen: Sari with both arms right of the text at 1440 and 1050 (photo box starts after the text); 780 and 390 stacked, whole figure in the 3:2 frame. Empty tour list: hero, then the Bandsintown note, then the mailing list (first try had an empty band of about 100 px; fixed by hiding the next-show band). Submenu open under MUSIC at 1440 and 1050, focus ring on Discography in the keyboard shot, mobile list indented with MUSIC and Behind the Songs marked.
+
+CMS (`node scripts/admin-local.mjs --out <scratch>/hl/adminlocal5 --write`):
+
+```
+pages list: Tour listed
+editor pages/tour: 3 labels expected, 3 on screen; hidden - without UI
+design menu: "8 Menu items"; labels HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT; Add button present; also field without UI
+write: design/home put back: byte-identical to the repo
+write: design/menu put back: DIFFERENT data: ...      (as in D8 and D10: Sveltia writes empty fields and visible: true)
+readMenu on the CMS-saved nav.json: ok, 8 items, MUSIC children Discography, Behind the Songs
+same apart from empty fields and visible defaults: true
+```
+
+Needs live sighting: the Submenu list inside a menu item in the CMS (not opened in the test); the submenu with a real mouse and with a screen reader; the tour hero on a real phone.
 
 # Home follow-up (11.12.2026)
 
