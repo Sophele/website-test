@@ -381,7 +381,7 @@ try {
     await designRoundtrip("look", false,
       () => setText(colour(4), "#cf6a3a"), () => setText(colour(4), "#c19a4f"), "Accent typed as #cf6a3a");
     await designRoundtrip("home", true,
-      () => page.getByRole("switch").nth(1).click(), () => page.getByRole("switch").nth(1).click(), "Featured video switched off");
+      () => page.getByRole("switch").nth(0).click(), () => page.getByRole("switch").nth(0).click(), "Featured video switched off");
     const byValue = async (v) => page.locator(EDIT_TEXT).nth(
       await page.locator(EDIT_TEXT).evaluateAll((els, v) => els.findIndex((e) => e.value === v), v));
     await designRoundtrip("menu", true,

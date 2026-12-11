@@ -3,27 +3,32 @@ layout: layouts/base.njk
 title: Home
 ---
 
-{#- Home, design decision B (S24): photo hero. Hero photo since S29: the Running
-    Wild press photo (Al Donati, press photo, hero only; not in the photos
-    collection, so the alt text is set here). Since S30 the hero is the album
-    announcement (no wordmark, no album band below; the cover stays on Music).
-    Focal point and mobile zoom: src/_data/heroFocus.json. -#}
-{%- set heroImage = "/assets/img/running-wild-press-2026.jpg" %}
-{%- set heroAlt = "Sari Schorr, Running Wild press photo. Photo: Al Donati" %}
-{%- set heroPhoto = collections.photos | whereEq("data.image", heroImage) | first %}
-<section class="hero-photo hero-home-b"{% include "hero-style.njk" %}>
+{#- Home like the live site (11.12.2026, reference/live-2026-10-14/home.html):
+    portrait on the right, dark gradient on the left, album text on the left.
+    The photo is the one embedded in the live home page (2048 x 1365).
+    TODO photo credit: the photographer is not known yet. Add "Photo: <name>"
+    to heroAlt once Sari or the label confirms it; do not guess.
+    Focal point and mobile zoom: src/_data/heroFocus.json. Mobile (under
+    700 px): photo on top, text below, as the other photo heroes. The earlier
+    hero (Running Wild press photo, Al Donati) stays in the repo for Music/EPK. -#}
+{%- set heroImage = "/assets/img/home-hero-portrait.jpg" %}
+{%- set heroAlt = "Sari Schorr, portrait" %}
+<section class="hero-photo hero-home-b hero-home-live"{% include "hero-style.njk" %}>
   <div class="hero-photo-media">
-    {% image heroImage, heroPhoto.data.alt if heroPhoto else heroAlt, "100vw", "hero-photo-bg", "eager" %}
+    {% image heroImage, heroAlt, "(max-width: 700px) 100vw, 75vw", "hero-photo-bg", "eager", [800, 1600, 2048] %}
   </div>
   <div class="wrap">
-    <p class="label">New album</p>
-    <h1>Running Wild</h1>
-    <p class="hero-meta"><span>Out now in Europe</span> &nbsp;&middot;&nbsp; <span>30 October 2026 in the USA</span></p>
-    <p class="hero-credit">Provogue Records / Artone Label Group</p>
-    <div class="btn-row">
-      <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
-      <a class="btn btn-outline-light" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
-      <a class="btn btn-outline-light" href="/music/">Explore the album</a>
+    <div class="hero-home-text">
+      <p class="label">The new album is here</p>
+      <h1>Running Wild</h1>
+      <p class="hero-release">Out now in Europe<span aria-hidden="true">&nbsp;|&nbsp;</span><span class="visually-hidden">, </span>30 Oct in the USA</p>
+      <div class="rule"></div>
+      <p class="hero-home-lede">A bold new chapter from Sari Schorr: songs of desire, resilience, freedom and transformation, rooted in classic rock with soul, blues and cinematic depth.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
+        <a class="btn btn-outline-light" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
+        <a class="btn btn-outline-light" href="/music/">Explore the album</a>
+      </div>
     </div>
   </div>
 </section>
@@ -31,8 +36,6 @@ title: Home
    (Design settings in the CMS), checked by src/_data/homeSections.js. One
    include per section in src/_includes/home/ (newsletter.njk is shared with
    other pages). asyncEach, not for: inside a plain for loop the async image
-   filter of the news include comes out empty (tested in D6). The blank line
-   before every section except "video" keeps the output byte-identical to the
-   page before D6. -#}
-{% asyncEach s in homeSections %}{% if s.key != "video" %}
-{% endif %}{% include ("home/" + s.key + ".njk") if s.key != "newsletter" else "newsletter.njk" %}{% endeach %}
+   filters of the news and album includes come out empty (tested in D6). -#}
+{% asyncEach s in homeSections %}
+{% include ("home/" + s.key + ".njk") if s.key != "newsletter" else "newsletter.njk" %}{% endeach %}

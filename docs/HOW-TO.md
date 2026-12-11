@@ -45,7 +45,7 @@ Bio, Behind the Songs, Contact, Press, EPK and Booking EPK. You can change their
 Under Design settings you can change how the site looks. There are three parts.
 
 - Colours and fonts: six colours and one of five font pairs. Click a colour to open the picker, or type a colour code.
-- Home page sections: drag the sections into a new order, or switch one off. The big photo at the top and the footer always stay.
+- Home page sections: drag the sections into a new order, or switch one off. The big photo at the top and the footer always stay. Below the list you can change the texts of Featured video, New album (also its buttons and streaming links) and Closing line. Latest news is switched off for now, because the current home page does not show it; switch it on to show the three newest posts.
 - Menu: rename an item, drag it to a new place, hide it, or add a link to another website. Keep the labels short: with nine items, about 46 letters fit on one line.
 
 Every change is checked before it goes live. If text would be too hard to read on its background, or the menu would be empty or too long, the site is not updated and keeps showing the last working version. You then get an email from GitHub with the subject "Run failed". Open it, click "View workflow run" and read the box at the top: it says in plain words which colours or which setting is the problem and what to change.
@@ -56,7 +56,7 @@ Important: while such a change is waiting to be fixed, new posts do not appear o
 
 To go back: put the fields back to the original settings below and save. Nothing is ever lost. Every save is stored, and Sophie can bring back any earlier version.
 
-Original settings: Background #f6f1e7, Cards #fbf8f2, Text #1a1d20, Secondary text #696e73, Accent #c19a4f, Dark sections and footer #0f1519, Readable accent text off, Fonts Classic. Home page order: Tour dates, Featured video, Latest news, Latest press, Mailing list, all on. Menu: Home, Music, Tour, Videos, Photos, Press, News, Contact.
+Original settings: Background #f6f1e7, Cards #fbf8f2, Text #1a1d20, Secondary text #696e73, Accent #c19a4f, Dark sections and footer #0f1519, Readable accent text off, Fonts Classic. Home page order: Featured video, Tour dates, Latest press, New album, Closing line, Mailing list (all on), Latest news (off). Menu: Home, Music, Tour, Videos, Photos, Press, News, Contact.
 
 Two more looks that are known to work (type the six codes into the colour fields):
 

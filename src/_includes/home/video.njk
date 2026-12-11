@@ -1,20 +1,25 @@
-{#- Home page section "video" (src/_data/home.json, Design settings D6). -#}
+{#- Home page section "video" (src/_data/home.json, Design settings D6; layout
+    like the live home page since 11.12.2026: video left, text right). Text and
+    button label from home.json "video". Playback stays click to play
+    (site.js, youtube-nocookie); "Watch now" opens YouTube, as on the live site. -#}
 {%- from "macros.njk" import videoCard -%}
 {#- Feature video = newest `featured` entry (collections.videosByDate). -#}
 {%- set feature = null %}
 {%- for v in collections.videosByDate %}{% if v.data.featured and not feature %}{% set feature = v %}{% endif %}{% endfor -%}
 <section class="band band-dark band-tight">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="label">Official video</p>
-      <h2 class="section-title">{{ feature.data.title }}</h2>
-      <div class="rule"></div>
-    </div>
+  <div class="wrap home-split">
     <div class="video-feature">
-      {{ videoCard(feature.data.youtube_id, feature.data.title, "Official video, from Running Wild") }}
+      {{ videoCard(feature.data.youtube_id, feature.data.title, "") }}
     </div>
-    <div class="btn-row mt-5">
-      <a class="btn btn-outline-light" href="/videos/">More videos</a>
+    <div class="home-split-text">
+      <p class="label">Official video</p>
+      <h2 class="section-title home-gold-title">{{ feature.data.title }}</h2>
+      <div class="rule"></div>
+      {%- if home.video and home.video.text %}
+      <p class="lede">{{ home.video.text }}</p>
+      {%- endif %}
+      <div class="btn-row mt-5">
+        <a class="btn btn-primary" href="https://youtu.be/{{ feature.data.youtube_id }}" target="_blank" rel="noopener">{{ (home.video.button if home.video and home.video.button) or "Watch now" }}</a>      </div>
     </div>
   </div>
 </section>

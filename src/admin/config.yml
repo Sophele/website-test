@@ -513,6 +513,44 @@ collections:
               - { name: key, widget: hidden }
               - { name: name, label: Section, widget: string, readonly: true }
               - { name: visible, label: Show on the home page, widget: boolean, default: true }
+          - name: video
+            label: 'Section "Featured video": texts'
+            widget: object
+            collapsed: true
+            hint: 'The video itself is the newest video marked Featured (Videos).'
+            fields:
+              - { name: text, label: Text, widget: text, required: false, hint: 'Shown next to the video.' }
+              - { name: button, label: Button text, widget: string, default: Watch now, hint: 'The button opens the video on YouTube.' }
+          - name: album
+            label: 'Section "New album": texts and links'
+            widget: object
+            collapsed: true
+            fields:
+              - { name: label, label: Small heading, widget: string, required: false }
+              - { name: title, label: Title, widget: string }
+              - { name: meta, label: Release line, widget: string, required: false, hint: 'For example "Out now in Europe | 30 Oct in the USA". Shown in capital letters.' }
+              - { name: text, label: Text, widget: text, required: false }
+              - { name: buy_url, label: Link of "Buy now", widget: string, required: false,
+                  pattern: ['^https://', 'Must start with https://'], hint: 'Empty: no Buy now button.' }
+              - { name: stream_url, label: Link of "Stream now", widget: string, required: false,
+                  pattern: ['^https://', 'Must start with https://'], hint: 'Empty: no Stream now button.' }
+              - name: platforms
+                label: Streaming links
+                label_singular: Streaming link
+                widget: list
+                collapsed: true
+                summary: '{{fields.label}}'
+                fields:
+                  - { name: label, label: Name, widget: string, hint: 'For example Spotify.' }
+                  - { name: url, label: Link, widget: string, pattern: ['^https://', 'Must start with https://'] }
+          - name: claim
+            label: 'Section "Closing line": texts'
+            widget: object
+            collapsed: true
+            hint: 'Short line near the end of the home page, with the buttons Tour dates and Watch videos.'
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text, required: false }
 
       - name: menu
         label: Menu

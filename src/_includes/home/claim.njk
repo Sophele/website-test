@@ -1,0 +1,18 @@
+{#- Home page section "claim" (src/_data/home.json "claim", CMS: Design
+    settings > Home page sections; added 11.12.2026 like the live home page). -#}
+{%- set c = home.claim or {} -%}
+<section class="band band-tight home-claim">
+  <div class="wrap">
+    <div class="section-head center">
+      <h2 class="section-title">{{ c.title }}</h2>
+      <div class="rule"></div>
+    </div>
+    {%- if c.text %}
+    <p class="lede">{{ c.text }}</p>
+    {%- endif %}
+    <div class="btn-row mt-5">
+      <a class="btn btn-primary" href="/tour/">Tour dates</a>
+      <a class="btn btn-outline" href="/videos/">Watch videos</a>
+    </div>
+  </div>
+</section>

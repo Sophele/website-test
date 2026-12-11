@@ -53,7 +53,7 @@ Publish rule: an entry is published when `draft` is not `true` and its `publish_
 
 Images: templates send photos through the image pipeline (`lib/images.js`, eleventy-img), which writes WebP files at 400/800/1600 px into `_site/assets/img/opt/`. Focal points of the photo heroes are in `src/_data/heroFocus.json`.
 
-Image notes: `src/assets/img/running-wild-press-2026.jpg`: Al Donati, press photo, hero only (Home hero since S29; not in the photos collection, so it does not appear on the Photos page).
+Image notes: `src/assets/img/home-hero-portrait.jpg`: Home hero since 11.12.2026 (the portrait of the live home page); photographer not known yet, see the TODO in `src/index.njk`. `src/assets/img/running-wild-press-2026.jpg`: Al Donati, press photo, Home hero from S29 to 11.12.2026, currently unused; not in the photos collection.
 
 Old URLs: `src/_data/redirects.json` maps each old Squarespace path to its new target (one small redirect page per entry, `src/redirects.njk`); entries with `"to": null` are deliberate 404s and get the 404 page.
 
@@ -67,7 +67,7 @@ Colours, fonts, the order of the home page sections and the menu are editable in
 
 Files:
 - `src/_data/design.json`: six colours, `readable_accent`, `font_pair`. Rendered into `/assets/css/tokens.css` and `/assets/css/fonts.css` by `src/_design/tokens.css.njk` and `src/_design/fonts.css.njk` (data: `src/_data/designTokens.js`). Derived colours (`--gold-2`, `--ink-2`, `--line`, `--accent-text`, the shades over photos) and the header logo (black or white) are worked out in `lib/design.js`.
-- `src/_data/home.json`: sections below the home hero, order and on/off (`src/_data/homeSections.js`, includes in `src/_includes/home/`).
+- `src/_data/home.json`: sections below the home hero, order and on/off (`src/_data/homeSections.js`, includes in `src/_includes/home/`), plus the texts of the sections Featured video, New album and Closing line.
 - `src/_data/nav.json`: the menu, still a plain list; optional `external_url`, `visible`, `also` (`src/_data/menu.js`, used by `header.njk`).
 - `src/_design/font-pairs.json`: the five font pairs; font files and licences in `src/assets/fonts/` (provenance in `src/assets/fonts/SOURCES.md`).
 - `reference/design-presets/*.json`: Cream and Gold (= the original settings), Sunset Rust, Midnight and Gold.

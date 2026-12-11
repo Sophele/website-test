@@ -1416,3 +1416,112 @@ p { margin: 0 0 var(--s4); }
 .newsletter, .site-footer, .consent, .epk-jump, .epk-kit, .epk-booking {
   --accent-text: var(--gold);
 }
+
+/* ---- Home like the live site (11.12.2026). Home only: every class below is
+   used by src/index.njk and src/_includes/home/ and nowhere else. ---- */
+
+/* Hero: portrait on the right, ink gradient from the left, text left. The
+   photo box starts at 28 percent of the width, so the face (centre of the
+   photo) sits right of the text at every desktop width. */
+.hero-home-live { align-items: center; min-height: 640px; }
+.hero-home-live .hero-photo-media { left: 28%; }
+/* The gradient belongs to the photo box, not the section, so the photo's
+   left edge is always fully covered whatever the box position. */
+.hero-home-live::after { display: none; }
+.hero-home-live .hero-photo-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--ink-rgb), 1) 0%,
+    rgba(var(--ink-rgb), .9) 10%,
+    rgba(var(--ink-rgb), .55) 24%,
+    rgba(var(--ink-rgb), .2) 40%,
+    rgba(var(--ink-rgb), 0) 60%
+  );
+}
+.hero-home-live .wrap { padding-block: var(--s8); }
+.hero-home-text { max-width: 620px; }
+.hero-home-live .label { color: var(--text-on-ink); letter-spacing: .27em; }
+.hero-home-live h1 {
+  color: var(--gold-2);
+  font-size: clamp(48px, 7vw, 88px);
+  line-height: .98;
+  margin-bottom: var(--s4);
+}
+.hero-release {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin: 0;
+}
+.hero-home-live .rule { margin: var(--s4) 0 var(--s5); }
+.hero-home-lede {
+  font-family: var(--font-head);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-on-ink);
+  max-width: 540px;
+  margin: 0 0 var(--s6);
+}
+@media (max-width: 960px) {
+  .hero-home-live .hero-photo-media { left: 34%; }
+  .hero-home-text { max-width: 420px; }
+}
+@media (max-width: 700px) {
+  .hero-home-live { min-height: 0; }
+  .hero-home-live .hero-photo-media { left: auto; }
+  .hero-home-live .hero-photo-media::after { display: none; }
+  .hero-home-live .wrap { padding-block: var(--s6) var(--s7); }
+  .hero-home-text { max-width: none; }
+  .hero-home-live h1 { font-size: 52px; }
+}
+
+/* Two columns: video or cover left, text right (video, album). */
+.home-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--s7);
+  align-items: center;
+}
+.home-split--cover { grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); }
+.home-split .video-feature { max-width: none; }
+.home-split .video-card .media-title {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.home-split-text .section-title { font-size: clamp(28px, 3.6vw, 44px); }
+.band-dark .home-gold-title { color: var(--gold-2); }
+.home-split-text .hero-release { margin-bottom: var(--s4); }
+.home-album-cover img { width: 100%; height: auto; border: 1px solid var(--gold); }
+
+.home-platforms {
+  list-style: none;
+  margin: var(--s5) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.home-platforms a {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: var(--text-on-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.home-platforms a:hover { border-color: var(--gold); color: var(--gold-2); }
+
+.home-claim { text-align: center; }
+.home-claim .section-head { margin-bottom: var(--s4); }
+.home-claim .lede { margin-inline: auto; }
+.home-claim .btn-row { justify-content: center; }
+
+@media (max-width: 860px) {
+  .home-split, .home-split--cover { grid-template-columns: 1fr; gap: var(--s6); }
+  .home-album-cover { max-width: 320px; }
+}
