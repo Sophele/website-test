@@ -1,9 +1,112 @@
-NEXT: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); then merge order #6, #7, #8, this PR; live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: D9 (how-to, presets, README); this commit = D10 (final checks, BUILD-LOG result)
-BRANCH: feat/design-settings (stacked on feat/cms-logo, PR #8, on #7, on #6)
+NEXT: Sophie reviews PR #10 (home like live, stacked on #9): side-by-side shots in docs/shots/home-live/; photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: H1 (home like live: hero, sections, CMS fields); this commit = H2 (shots, BUILD-LOG)
+BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
-DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
+DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Home like live (11.12.2026)
+
+Task (coordinator, Sophie 11.12.2026): the home page gets the hero photo and the section structure of the current live sarischorr.com home page, in the new site's design tokens. Source of the live page: `reference/live-2026-10-14/home.html` (structure, texts, links; the 09.12. check found no difference to 14.10.). The hero photo is stripped there (`url("DATA-URI-STRIPPED")`); it was taken from the 09.12. raw fetch in NODEX `work/active/Sari/website/kassensturz-2026-12-09/raw/home.html` (the only `data:image/jpeg;base64` in that file, 392,420 bytes, 2048 x 1365, EXIF without author or copyright). Branch `feat/home-live` from `feat/design-settings` aa86eaa; PR with base `feat/design-settings` (stacked on #9).
+
+## H1 Hero, sections, CMS fields
+
+Files:
+- `src/assets/img/home-hero-portrait.jpg` (new, the live portrait, bytes unchanged). Through the image pipeline at 800, 1600 and 2048 px WebP. Alt text "Sari Schorr, portrait". Photographer unknown: TODO comment in `src/index.njk`, no credit invented.
+- `src/index.njk`: new hero (`hero-home-live`): kicker "The new album is here", "Running Wild" in the accent colour (`--gold-2`, the contrast-checked accent on dark), release line "Out now in Europe | 30 Oct in the USA", short rule, the live paragraph with a colon instead of the em dash, buttons Stream the album / Buy now / Explore the album (targets unchanged). The old hero photo (Al Donati) is no longer on Home and no other page uses it; the file stays in the repo (README image notes updated).
+- `src/_data/heroFocus.json`: focus for the portrait: desktop `50% 22%`, mobile `50% 28%`, zoom 1.35.
+- `src/assets/css/site.css`: one appended block, classes `hero-home-live`, `hero-home-text`, `hero-release`, `hero-home-lede`, `home-split`, `home-gold-title`, `home-album-cover`, `home-platforms`, `home-claim`. Only Home uses them; no existing rule changed (diff of the built site.css: 0 removed lines). Desktop: the photo box starts at 28 % of the width (34 % under 960 px) and carries its own left-to-right ink gradient, so the face sits right of the text at every width. Under 700 px: the existing stacked solution (3:2 photo on top, text below).
+- `src/_includes/home/video.njk`: video left, text right (label Official video, title, rule, text and button from `home.json` "video"). Click to play unchanged (`data-video`, youtube-nocookie via site.js). "Watch now" links to `https://youtu.be/<id>` as on the live site. "More videos" removed (the closing line has "Watch videos").
+- `src/_includes/home/album.njk` (new): cover left, label, title, release line, text, Buy now / Stream now, streaming links. All from `home.json` "album".
+- `src/_includes/home/claim.njk` (new): "Music. Freedom. Connection." + text, buttons Tour dates (/tour/) and Watch videos (/videos/) as on the live site.
+- `lib/design.js` `HOME_SECTIONS`: new default order video, tour, press, album, claim, newsletter, news.
+- `src/_data/home.json`: that order, news `"visible": false`; new objects `video`, `album`, `claim` with the live texts (em dashes replaced by commas).
+- `src/admin/config.yml`: Design settings > Home page sections gets three collapsed objects: 'Section "Featured video": texts', 'Section "New album": texts and links' (with a list "Streaming links"), 'Section "Closing line": texts'. The section list itself is unchanged (order and on/off for all seven).
+- `README.md`: image notes, home.json line.
+- `docs/HOW-TO.md`: Home page sections paragraph and "Original settings" order.
+- `scripts/admin-local.mjs`: the home roundtrip switches the first switch (Featured video is now first).
+
+Live links: Buy now `https://www.mascotlabelgroup.com/collections/sari-schorr`, Stream now `https://lnk.to/sarischorr`. Spotify, Apple Music, YouTube and Amazon Music all point to `https://lnk.to/sarischorr` in the live HTML (no platform-specific URLs there); taken over as they are, editable in the CMS. The live album panel has the cover from linkfire; here the repo's `cover.jpg`. The live closing line has a black-and-white photo background (CCooper, Alford); not taken over, plain band.
+
+## H2 Verify
+
+```
+$ npx @11ty/eleventy --output=<scratch>/hl/base     (git archive of feat/design-settings aa86eaa, node_modules symlinked)
+[11ty] Copied 111 Wrote 73 files in 3.06 seconds (41.9ms each, v3.1.6)
+$ npx @11ty/eleventy --output=<scratch>/hl/new      (feat/home-live)
+[11ty] Copied 112 Wrote 73 files in 3.10 seconds (42.5ms each, v3.1.6)
+$ diff -rq <scratch>/hl/base <scratch>/hl/new
+Files .../base/admin/config.yml and .../new/admin/config.yml differ
+Files .../base/admin/how-to/index.html and .../new/admin/how-to/index.html differ
+Files .../base/assets/css/site.css and .../new/assets/css/site.css differ
+Only in .../new/assets/img: home-hero-portrait.jpg
+Only in .../new/assets/img/opt: 1sFB0RpWiX-1600.webp, 1sFB0RpWiX-2048.webp, 1sFB0RpWiX-800.webp   (new hero)
+Only in .../base/assets/img/opt: EziwslQfkG-1600.webp, EziwslQfkG-400.webp, EziwslQfkG-800.webp  (old hero, no longer used)
+Files .../base/index.html and .../new/index.html differ
+$ find <scratch>/hl/new -name '*.html' | wc -l
+      72
+$ diff base/assets/css/site.css new/assets/css/site.css | grep -c '^<'
+0                                                      (CSS only appended)
+$ npm run -s check:design | tail -3
+ok   home sections: video, tour, press, album, claim, newsletter
+ok   menu: 8 visible, 41 letters: HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/new | tail -1
+design ok
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent | tail -1
+consent ok
+$ npm run build && npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/new | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+```
+
+All other pages byte-identical to feat/design-settings: yes (only index.html and admin/how-to/index.html differ among the 72 HTML files).
+
+News switched on (scratch copy, `"visible": true` for news in the copy's home.json, repo untouched):
+
+```
+$ node scripts/check-design.mjs --data <scratch>/hl/newscopy | grep home
+ok   home sections: video, tour, press, album, claim, newsletter, news
+$ (section titles in the built index.html, in order)
+Cool Hand Rider | Running Wild European Tour 2026 | Latest press | Running Wild | Music. Freedom. Connection. | Join the mailing list | Latest news
+news section: 3 cards, 3 images
+$ grep -c "Latest news" <scratch>/hl/new/index.html     (repo default)
+0
+```
+
+CMS (local mode, `node scripts/admin-local.mjs --out <scratch>/hl/adminlocal --write`):
+
+```
+editor design/home: 4 labels expected, 4 on screen; hidden - without UI
+design home: "7 Sections"; entries Featured video (read-only), Tour dates (read-only), Latest press (read-only), New album (read-only), Closing line (read-only), Mailing list (read-only), Latest news (read-only); switches true,true,true,true,true,true,false; Add button absent; remove buttons 0 (close icons 0); key field without UI
+write: design/home put back: same data as the repo, other line breaks      (as in D8: Sveltia writes one key per line)
+```
+
+Screenshot `docs/shots/home-live/cms_home_editor.jpg`: the section list plus the three text objects (collapsed). The fields inside the three objects were not opened in the browser: needs live sighting in the CMS.
+
+Screenshots (`npm run shots -- --pages / --out docs/shots/home-live`, then `node scripts/home-live-shots.mjs`):
+
+```
+| home | 1440 | 1440 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+1440: photo box x,y,w,h 403,69,1037,640; text block x 154-774
+1050: photo box x,y,w,h 294,69,756,640; text block x 24-644
+780: photo box x,y,w,h 265,69,515,640; text block x 24-444
+390: photo box x,y,w,h -68,-4,527,351; text block x 24-366
+compare_1440.jpg: live left, new right
+compare_390.jpg: live left, new right
+```
+
+Files: `home_<w>.jpg` (full page), `fold_<w>.jpg` (first screen), `hero_<w>.jpg` (hero only), `compare_1440.jpg` and `compare_390.jpg` (live 14.10. left, new right), `cms_home_editor.jpg`. `fold_*` and `compare_*` block third-party requests, so the YouTube thumbnail is empty there; in `home_<w>.jpg` it is loaded.
+
+Seen in the shots: face fully in frame and right of the text at 1440, 1050 and 780; at 390 the stacked 3:2 frame shows the face from forehead to chin (top of the hair cut by the zoom). First version had the three hero buttons on two lines at 1440 (text block 540 px) and a visible edge at the left side of the photo at 780 (gradient on the section, photo box at 34 %); fixed by a 620 px text block and the gradient on the photo box. At 780 the third button wraps to a second line (as the live site does at 390).
+
+Not seen running: the live Bandsintown tour rows (shots show the data of the build's tour fetch as before); the platform links on a real phone; the CMS text fields expanded. Needs live sighting.
 
 # Design settings
 
