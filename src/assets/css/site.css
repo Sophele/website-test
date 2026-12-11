@@ -1531,3 +1531,4 @@ p { margin: 0 0 var(--s4); }
    no show would repeat it, so it is hidden here (Home only). */
 .home-tour .section-head .lede { margin: 0; }
 .home-tour .tour-empty { display: none; }
+.home-tour .tour-strip-list:has(> .tour-empty) { border-top: 0; }

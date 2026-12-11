@@ -1,9 +1,89 @@
-NEXT: Sophie reviews PR #10 (home like live, stacked on #9): side-by-side shots in docs/shots/home-live/; photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: H1 (home like live: hero, sections, CMS fields); this commit = H2 (shots, BUILD-LOG)
+NEXT: Sophie reviews PR #10 (home like live plus follow-up F1 to F3, stacked on #9): side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: F2 (hero and tour texts from home.json, CMS fields); this commit = F3 (shots, BUILD-LOG Home follow-up)
 BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Home follow-up (11.12.2026)
+
+Task (coordinator, Sophie 11.12.2026): (1) Home tour heading "On tour again in 2027" with the subline "More dates coming soon", (2) release line "Out now" in Europe and the USA on Home, list the other places, (3) Home hero texts and the tour heading editable in the CMS, rendered HTML equal to the hard-coded version. Same branch `feat/home-live`, PR #10.
+
+## F1 Tour heading, release line (hard-coded)
+
+- `src/_includes/home/tour.njk`: label "Live" (instead of "On tour", which would repeat the title), title "On tour again in 2027", subline "More dates coming soon." (`.lede` under the rule). The date rows from Bandsintown stay below. When Bandsintown lists no show, site.js writes "More dates coming soon." into the list; on Home that line and the list's top border are hidden (`.home-tour .tour-empty`, `.home-tour .tour-strip-list:has(> .tour-empty)`), so the subline stands alone. site.js unchanged.
+- Hero and New album: "Out now in Europe and the USA" (hero: plain text, the `|` spans are gone; `home.json` album `meta`; CMS hint example).
+- /tour/: the old heading "Running Wild European Tour 2026" is not on /tour/ (its headings are the hero "Tour" and "Tour dates" in `tour-table.njk`); it was only in `home/tour.njk`. The same words are in the title of the unpublished draft `src/content/news/draft-running-wild-european-tour-2026.md` (separate text, not changed). Nothing shared.
+
+Release wording elsewhere (not changed, for Sophie):
+
+```
+src/music.njk:15                     <p class="hero-meta">Out now in Europe &nbsp;&middot;&nbsp; 30 October 2026 in the USA</p>   (Music hero)
+src/_includes/layouts/page-epk.njk:28  <p class="epk-meta">9 Oct 2026 (EU) | 30 Oct 2026 (US)</p>                          (EPK, release dates as facts)
+src/content/news/draft-running-wild-album-announcement.md:7,12  "... 9 October in Europe and 30 October in the US ..."     (draft, not published)
+```
+
+Snapshot of the built `index.html` after F1 kept as `<scratch>/hl/f1-index.html`.
+
+## F2 Hero and tour texts from home.json, CMS fields
+
+- `src/_data/home.json`: new objects `hero` (image, image_alt, label, title, release, text, buttons: three of label + url) and `tour` (label, title, text), default values = the F1 texts. The file is now written with one key per line (as Sveltia writes it).
+- `src/index.njk`: hero from `home.hero`; first button `btn-primary`, the others `btn-outline-light`; a link starting with `http` gets `target="_blank" rel="noopener"`, a page of the site does not (as before). Focal point still from `heroFocus.json` keyed by the image path; a new photo from the CMS gets the CSS default crop until Sophie adds its focus (same rule and hint as the other hero photos in the CMS). Photo credit TODO moved into the comment: add "Photo: <name>" to the alt text in home.json.
+- `src/_includes/home/tour.njk`: texts from `home.tour`.
+- `src/admin/config.yml`, Home page sections: two more collapsed objects before the others: 'Big photo at the top: photo, texts and buttons' (Photo, Photo description, Small heading, Title, Release line, Text, Buttons: list of up to 3, Button text + Link, link must start with `https://` or `/`) and 'Section "Tour dates": texts' (Small heading, Title, Text).
+- `docs/HOW-TO.md`: Home page sections paragraph.
+
+```
+$ npx @11ty/eleventy --quiet && cmp _site/index.html <scratch>/hl/f1-index.html && echo IDENTICAL
+IDENTICAL
+```
+
+(First try differed by one blank line before the tour section, from `{%- set t ... %}`; fixed with `-%}`.)
+
+## F3 Verify
+
+```
+$ diff -rq <scratch>/hl/base <scratch>/hl/new2       (base = feat/design-settings aa86eaa, as in H2)
+Files base/admin/config.yml and new2/admin/config.yml differ
+Files base/admin/how-to/index.html and new2/admin/how-to/index.html differ
+Files base/assets/css/site.css and new2/assets/css/site.css differ
+Only in new2/assets/img: home-hero-portrait.jpg
+Only in new2/assets/img/opt: 1sFB0RpWiX-1600.webp, -2048.webp, -800.webp
+Only in base/assets/img/opt: EziwslQfkG-1600.webp, -400.webp, -800.webp
+Files base/index.html and new2/index.html differ
+$ find <scratch>/hl/new2 -name '*.html' | wc -l
+      72
+$ npm run -s check:design | tail -1
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/new2 | tail -1
+design ok
+$ npm run build && npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/new2 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent2 | tail -1
+consent ok
+$ node scripts/admin-local.mjs --out <scratch>/hl/adminlocal2 --write
+editor design/home: 6 labels expected, 6 on screen; hidden - without UI
+design home: "7 Sections"; ... switches true,true,true,true,true,true,false
+write: design/home put back: byte-identical to the repo
+```
+
+Shots (`npm run shots -- --pages / --out docs/shots/home-live`, `node scripts/home-live-shots.mjs`, which now also shoots the tour section with the real Bandsintown answer and with an empty list):
+
+```
+| home | 1440 | 1440 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+1440 tour: 3 visible items in the tour list
+1440 tour-empty: 0 visible items in the tour list
+390 tour: 3 visible items in the tour list
+390 tour-empty: 0 visible items in the tour list
+(1050 and 780 the same)
+```
+
+Seen: `tour_<w>.jpg` heading, subline, three rows; `tour-empty_<w>.jpg` heading, subline and the All tour dates button, no empty border line (first try had a lone line; fixed by the `:has()` rule); `hero_390.jpg` "OUT NOW IN EUROPE AND THE USA" on one line. `cms_home_editor.jpg` updated (the two new objects collapsed). Needs live sighting: the fields inside the new CMS objects expanded, the photo picker of the hero.
 
 # Home like live (11.12.2026)
 
@@ -13,7 +93,7 @@ Task (coordinator, Sophie 11.12.2026): the home page gets the hero photo and the
 
 Files:
 - `src/assets/img/home-hero-portrait.jpg` (new, the live portrait, bytes unchanged). Through the image pipeline at 800, 1600 and 2048 px WebP. Alt text "Sari Schorr, portrait". Photographer unknown: TODO comment in `src/index.njk`, no credit invented.
-- `src/index.njk`: new hero (`hero-home-live`): kicker "The new album is here", "Running Wild" in the accent colour (`--gold-2`, the contrast-checked accent on dark), release line "Out now in Europe | 30 Oct in the USA", short rule, the live paragraph with a colon instead of the em dash, buttons Stream the album / Buy now / Explore the album (targets unchanged). The old hero photo (Al Donati) is no longer on Home and no other page uses it; the file stays in the repo (README image notes updated).
+- `src/index.njk`: new hero (`hero-home-live`): kicker "The new album is here", "Running Wild" in the accent colour (`--gold-2`, the contrast-checked accent on dark), release line "Out now in Europe | 30 Oct in the USA" (changed in F1 to "Out now in Europe and the USA"), short rule, the live paragraph with a colon instead of the em dash, buttons Stream the album / Buy now / Explore the album (targets unchanged). The old hero photo (Al Donati) is no longer on Home and no other page uses it; the file stays in the repo (README image notes updated).
 - `src/_data/heroFocus.json`: focus for the portrait: desktop `50% 22%`, mobile `50% 28%`, zoom 1.35.
 - `src/assets/css/site.css`: one appended block, classes `hero-home-live`, `hero-home-text`, `hero-release`, `hero-home-lede`, `home-split`, `home-gold-title`, `home-album-cover`, `home-platforms`, `home-claim`. Only Home uses them; no existing rule changed (diff of the built site.css: 0 removed lines). Desktop: the photo box starts at 28 % of the width (34 % under 960 px) and carries its own left-to-right ink gradient, so the face sits right of the text at every width. Under 700 px: the existing stacked solution (3:2 photo on top, text below).
 - `src/_includes/home/video.njk`: video left, text right (label Official video, title, rule, text and button from `home.json` "video"). Click to play unchanged (`data-video`, youtube-nocookie via site.js). "Watch now" links to `https://youtu.be/<id>` as on the live site. "More videos" removed (the closing line has "Watch videos").

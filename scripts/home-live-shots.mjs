@@ -5,8 +5,10 @@
 //   node scripts/home-live-shots.mjs [--live <dir with home_1440.png, home_390.png>]
 //
 // Writes docs/shots/home-live/fold_<width>.jpg (first screen of the new page),
-// hero_<width>.jpg (the hero section only) and compare_1440.jpg,
-// compare_390.jpg (live left, new right).
+// hero_<width>.jpg (the hero section only), compare_1440.jpg,
+// compare_390.jpg (live left, new right), and tour_<width>.jpg / tour-empty_<width>.jpg
+// (the home tour section with the real Bandsintown answer, and with an empty
+// list as when no show is announced; follow-up 11.12.2026).
 
 import http from "node:http";
 import { readFile, stat, mkdir } from "node:fs/promises";
@@ -54,8 +56,21 @@ try {
       return { img: [Math.round(img.left), Math.round(img.top), Math.round(img.width), Math.round(img.height)],
         text: [Math.round(text.left), Math.round(text.right)] };
     });
-    console.log(`${w}: photo box x,y,w,h ${box.img.join(",")}; text block x ${box.text.join("-")}`);
     await page.close();
+    for (const [name, body] of [["tour", null], ["tour-empty", "[]"]]) {
+      const p = await browser.newPage({ viewport: { width: w, height: h } });
+      await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) =>
+        body !== null && r.request().url().includes("rest.bandsintown.com")
+          ? r.fulfill({ status: 200, contentType: "application/json", body })
+          : body === null && r.request().url().includes("bandsintown") ? r.continue() : r.abort());
+      await p.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "networkidle" });
+      await p.waitForFunction(() => !document.querySelector("#tourStrip .tour-loading"), null, { timeout: 15000 }).catch(() => {});
+      const rows = await p.evaluate(() => document.querySelectorAll("#tourStrip > *:not(.tour-empty)").length);
+      await p.locator(".home-tour").screenshot({ path: path.join(OUT, `${name}_${w}.jpg`), type: "jpeg", quality: 75 });
+      console.log(`${w} ${name}: ${rows} visible items in the tour list`);
+      await p.close();
+    }
+    console.log(`${w}: photo box x,y,w,h ${box.img.join(",")}; text block x ${box.text.join("-")}`);
   }
   for (const w of [1440, 390]) {
     const live = path.join(LIVE, `home_${w}.png`);
