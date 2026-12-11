@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy / Datenschutz
 description: How sarischorr.com handles personal data, and which outside services the site uses.
-legal_status: "DRAFT (Phase 4, 2026-12-09). Placeholder structure written by the site builder from what the site technically does; not legal advice and not reviewed by a lawyer. Legal bases, retention periods and rights wording are left as [[TO FILL]] on purpose. Every [[TO FILL]] must be replaced before go-live."
+legal_status: "DRAFT (Phase 4, 2026-12-09; who is responsible filled 2026-12-11, no email or address by decision of Sophie). Placeholder structure written by the site builder from what the site technically does; not legal advice and not reviewed by a lawyer. Legal bases, retention periods and rights wording are left as [[TO FILL]] on purpose. Every [[TO FILL]] must be replaced before go-live."
 ---
 {#- DRAFT, not legal advice. The service sections describe what the site does
     technically (checked in the build of 2026-12-09); they claim no legal basis.
@@ -12,9 +12,9 @@ legal_status: "DRAFT (Phase 4, 2026-12-09). Placeholder structure written by the
 
 ## Who is responsible
 
-[[TO FILL: name, postal address and email of the person or company responsible for the processing of personal data on this site (same as the Imprint)]]
+Sari Schorr is responsible for this website and for the personal data processed on it.
 
-[[TO FILL: data protection contact, if different from the above]]
+For questions about this policy or about your data, please use the [Contact page](/contact/) and write to her management, Steve Karas (Steve Karas Music).
 
 ## Overview
 

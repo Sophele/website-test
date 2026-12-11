@@ -1,35 +1,26 @@
 ---
 title: Imprint / Impressum
 description: Legal notice for sarischorr.com, the official website of Sari Schorr.
-legal_status: "DRAFT (Phase 4, 2026-12-09). Placeholder structure written by the site builder, not legal advice and not reviewed by a lawyer. Every [[TO FILL]] must be replaced before go-live."
+legal_status: "DRAFT (Phase 4, 2026-12-09; responsible and contact filled 2026-12-11, no email or address by decision of Sophie). Not legal advice and not reviewed by a lawyer. Every remaining [[TO FILL]] must be replaced before go-live."
 ---
-{#- DRAFT, not legal advice. Structure only; no address or legal claim is
-    invented here. Sophie fills every [[TO FILL: ...]] (rendered highlighted)
-    and decides with Sari, and if needed a lawyer, which parts are required. -#}
+{#- DRAFT, not legal advice. Sophie's decision of 11.12.2026: no email and no
+    postal address of Sari on this page; Sari is a US artist, so the German
+    imprint parts (company registry, "Verantwortlich für den Inhalt", German
+    version) are left out. Contact goes through /contact/; names exactly as on
+    src/content/pages/contact.md. Remaining [[TO FILL: ...]] are rendered
+    highlighted. -#}
 
 ## Responsible for this website
 
-[[TO FILL: full legal name of the person or company responsible for the site (Sari Schorr herself, or a company of hers)]]
-
-[[TO FILL: postal address (street, city, postcode, country)]]
+Sari Schorr
 
 ## Contact
 
-Email: [[TO FILL: email address for legal and site matters]]
+Please use the [Contact page](/contact/). Who to ask for what:
 
-Phone: [[TO FILL: phone number, or remove this line if not required]]
-
-## Company details
-
-[[TO FILL: only if a company runs the site: company name, legal form, registry and registration number, VAT ID. Remove this section otherwise.]]
-
-## Responsible for the content
-
-[[TO FILL: name and address of the person responsible for editorial content, if a German-language imprint ("Verantwortlich für den Inhalt") is required; otherwise remove this section]]
-
-## Language
-
-[[TO FILL: decide whether a German version of this notice is needed for visitors in Germany, Austria and Switzerland, and add it here]]
+- Management, and questions about this website: Steve Karas, Steve Karas Music.
+- Booking and local enquiries: the agent for your territory, for example Jeff Aug (MAXIMUM Booking, Germany), Sandra Camenzind (Mix Max Music, Switzerland) or Sören Andersson (Sören DP-Agency, Norway / Sweden). The Contact page lists every territory.
+- Press: Elephant Communications.
 
 ## Links to other websites
 
