@@ -11,7 +11,7 @@
 //   files, then one line per contrast pair of the plan (A1 to A14, B1, B2);
 // - home.json (D6): known and unique section keys;
 // - nav.json (D7): label, one target, known page or https link, something
-//   visible, fits on one line.
+//   visible, fits on one line; submenus (follow-up 2): one level, up to six.
 // Ends with "design ok", or prints the plain English block for Sari and
 // exits 1. In GitHub Actions the workflow copies the block into the run summary.
 
@@ -55,11 +55,15 @@ try {
   const menu = readMenu(readJson("nav.json"));
   errors.push(...menu.errors);
   if (!menu.errors.length) {
-    console.log(`ok   menu: ${menu.items.length} visible, ${menu.items.reduce((n, i) => n + i.label.length, 0)} letters: ${menu.items.map((i) => i.label).join(" ")}`);
+    const subs = menu.items.filter((i) => i.children.length);
+    console.log(`ok   menu: ${menu.items.length} visible, ${menu.items.reduce((n, i) => n + i.label.length, 0)} letters: ${menu.items.map((i) => i.label).join(" ")}` +
+      (subs.length ? `; submenus: ${subs.map((i) => `${i.label} (${i.children.map((c) => c.label).join(", ")})`).join("; ")}` : ""));
     if (args.site) {
-      const missing = menu.items.filter((i) => !i.external && !existsSync(path.join(args.site, i.href, "index.html")));
+      // Every internal target of the row and of the submenus.
+      const targets = menu.items.flatMap((i) => [i, ...i.children]).filter((i) => !i.external);
+      const missing = targets.filter((i) => !existsSync(path.join(args.site, i.href, "index.html")));
       for (const m of missing) errors.push(`menu: "${m.label}" points to ${m.href}, but the built site has no such page`);
-      if (!missing.length) console.log(`ok   menu targets: ${menu.items.filter((i) => !i.external).length} internal pages exist in ${args.site}`);
+      if (!missing.length) console.log(`ok   menu targets: ${targets.length} internal targets exist in ${args.site}`);
     }
   }
 } catch (e) {

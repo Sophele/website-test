@@ -636,3 +636,33 @@ collections:
                   hint: 'Only for a link to another website, for example the Bandcamp shop. Opens in a new tab.' }
               - { name: visible, label: Show in the menu, widget: boolean, default: true }
               - { name: also, widget: hidden }
+              - name: children
+                label: Submenu
+                label_singular: Submenu entry
+                widget: list
+                required: false
+                max: 6
+                collapsed: true
+                summary: '{{fields.label}}'
+                hint: 'Optional. Entries listed under this item: on a computer they open when you point at the item, on a phone they are listed below it. One level only. The item itself still opens its own page.'
+                fields:
+                  - { name: label, label: Label, widget: string,
+                      pattern: ['^\S.{0,23}$', 'One to 24 characters'] }
+                  - name: url
+                    label: Page
+                    widget: select
+                    required: false
+                    options:
+                      - { label: Home, value: / }
+                      - { label: Music, value: /music/ }
+                      - { label: Tour, value: /tour/ }
+                      - { label: Videos, value: /videos/ }
+                      - { label: Photos, value: /photos/ }
+                      - { label: Press, value: /press/ }
+                      - { label: News, value: /news/ }
+                      - { label: Contact, value: /contact/ }
+                      - { label: Bio, value: /bio/ }
+                      - { label: Behind the Songs, value: /behind-the-songs/ }
+                    hint: 'Choose a page of this site, or leave empty and fill in "External link".'
+                  - { name: external_url, label: External link, widget: string, required: false,
+                      pattern: ['^https://', 'Must start with https://'] }

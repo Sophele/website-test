@@ -8,8 +8,23 @@
       {%- for item in menu %}
       {#- menu: the visible items of nav.json (src/_data/menu.js, Design settings D7).
           "also": sub-pages that keep this item marked (C5: /behind-the-songs/ under MUSIC, as in the live MUSIC folder).
-          An external link opens in a new tab and is never marked. #}
+          An external link opens in a new tab and is never marked.
+          "children" (follow-up 2): submenu, one level. Desktop: opens on hover,
+          on keyboard focus and with the arrow button, Esc closes (site.js
+          initNav); mobile menu: the entries are listed indented under the item. #}
+      {%- if item.children and item.children.length %}
+      <div class="nav-item has-sub">
+        <a href="{{ item.href }}"{% if item.external %} target="_blank" rel="noopener"{% elif page.url == item.href or (item.also and page.url in item.also) %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        <button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="nav-sub-{{ loop.index }}"><span class="visually-hidden">{{ item.label }} submenu</span></button>
+        <ul class="nav-sub" id="nav-sub-{{ loop.index }}">
+          {%- for c in item.children %}
+          <li><a href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% elif page.url == c.href %} aria-current="page"{% endif %}>{{ c.label }}</a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      {%- else %}
       <a href="{{ item.href }}"{% if item.external %} target="_blank" rel="noopener"{% elif page.url == item.href or (item.also and page.url in item.also) %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {%- endif %}
       {%- endfor %}
     </nav>
     {% include "social.njk" %}

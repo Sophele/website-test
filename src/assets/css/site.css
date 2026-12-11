@@ -1557,7 +1557,8 @@ p { margin: 0 0 var(--s4); }
 }
 /* No show listed: site.js writes "More dates coming soon." into the next-show
    card and the table; the hero already says it, so both stay hidden. */
-.next-show:has(> .tour-empty) { display: none; }
+.next-show:has(> .tour-empty),
+.band-tight:has(> .wrap > .next-show > .tour-empty) { display: none; }
 .tour-table:has(.tour-empty) .tour-head,
 #tourRows > .tour-empty { display: none; }
 .tour-table:has(.tour-empty) { border-top: 0; }
@@ -1573,4 +1574,89 @@ p { margin: 0 0 var(--s4); }
   .hero-page--side .wrap { padding-block: var(--s6) var(--s7); }
   .hero-page--side .wrap > * { max-width: none; }
   .hero-page--side .lede { font-size: 19px; }
+}
+
+/* ---- Menu submenu (follow-up 2, 11.12.2026): an item with "children" in
+   nav.json. Desktop: a small arrow button next to the label; the list opens
+   below on hover, on keyboard focus inside the item, or with the button
+   (site.js initNav sets .sub-open and aria-expanded; Esc closes and sets
+   .sub-closed until the pointer or focus leaves). Under 960 px (hamburger
+   menu): no button, the entries are always listed, indented. ---- */
+/* The arrow sits in the 24 px gap after the label (absolute), so the row is
+   exactly as wide as without a submenu (measured: 586 px at 961 and 1050). */
+.nav-item { position: relative; display: flex; align-items: center; }
+.nav-sub-toggle {
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  margin-top: -11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+.nav-sub-toggle::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .15s ease;
+}
+.nav-sub-toggle:hover { color: var(--accent-text); }
+.nav-sub-toggle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.nav-sub {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: -16px;
+  z-index: 70;
+  min-width: 220px;
+  margin: 0;
+  padding: var(--s2) 0;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+/* Invisible bridge, so the pointer can travel from the label to the list. */
+.nav-sub::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.has-sub:hover:not(.sub-closed) > .nav-sub,
+.has-sub.sub-open > .nav-sub { display: block; }
+.has-sub:hover:not(.sub-closed) > .nav-sub-toggle::before,
+.has-sub.sub-open > .nav-sub-toggle::before { transform: translateY(1px) rotate(225deg); }
+.nav-sub li { margin: 0; }
+.site-nav .nav-sub a {
+  display: block;
+  padding: 10px 16px;
+  border-bottom: 0;
+  white-space: nowrap;
+}
+.site-nav .nav-sub a:hover,
+.site-nav .nav-sub a:focus-visible { background: var(--paper-2); color: var(--accent-text); }
+.site-nav .nav-sub a[aria-current="page"] { color: var(--accent-text); border-bottom: 0; }
+@media (max-width: 960px) {
+  .nav-item { display: block; }
+  .site-nav .nav-sub-toggle { display: none; }
+  .nav-sub,
+  .has-sub:hover:not(.sub-closed) > .nav-sub {
+    display: block;
+    position: static;
+    min-width: 0;
+    padding: 0 0 var(--s2) var(--s5);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .nav-sub::before { display: none; }
+  .site-header.open .site-nav .nav-item > a { display: block; }
+  .site-header.open .site-nav .nav-sub a { padding: 8px 0; font-size: 11px; }
 }
