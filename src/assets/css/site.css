@@ -1532,3 +1532,45 @@ p { margin: 0 0 var(--s4); }
 .home-tour .section-head .lede { margin: 0; }
 .home-tour .tour-empty { display: none; }
 .home-tour .tour-strip-list:has(> .tour-empty) { border-top: 0; }
+
+/* ---- Tour page (follow-up 2, 11.12.2026). Variant "side" of the page hero,
+   used only by /tour/: the photo box starts at 38 percent of the width, so
+   Sari and both arms stay right of the short text block; a short gradient
+   at the box's left edge blends it into the ink. Under 900 px the stacked
+   solution (3:2 photo on top, text below). ---- */
+.hero-page--side { aspect-ratio: auto; min-height: 560px; align-items: center; }
+.hero-page--side::after { display: none; }
+.hero-page--side .hero-photo-media { left: 38%; }
+.hero-page--side .hero-photo-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(var(--ink-rgb), 1) 0%, rgba(var(--ink-rgb), .35) 3%, rgba(var(--ink-rgb), 0) 8%);
+}
+.hero-page--side .wrap { padding-block: var(--s8); }
+.hero-page--side .wrap > * { max-width: 360px; }
+.hero-page--side .lede {
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--gold-2);
+}
+/* No show listed: site.js writes "More dates coming soon." into the next-show
+   card and the table; the hero already says it, so both stay hidden. */
+.next-show:has(> .tour-empty) { display: none; }
+.tour-table:has(.tour-empty) .tour-head,
+#tourRows > .tour-empty { display: none; }
+.tour-table:has(.tour-empty) { border-top: 0; }
+@media (max-width: 900px) {
+  .hero-page--side { display: block; min-height: 0; }
+  .hero-page--side .hero-photo-media { position: relative; left: auto; aspect-ratio: 3 / 2; }
+  .hero-page--side .hero-photo-media::after { display: none; }
+  .hero-page--side img.hero-photo-bg {
+    object-position: var(--focus-m, 50% 30%);
+    transform: scale(var(--zoom-m, 1));
+    transform-origin: var(--focus-m, 50% 30%);
+  }
+  .hero-page--side .wrap { padding-block: var(--s6) var(--s7); }
+  .hero-page--side .wrap > * { max-width: none; }
+  .hero-page--side .lede { font-size: 19px; }
+}

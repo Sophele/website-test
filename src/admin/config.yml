@@ -256,6 +256,15 @@ collections:
               - { name: title, label: Song title, widget: string }
               - { name: text, label: Story, widget: text }
 
+      - name: tour
+        label: Tour
+        file: src/_data/tourPage.json
+        fields:
+          - { name: label, label: Small heading, widget: string, required: false }
+          - { name: title, label: Title, widget: string, hint: 'Big heading at the top of the tour page. The menu item stays "Tour".' }
+          - { name: line, label: Line under the title, widget: text, required: false,
+              hint: 'For example "On tour again in 2027. More dates coming soon." Shown also when Bandsintown lists no show. The dates themselves come from Bandsintown.' }
+
       - name: contact
         label: Contact
         file: src/content/pages/contact.md

@@ -3,14 +3,21 @@ layout: layouts/base.njk
 title: Tour
 description: Sari Schorr tour dates, venues and ticket links, updated automatically from Bandsintown.
 ---
-{#- Photo hero (S24, design decision B): photo fixed in the template, Tour is
-    not a fixed page in the CMS. Lede from settings.tourLede. -#}
+{#- Photo hero (S24, design decision B). Since 11.12.2026 the photo of the live
+    tour page (Alford Rock and Blues Festival; credit derived from the live
+    file name "Sari_Schorr-CCooper-AlfordRBF-3_BW.jpg" and the photos entry
+    alford-cooper, see BUILD-LOG "Follow-up 2"), photo right of the text
+    (variant "side"). Small heading, title and the "more dates" line from
+    src/_data/tourPage.json (CMS: Pages > Tour). The line sits in the hero so
+    it shows also when Bandsintown lists no show. -#}
 {% set hero = {
-  image: "/assets/img/photos/01-weyfest-sorenti.jpg",
-  label: "On the road",
-  h1: "Tour",
-  lede: settings.tourLede,
-  mobile: "stacked"
+  image: "/assets/img/tour-hero-alford-cooper.jpg",
+  alt: "Sari Schorr live. Photo: Charlie Cooper, Alford Rock and Blues Festival, UK",
+  label: tourPage.label,
+  h1: tourPage.title,
+  lede: tourPage.line,
+  mobile: "stacked",
+  variant: "side"
 } %}
 {% include "hero-page.njk" %}
 

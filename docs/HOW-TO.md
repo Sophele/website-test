@@ -38,7 +38,7 @@ Each is one entry.
 
 ## The fixed pages
 
-Bio, Behind the Songs, Contact, Press, EPK and Booking EPK. You can change their text and the search description (the line Google shows under the link). Contact holds the list of agencies; Behind the Songs holds one card per song. The two EPK pages are hidden from the menu and from Google, and they stay hidden. A new hero photo on Bio, Press or the Booking EPK needs a focal point; ask Sophie after you change it.
+Bio, Behind the Songs, Tour, Contact, Press, EPK and Booking EPK. You can change their text and the search description (the line Google shows under the link). Contact holds the list of agencies; Behind the Songs holds one card per song. The two EPK pages are hidden from the menu and from Google, and they stay hidden. A new hero photo on Bio, Press or the Booking EPK needs a focal point; ask Sophie after you change it. Under Tour you change the small heading, the title and the line under it at the top of the tour page (for example "On tour again in 2027. More dates coming soon."); the dates come from Bandsintown by themselves.
 
 ## Design settings
 
