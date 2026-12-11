@@ -528,7 +528,7 @@ collections:
             fields:
               - { name: label, label: Small heading, widget: string, required: false }
               - { name: title, label: Title, widget: string }
-              - { name: meta, label: Release line, widget: string, required: false, hint: 'For example "Out now in Europe | 30 Oct in the USA". Shown in capital letters.' }
+              - { name: meta, label: Release line, widget: string, required: false, hint: 'For example "Out now in Europe and the USA". Shown in capital letters.' }
               - { name: text, label: Text, widget: text, required: false }
               - { name: buy_url, label: Link of "Buy now", widget: string, required: false,
                   pattern: ['^https://', 'Must start with https://'], hint: 'Empty: no Buy now button.' }

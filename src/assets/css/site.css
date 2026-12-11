@@ -1525,3 +1525,9 @@ p { margin: 0 0 var(--s4); }
   .home-split, .home-split--cover { grid-template-columns: 1fr; gap: var(--s6); }
   .home-album-cover { max-width: 320px; }
 }
+
+/* Home tour section (follow-up 11.12.2026): subline under the heading; the
+   "More dates coming soon." line that site.js writes when Bandsintown lists
+   no show would repeat it, so it is hidden here (Home only). */
+.home-tour .section-head .lede { margin: 0; }
+.home-tour .tour-empty { display: none; }
