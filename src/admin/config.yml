@@ -513,6 +513,41 @@ collections:
               - { name: key, widget: hidden }
               - { name: name, label: Section, widget: string, readonly: true }
               - { name: visible, label: Show on the home page, widget: boolean, default: true }
+          - name: hero
+            label: 'Big photo at the top: photo, texts and buttons'
+            widget: object
+            collapsed: true
+            fields:
+              - { name: image, label: Photo, widget: image,
+                  hint: 'A new photo gets a default crop. Ask Sophie to set the focal point.' }
+              - { name: image_alt, label: Photo description, widget: string,
+                  hint: 'What the photo shows, for screen readers and Google. Add the photographer when known, for example "Photo: Jane Doe".' }
+              - { name: label, label: Small heading, widget: string, required: false }
+              - { name: title, label: Title, widget: string }
+              - { name: release, label: Release line, widget: string, required: false, hint: 'Shown in capital letters.' }
+              - { name: text, label: Text, widget: text, required: false }
+              - name: buttons
+                label: Buttons
+                label_singular: Button
+                widget: list
+                max: 3
+                collapsed: true
+                summary: '{{fields.label}}'
+                hint: 'Up to three. The first button is filled, the others are outlined. Drag to change the order.'
+                fields:
+                  - { name: label, label: Button text, widget: string }
+                  - { name: url, label: Link, widget: string,
+                      pattern: ['^(https://|/)', 'A page of this site, for example /music/, or a link starting with https://'],
+                      hint: 'A page of this site (for example /music/) or a link to another website (https://...), which opens in a new tab.' }
+          - name: tour
+            label: 'Section "Tour dates": texts'
+            widget: object
+            collapsed: true
+            hint: 'The dates themselves come from Bandsintown.'
+            fields:
+              - { name: label, label: Small heading, widget: string, required: false }
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text, required: false, hint: 'Shown under the title, also when no dates are listed.' }
           - name: video
             label: 'Section "Featured video": texts'
             widget: object

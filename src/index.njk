@@ -5,29 +5,42 @@ title: Home
 
 {#- Home like the live site (11.12.2026, reference/live-2026-10-14/home.html):
     portrait on the right, dark gradient on the left, album text on the left.
-    The photo is the one embedded in the live home page (2048 x 1365).
+    Photo, texts and buttons from src/_data/home.json "hero" (CMS: Design
+    settings > Home page sections; follow-up 11.12.2026). The default photo is
+    the one embedded in the live home page (2048 x 1365).
     TODO photo credit: the photographer is not known yet. Add "Photo: <name>"
-    to heroAlt once Sari or the label confirms it; do not guess.
-    Focal point and mobile zoom: src/_data/heroFocus.json. Mobile (under
-    700 px): photo on top, text below, as the other photo heroes. The earlier
-    hero (Running Wild press photo, Al Donati) stays in the repo for Music/EPK. -#}
-{%- set heroImage = "/assets/img/home-hero-portrait.jpg" %}
-{%- set heroAlt = "Sari Schorr, portrait" %}
+    to the alt text in home.json once Sari or the label confirms it; do not guess.
+    Focal point and mobile zoom: src/_data/heroFocus.json (keyed by the photo
+    path; a new photo from the CMS gets the CSS default crop until Sophie adds
+    it there). Mobile (under 700 px): photo on top, text below, as the other
+    photo heroes. The earlier hero (Running Wild press photo, Al Donati) is no
+    longer used but stays in the repo. -#}
+{%- set h = home.hero or {} %}
+{%- set heroImage = h.image or "/assets/img/home-hero-portrait.jpg" %}
+{%- set heroAlt = h.image_alt or "Sari Schorr" %}
 <section class="hero-photo hero-home-b hero-home-live"{% include "hero-style.njk" %}>
   <div class="hero-photo-media">
     {% image heroImage, heroAlt, "(max-width: 700px) 100vw, 75vw", "hero-photo-bg", "eager", [800, 1600, 2048] %}
   </div>
   <div class="wrap">
     <div class="hero-home-text">
-      <p class="label">The new album is here</p>
-      <h1>Running Wild</h1>
-      <p class="hero-release">Out now in Europe and the USA</p>
+      {%- if h.label %}
+      <p class="label">{{ h.label }}</p>
+      {%- endif %}
+      <h1>{{ h.title }}</h1>
+      {%- if h.release %}
+      <p class="hero-release">{{ h.release }}</p>
+      {%- endif %}
       <div class="rule"></div>
-      <p class="hero-home-lede">A bold new chapter from Sari Schorr: songs of desire, resilience, freedom and transformation, rooted in classic rock with soul, blues and cinematic depth.</p>
+      {%- if h.text %}
+      <p class="hero-home-lede">{{ h.text }}</p>
+      {%- endif %}
+      {#- First button filled, the others outlined. A link starting with http
+          opens in a new tab; a page of this site (/music/) does not. #}
       <div class="btn-row">
-        <a class="btn btn-primary" href="https://lnk.to/sarischorr" target="_blank" rel="noopener">Stream the album</a>
-        <a class="btn btn-outline-light" href="https://www.mascotlabelgroup.com/collections/sari-schorr" target="_blank" rel="noopener">Buy now</a>
-        <a class="btn btn-outline-light" href="/music/">Explore the album</a>
+        {%- for b in h.buttons or [] %}
+        <a class="btn {{ "btn-primary" if loop.first else "btn-outline-light" }}" href="{{ b.url }}"{% if b.url.startsWith("http") %} target="_blank" rel="noopener"{% endif %}>{{ b.label }}</a>
+        {%- endfor %}
       </div>
     </div>
   </div>
