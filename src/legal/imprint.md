@@ -1,5 +1,5 @@
 ---
-title: Imprint / Impressum
+title: Imprint
 description: Legal notice for sarischorr.com, the official website of Sari Schorr.
 legal_status: "DRAFT (Phase 4, 2026-12-09; responsible and contact filled 2026-12-11, no email or address by decision of Sophie). Not legal advice and not reviewed by a lawyer. Every remaining [[TO FILL]] must be replaced before go-live."
 ---
@@ -26,6 +26,3 @@ Please use the [Contact page](/contact/). Who to ask for what:
 
 This site links to websites of other providers, such as streaming services, stores, ticket sellers and social networks. Those providers are responsible for their own content.
 
-## Photo credits
-
-Photographers are credited next to their photos on the site. [[TO FILL: any further credits or rights notices Sari wants listed here, or remove this paragraph]]

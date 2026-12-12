@@ -1,5 +1,5 @@
 ---
-title: Privacy Policy / Datenschutz
+title: Privacy Policy
 description: How sarischorr.com handles personal data, and which outside services the site uses.
 legal_status: "DRAFT (Phase 4, 2026-12-09; who is responsible filled 2026-12-11, no email or address by decision of Sophie). Placeholder structure written by the site builder from what the site technically does; not legal advice and not reviewed by a lawyer. Legal bases, retention periods and rights wording are left as [[TO FILL]] on purpose. Every [[TO FILL]] must be replaced before go-live."
 ---
