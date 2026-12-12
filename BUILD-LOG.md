@@ -1,9 +1,65 @@
-NEXT: Sophie reviews PR #10 (home like live, follow-ups F, G and H; stacked on #9): menu row now one line only from 1043 px (961 to 1042 px two lines, decide: hamburger up to 1042 px or accept); tour hero with the blurred extension (look at it on a real screen); tour credit "Charlie Cooper" derived from the file name, to confirm; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: H3 (credit, legal titles, Music release line); this commit = H4 (shots, BUILD-LOG Follow-up 3)
+NEXT: Sophie reviews PR #10 (home like live, follow-ups F to I; stacked on #9): tour hero with the dark overlay (Sari's left hand sits inside the fade, about half dark: the photo has no room left of it, see Follow-up 4); tour credit "Charlie Cooper" derived from the file name, to confirm; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: I2 (hamburger menu up to 1042 px, menu rule at 1043 px); this commit = I3 (shots, BUILD-LOG Follow-up 4)
 BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Follow-up 4 (12.12.2026)
+
+Task (coordinator, Sophie 12.12.2026): header and next-show card approved. Tour hero transition not approved (the blurred extension reads as smeared): original photo again, transition as a dark overlay on the photo, long and smooth, no hard edge, no blur; Sari right of the text, left hand may sit in the faint end, body and head undarkened; mobile unchanged. Addition: hamburger menu up to 1042 px, one-line menu from 1043 px, menu rule consistent with it.
+
+## I1 Tour hero: original photo, overlay
+
+- Removed: `scripts/make-tour-hero-wide.mjs` and `src/assets/img/tour-hero-alford-cooper-wide.jpg` (deleted, not kept: nothing uses them; the Follow-up 3 entry describes them). `src/tour.njk` and `heroFocus.json` back to `tour-hero-alford-cooper.jpg` (desktop `0% 30%`, mobile `30% 40%`, zoom 1).
+- CSS: hero at least 560 px high, photo box from 40 % of the width, text block at most min(360 px, 30vw). Overlay on the photo box (`.hero-photo-media::after`), ink at 95 % at the photo's left edge, 72 % at 16 px, 50 % at 34 px, 30 % at 60 px, 14 % at 100 px, 4 % at 140 px, 0 at 170 px. No blur, no mask.
+- Measured (`node scripts/tour-legal-shots.mjs`): `1440 tour: photo box x 576 w 864 h 560; text x 154-514`, `1050 tour: photo box x 420 w 630 h 560; text x 24-339`. At both widths the photo is shown 864 / 840 px wide, so its left hand (about 3.4 % of the photo width, see Follow-up 3) is at about 29 px into the box: under the overlay at about 55 %. Her blouse starts at about 18 % (about 155 px, overlay about 2 %); head and body are clear of it.
+- Limit, said plainly: the photo has only about 85 of 2500 px left of her hand. A fade that starts almost opaque at the photo's edge (no visible edge) and ends before the hand would be under 30 px long, which is the short, hard cut Sophie rejected in Follow-up 2. A longer fade therefore runs over the hand. The values above are the compromise: edge nearly invisible, fade 170 px, hand visible but about half dark. Making the hand fully clear needs either a shorter fade or a photo with more room on the left.
+- Mobile (up to 900 px) unchanged: 3:2 photo on top, text below.
+
+## I2 Hamburger menu up to 1042 px, menu rule at 1043 px
+
+- `site.css`: the two nav breakpoints `max-width: 960px` become `max-width: 1042px` (hamburger menu and the mobile submenu list). The home hero breakpoint at 960 px is not the menu and stays. `site.js` comment, `scripts/design-shots.mjs` (menu-open shots up to 1042 px).
+- Measured (`node scripts/menu-sub-shots.mjs --scan --budget`; the scan forces the full row visible, since the hamburger now covers up to 1042 px):
+
+```
+1043: menu row one line (nav 609 x 30 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+1050: menu row one line (nav 609 x 30 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+1440 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X
+1043 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X
+1042 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X      (hamburger)
+961 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X       (hamburger)
+scan: menu row one line from 1043 px viewport width up (row 609 px wide at 1400)
+budget 1043: 6 items 45, 7 items 43, 8 items 41, 9 items 38
+budget 1050: 6 items 46, 7 items 43, 8 items 41, 9 items 39
+submenu hover and keyboard checks, mobile list: as in Follow-up 2, all unchanged
+```
+
+- `lib/design.js` `menuMaxChars`: `floor((179 - 7 x items) / 3)`, which gives exactly the 1043 px values (45, 43, 41, 38); was `(180 - 7 x items) / 3` at 1050 px. `limits: 6 items 45, 7 items 43, 8 items 41, 9 items 38`. One letter more today (TOUR to TOURS): `menu: the 8 visible labels have 42 letters together; with 8 items at most 41 fit on one line. Shorten a label or hide an item`.
+- CMS hint and how-to: 9 items 38 letters; "On screens narrower than 1043 px the menu is behind the menu button".
+
+## I3 Verify
+
+```
+$ diff -rq <scratch>/hl/h1 <scratch>/hl/i1        (h1 = state after Follow-up 3)
+admin/config.yml, admin/how-to/index.html, assets/css/site.css, assets/js/site.js, tour/index.html differ; wide image and its WebP gone, original tour WebP back
+$ npm run -s check:design | tail -1
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/i1 | tail -1
+design ok
+$ npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/i1 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent6 | tail -1
+consent ok
+```
+
+Shots in `docs/shots/tour-legal/`: `tour-hero_{1440,1050,780,390}.jpg`, `fold_tour_1440.jpg`, `compare_tour_1440.jpg`, `tour_<w>.jpg`, `header_{1440,1043,1042,961,390}.jpg` (`header_1050.jpg` of Follow-up 3 removed), `menu-open_{1440,1050,390}.jpg`, `menu-open-keyboard_1440.jpg`.
+
+Seen: tour hero at 1440 and 1050: no blur, the ink panel runs into the photo through the overlay, edge only faint; Sari's body and head bright, left hand visible against the trees but darker. Header: 1042 px hamburger button only, 1043 px full row on one line with X.
 
 # Follow-up 3 (12.12.2026)
 
