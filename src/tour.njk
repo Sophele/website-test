@@ -7,11 +7,14 @@ description: Sari Schorr tour dates, venues and ticket links, updated automatica
     tour page (Alford Rock and Blues Festival; credit derived from the live
     file name "Sari_Schorr-CCooper-AlfordRBF-3_BW.jpg" and the photos entry
     alford-cooper, see BUILD-LOG "Follow-up 2"), photo right of the text
-    (variant "side"). Small heading, title and the "more dates" line from
+    (variant "side"). Since follow-up 3 (12.12.2026) the hero uses a wider copy
+    of the photo with a soft, blurred extension on the left
+    (scripts/make-tour-hero-wide.mjs); on phones only the original part shows.
+    Small heading, title and the "more dates" line from
     src/_data/tourPage.json (CMS: Pages > Tour). The line sits in the hero so
     it shows also when Bandsintown lists no show. -#}
 {% set hero = {
-  image: "/assets/img/tour-hero-alford-cooper.jpg",
+  image: "/assets/img/tour-hero-alford-cooper-wide.jpg",
   alt: "Sari Schorr live. Photo: Charlie Cooper, Alford Rock and Blues Festival, UK",
   label: tourPage.label,
   h1: tourPage.title,
