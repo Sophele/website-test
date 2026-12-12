@@ -1542,32 +1542,47 @@ p { margin: 0 0 var(--s4); }
 .home-tour .tour-empty { display: none; }
 .home-tour .tour-strip-list:has(> .tour-empty) { border-top: 0; }
 
-/* ---- Tour page (follow-up 2, 11.12.2026; follow-up 4, 12.12.2026). Variant
-   "side" of the page hero, used only by /tour/, with the original photo.
-   Desktop: the photo box starts at 40 % of the width, right of the text
-   block (at most 360 px and 30vw), so Sari stays right of the text. A dark
-   overlay on the photo continues the ink panel: 95 % at the photo's left
-   edge, then lighter and more transparent to 0 at 170 px. The photo has
-   only about 3.4 % of its width left of her left hand (29 px at 1440,
-   measured in BUILD-LOG Follow-up 4), so the hand sits inside the fade
-   (about 50 % dark); arm, body and head are right of it. No blur, no
-   extension. Under 900 px the stacked solution (3:2 photo on top, text
-   below), unchanged. ---- */
-.hero-page--side { aspect-ratio: auto; min-height: 560px; align-items: center; }
+/* ---- Tour page (follow-up 2, 11.12.2026; follow-up 5, 12.12.2026). Variant
+   "side" of the page hero, used only by /tour/, original photo. Desktop:
+   the hero is ink (the "panel"); the photo starts at 36vw, so its own left
+   edge lies under the fully opaque part of the overlay and can never show
+   as a line (Sophie's hint: the canvas continues to the left in the panel
+   colour). The overlay (::after) is solid ink up to 36vw, then fades to
+   transparent over 24.3vw (350 px at 1440, 255 px at 1050) with an eased
+   curve (cubic ease-in-out, 11 stops), no blur. The photo is 90vw wide, so
+   Sari's right hand stays inside (about 97 % of the width); her left hand and
+   forearm lie in the fade (darker, accepted by Sophie), head and most of the
+   body right of it. Text block at most min(360 px, 30vw), on solid ink.
+   Under 900 px the stacked solution (3:2 photo on top, text below),
+   unchanged. ---- */
 .hero-page--side::after { display: none; }
-.hero-page--side .hero-photo-media { left: 40%; }
-.hero-page--side .hero-photo-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg,
-    rgba(var(--ink-rgb), .95) 0,
-    rgba(var(--ink-rgb), .72) 16px,
-    rgba(var(--ink-rgb), .5) 34px,
-    rgba(var(--ink-rgb), .3) 60px,
-    rgba(var(--ink-rgb), .14) 100px,
-    rgba(var(--ink-rgb), .04) 140px,
-    rgba(var(--ink-rgb), 0) 170px);
+@media (min-width: 901px) {
+  .hero-page--side { aspect-ratio: auto; min-height: 0; height: min(560px, 60vw); align-items: center; }
+  .hero-photo.hero-page--side img.hero-photo-bg {
+    inset: auto;
+    left: 36vw;
+    top: calc((min(560px, 60vw) - 60vw) * .3);
+    width: 90vw;
+    height: 60vw;
+    max-width: none;
+    object-fit: fill;
+  }
+  .hero-page--side::after {
+    display: block;
+    background: linear-gradient(90deg,
+    rgba(var(--ink-rgb), 1) 0,
+    rgba(var(--ink-rgb), 1.000) calc(36vw + 0.00vw),
+    rgba(var(--ink-rgb), 0.996) calc(36vw + 2.43vw),
+    rgba(var(--ink-rgb), 0.968) calc(36vw + 4.86vw),
+    rgba(var(--ink-rgb), 0.892) calc(36vw + 7.29vw),
+    rgba(var(--ink-rgb), 0.744) calc(36vw + 9.72vw),
+    rgba(var(--ink-rgb), 0.500) calc(36vw + 12.15vw),
+    rgba(var(--ink-rgb), 0.256) calc(36vw + 14.58vw),
+    rgba(var(--ink-rgb), 0.108) calc(36vw + 17.01vw),
+    rgba(var(--ink-rgb), 0.032) calc(36vw + 19.44vw),
+    rgba(var(--ink-rgb), 0.004) calc(36vw + 21.87vw),
+    rgba(var(--ink-rgb), 0.000) calc(36vw + 24.30vw));
+  }
 }
 .hero-page--side .wrap { padding-block: var(--s8); }
 .hero-page--side .wrap > * { max-width: min(360px, 30vw); }

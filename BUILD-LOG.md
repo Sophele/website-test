@@ -1,9 +1,56 @@
-NEXT: Sophie reviews PR #10 (home like live, follow-ups F to I; stacked on #9): tour hero with the dark overlay (Sari's left hand sits inside the fade, about half dark: the photo has no room left of it, see Follow-up 4); tour credit "Charlie Cooper" derived from the file name, to confirm; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: I2 (hamburger menu up to 1042 px, menu rule at 1043 px); this commit = I3 (shots, BUILD-LOG Follow-up 4)
+NEXT: Sophie reviews PR #10 (home like live, follow-ups F to J; stacked on #9; tour hero approved by Sophie 12.12.: "So ist's gut!"); tour credit "Charlie Cooper" derived from the file name, to confirm; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: I3 (shots, BUILD-LOG Follow-up 4); this commit = J1 (tour hero long eased fade, shots, BUILD-LOG Follow-up 5)
 BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Follow-up 5 (12.12.2026)
+
+Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.
+
+## J1 Tour hero: long eased fade (CSS only)
+
+- `site.css`, desktop (`min-width: 901px`): hero `height: min(560px, 60vw)`; the photo `left: 36vw; width: 90vw; height: 60vw; top: calc((min(560px, 60vw) - 60vw) * .3)` (shows head to hips; the hero is the ink "panel" left of it). Overlay `.hero-page--side::after`: solid ink up to 36vw, then 11 stops of a cubic ease-in-out from 1 to 0 over 24.3vw: 1.000, 0.996, 0.968, 0.892, 0.744, 0.500, 0.256, 0.108, 0.032, 0.004, 0 at 36vw + 0, 2.43, ... 24.30vw. That is 518 to 868 px at 1440 (350 px) and 378 to 633 px at 1050 (255 px). The photo's own left edge (36vw) lies exactly where the overlay is still fully opaque.
+- HTML unchanged (only `assets/css/site.css` differs from the Follow-up 4 build); mobile (up to 900 px) unchanged: `780 tour: photo box x 0 w 780 h 520`, `390 tour: photo box x 0 w 390 h 260`, as before.
+
+```
+$ node scripts/tour-legal-shots.mjs
+1440 tour: photo box x 518 w 1296 h 864; text x 154-514; 5 rows
+1050 tour: photo box x 378 w 945 h 630; text x 24-339; 5 rows
+```
+
+Step check on the shots (mean grey per pixel column over the full hero height, greyscale of `tour-hero_<w>.jpg`):
+
+```
+1440: fade zone x 480-870: grey 20.0 to 145.1; largest neighbour step 6.14 at x 822; at the photo edge (x 518): 20.00, 20.00, 20.00, 20.00
+1050: fade zone x 340-634: grey 20.0 to 140.3; largest neighbour step 6.05 at x 600; at the photo edge (x 378): 20.00, 20.00, 20.00, 20.00
+```
+
+At the photo edge the columns do not change at all (no line). The largest steps in the fade zone (x 822 and 600) are Sari's left hand and arm in the photo, not the overlay. Zoomed crops (2x) of the transition: `docs/shots/tour-legal/tour-fade-zoom_1440.jpg`, `tour-fade-zoom_1050.jpg`: smooth, no vertical line; the left hand is visible but dark, forearm half dark, blouse, hair and head bright.
+
+Text block (154 to 514 px at 1440, 24 to 339 px at 1050) on solid ink.
+
+## J1 Verify
+
+```
+$ diff -rq <scratch>/hl/i1 <scratch>/hl/j1        (i1 = state after Follow-up 4)
+Files i1/assets/css/site.css and j1/assets/css/site.css differ
+$ npm run -s check:design | tail -1
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/j1 | tail -1
+design ok
+$ npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/j1 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent7 | tail -1
+consent ok
+```
+
+Shots updated in `docs/shots/tour-legal/`: `tour-hero_{1440,1050,780,390}.jpg`, `fold_tour_1440.jpg`, `compare_tour_1440.jpg`, `tour_<w>.jpg`, `tour-empty_*.jpg`, new `tour-fade-zoom_{1440,1050}.jpg`.
 
 # Follow-up 4 (12.12.2026)
 
