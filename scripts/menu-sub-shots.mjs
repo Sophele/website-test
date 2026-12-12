@@ -3,7 +3,10 @@
 // at 390, a keyboard check (Tab opens, Esc closes and returns focus) and the
 // height of the menu row at 1050 and 961 px (one line or two).
 //
-//   node scripts/menu-sub-shots.mjs [--site <built folder>] [--out <dir>] [--only-measure]
+//   node scripts/menu-sub-shots.mjs [--site <built folder>] [--out <dir>] [--only-measure] [--scan]
+//
+// --scan: also the smallest viewport width (961 to 1400, 1 px steps) at
+// which the menu row is one line (follow-up 3, larger logo and menu text).
 //
 // Default: _site and docs/shots/tour-legal/. Run after `npm run build`.
 
@@ -15,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const { values: args } = parseArgs({ options: { site: { type: "string" }, out: { type: "string" }, "only-measure": { type: "boolean" } } });
+const { values: args } = parseArgs({ options: { site: { type: "string" }, out: { type: "string" }, "only-measure": { type: "boolean" }, scan: { type: "boolean" }, budget: { type: "boolean" } } });
 const SITE = path.resolve(args.site || path.join(ROOT, "_site"));
 const OUT = path.resolve(args.out || path.join(ROOT, "docs/shots/tour-legal"));
 const PORT = 8735;
@@ -54,6 +57,76 @@ try {
     });
     console.log(`${w}: menu row ${m.lines === 1 ? "one line" : `${m.lines} LINES`} (nav ${m.navWidth} x ${m.navHeight} px): ${m.labels}`);
     await page.close();
+  }
+  if (!args["only-measure"]) {
+    // Header strip at four widths (follow-up 3: larger logo and menu text, X icon).
+    for (const w of [1440, 1050, 961, 390]) {
+      const page = await open("/", w);
+      const box = await page.evaluate(() => {
+        const h = document.querySelector(".site-header").getBoundingClientRect();
+        const logo = document.querySelector(".site-header .wordmark img").getBoundingClientRect();
+        const icons = [...document.querySelectorAll(".site-header .site-social a")].map((a) => a.getAttribute("aria-label")).join(", ");
+        return { h: Math.round(h.height), logo: `${Math.round(logo.width)} x ${Math.round(logo.height)}`, icons };
+      });
+      await page.screenshot({ path: path.join(OUT, `header_${w}.jpg`), type: "jpeg", quality: 85, clip: { x: 0, y: 0, width: w, height: Math.max(box.h, 70) + 10 } });
+      console.log(`${w} header: ${box.h} px high, logo ${box.logo}, icons: ${box.icons || "(in the hamburger menu)"}`);
+      await page.close();
+    }
+  }
+  if (args.scan) {
+    const page = await open("/", 1400);
+    let first = null;
+    for (let w = 961; w <= 1400; w++) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const lines = await page.evaluate(() => new Set([...document.querySelectorAll(".site-nav > a, .site-nav > .nav-item > a")].map((a) => Math.round(a.getBoundingClientRect().top))).size);
+      if (lines === 1 && first === null) first = w;
+      if (lines > 1) first = null;
+    }
+    const natural = await page.evaluate(() => {
+      const n = document.querySelector(".site-nav"); const r = [...n.children].map((c) => c.getBoundingClientRect());
+      return Math.round(Math.max(...r.map((x) => x.right)) - Math.min(...r.map((x) => x.left)));
+    });
+    console.log(`scan: menu row one line from ${first} px viewport width up (row ${natural} px wide at 1400)`);
+    await page.close();
+  }
+  if (args.budget) {
+    // Largest total of letters that stays on one line, per number of items,
+    // at 1050 and 961 px: the row is rebuilt in the browser with k items
+    // (the second one keeps the submenu arrow) and labels cut from real
+    // menu words, adding one letter at a time.
+    const words = "CONTACTPHOTOSVIDEOSMUSICPRESSHOMENEWSTOURSTOREBIO";
+    for (const w of [1050, 961]) {
+      const page = await open("/", w);
+      const res = [];
+      for (let k = 6; k <= 9; k++) {
+        const max = await page.evaluate(({ k, words }) => {
+          const nav = document.querySelector(".site-nav");
+          const plain = nav.querySelector(":scope > a");
+          const sub = nav.querySelector(":scope > .nav-item");
+          const build = (total) => {
+            nav.innerHTML = "";
+            const base = Math.floor(total / k), extra = total % k;
+            let pos = 0;
+            for (let i = 0; i < k; i++) {
+              const n = base + (i < extra ? 1 : 0);
+              const label = words.slice(pos % words.length, (pos % words.length) + n).padEnd(n, "E");
+              pos += n;
+              const el = i === 1 ? sub.cloneNode(true) : plain.cloneNode(true);
+              (i === 1 ? el.querySelector("a") : el).textContent = label;
+              nav.appendChild(el);
+            }
+            const tops = new Set([...nav.querySelectorAll(":scope > a, :scope > .nav-item > a")].map((a) => Math.round(a.getBoundingClientRect().top)));
+            return tops.size === 1;
+          };
+          let best = 0;
+          for (let t = k * 2; t <= 90; t++) { if (build(t)) best = t; else break; }
+          return best;
+        }, { k, words });
+        res.push(`${k} items ${max}`);
+      }
+      console.log(`budget ${w}: ${res.join(", ")}`);
+      await page.close();
+    }
   }
   if (!args["only-measure"]) {
     for (const w of [1440, 1050]) {

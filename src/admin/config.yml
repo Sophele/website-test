@@ -610,7 +610,7 @@ collections:
             max: 9
             collapsed: true
             summary: '{{fields.label}}'
-            hint: 'Drag to change the order. At least one item must be visible. Keep labels short: with 9 items about 46 letters fit on one line in total.'
+            hint: 'Drag to change the order. At least one item must be visible. Keep labels short: today the 8 labels have 41 letters, which is the most that fits on one line; to add an item, shorten others (9 items: 39 letters in total).'
             fields:
               - { name: label, label: Label, widget: string,
                   pattern: ['^\S.{0,15}$', 'One to 16 characters'],
