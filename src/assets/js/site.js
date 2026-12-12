@@ -24,7 +24,7 @@
     // Submenus (follow-up 2, 11.12.2026). Hover is CSS. Keyboard: focus on the
     // item's link or arrow opens it, the arrow button toggles it, Esc closes
     // it and returns focus to the arrow; leaving the item (pointer or focus)
-    // closes it. Under 960 px the CSS lists the entries anyway.
+    // closes it. Up to 1042 px (hamburger menu) the CSS lists the entries anyway.
     var subs = document.querySelectorAll(".site-nav .has-sub");
     Array.prototype.forEach.call(subs, function (item) {
       var btn = item.querySelector(".nav-sub-toggle");

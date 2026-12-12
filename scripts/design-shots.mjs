@@ -12,7 +12,7 @@
 //     or per colour preset (reference/design-presets/*.json, plus
 //     cream-gold-readable = cream-gold with "Readable accent text" on), builds
 //     it, and saves JPEG screenshots to <out>/<variant>/<page>_<width>.jpg
-//     (plus home_<width>_menu-open.jpg below 961 px: the mobile menu opened).
+//     (plus home_<width>_menu-open.jpg up to 1042 px: the hamburger menu opened).
 //     Prints per shot whether the heading and text fonts are loaded and the
 //     scrollWidth. The repo's own design.json is never touched.
 //     --pages /a/,/b/ overrides the page list; --widths 1440,390 the widths.
@@ -232,7 +232,7 @@ async function matrix(kind) {
             }), [head, body]);
             const file = path.join(out, v.name, `${slug(url)}_${width}.jpg`);
             await page.screenshot({ path: file, fullPage: true, type: "jpeg", quality: 70 });
-            if (url === "/" && width <= 960) {
+            if (url === "/" && width <= 1042) {   // hamburger menu up to 1042 px (follow-up 4)
               // the mobile menu, opened (viewport only)
               await page.click(".nav-toggle");
               await page.waitForTimeout(400);

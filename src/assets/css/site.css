@@ -247,7 +247,11 @@ p { margin: 0 0 var(--s4); }
 .nav-toggle span::before { top: -6px; }
 .nav-toggle span::after  { top: 6px; }
 
-@media (max-width: 960px) {
+/* Hamburger menu up to 1042 px (follow-up 4, 12.12.2026; was 960 px): the
+   menu row fits on one line only from 1043 px (measured, BUILD-LOG
+   Follow-up 3 and 4), so it never breaks into two lines. lib/design.js
+   checks the labels against the 1043 px row. */
+@media (max-width: 1042px) {
   .nav-toggle { display: inline-flex; }
   .site-nav,
   .site-social {
@@ -1538,27 +1542,32 @@ p { margin: 0 0 var(--s4); }
 .home-tour .tour-empty { display: none; }
 .home-tour .tour-strip-list:has(> .tour-empty) { border-top: 0; }
 
-/* ---- Tour page (follow-up 2, 11.12.2026; follow-up 3, 12.12.2026). Variant
-   "side" of the page hero, used only by /tour/. Desktop: the photo is the
-   wide copy (4000 x 1667, tour-hero-alford-cooper-wide.jpg: blurred, toned
-   extension on the left, then the untouched photo). It is shown at its own
-   ratio, full hero height, right-aligned; the hero is 39vw high, so at every
-   desktop width Sari's left hand sits at about 43.5 % of the viewport. The
-   image fades into the ink with a mask in its own coordinates, from 22 % to
-   37 % of its width: a long, soft transition that ends before her hand
-   (39.6 %), so both arms stay undimmed. Text block: at most 360 px and 30vw.
-   Under 900 px the stacked solution (3:2 photo on top, text below); the 3:2
-   frame anchored right shows exactly the original photo. ---- */
-.hero-page--side { aspect-ratio: auto; min-height: 0; height: 39vw; max-height: 640px; align-items: center; }
+/* ---- Tour page (follow-up 2, 11.12.2026; follow-up 4, 12.12.2026). Variant
+   "side" of the page hero, used only by /tour/, with the original photo.
+   Desktop: the photo box starts at 40 % of the width, right of the text
+   block (at most 360 px and 30vw), so Sari stays right of the text. A dark
+   overlay on the photo continues the ink panel: 95 % at the photo's left
+   edge, then lighter and more transparent to 0 at 170 px. The photo has
+   only about 3.4 % of its width left of her left hand (29 px at 1440,
+   measured in BUILD-LOG Follow-up 4), so the hand sits inside the fade
+   (about 50 % dark); arm, body and head are right of it. No blur, no
+   extension. Under 900 px the stacked solution (3:2 photo on top, text
+   below), unchanged. ---- */
+.hero-page--side { aspect-ratio: auto; min-height: 560px; align-items: center; }
 .hero-page--side::after { display: none; }
-.hero-photo.hero-page--side img.hero-photo-bg {
-  inset: 0 0 0 auto;
-  width: auto;
-  max-width: none;
-  height: 100%;
-  object-fit: fill;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 22%, #000 37%);
-  mask-image: linear-gradient(90deg, transparent 0%, transparent 22%, #000 37%);
+.hero-page--side .hero-photo-media { left: 40%; }
+.hero-page--side .hero-photo-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    rgba(var(--ink-rgb), .95) 0,
+    rgba(var(--ink-rgb), .72) 16px,
+    rgba(var(--ink-rgb), .5) 34px,
+    rgba(var(--ink-rgb), .3) 60px,
+    rgba(var(--ink-rgb), .14) 100px,
+    rgba(var(--ink-rgb), .04) 140px,
+    rgba(var(--ink-rgb), 0) 170px);
 }
 .hero-page--side .wrap { padding-block: var(--s8); }
 .hero-page--side .wrap > * { max-width: min(360px, 30vw); }
@@ -1576,14 +1585,10 @@ p { margin: 0 0 var(--s4); }
 #tourRows > .tour-empty { display: none; }
 .tour-table:has(.tour-empty) { border-top: 0; }
 @media (max-width: 900px) {
-  .hero-page--side { display: block; height: auto; max-height: none; }
-  .hero-page--side .hero-photo-media { position: relative; aspect-ratio: 3 / 2; }
-  .hero-photo.hero-page--side img.hero-photo-bg {
-    inset: 0;
-    width: 100%;
-    object-fit: cover;
-    -webkit-mask-image: none;
-    mask-image: none;
+  .hero-page--side { display: block; min-height: 0; }
+  .hero-page--side .hero-photo-media { position: relative; left: auto; aspect-ratio: 3 / 2; }
+  .hero-page--side .hero-photo-media::after { display: none; }
+  .hero-page--side img.hero-photo-bg {
     object-position: var(--focus-m, 50% 30%);
     transform: scale(var(--zoom-m, 1));
     transform-origin: var(--focus-m, 50% 30%);
@@ -1597,10 +1602,9 @@ p { margin: 0 0 var(--s4); }
    nav.json. Desktop: a small arrow button next to the label; the list opens
    below on hover, on keyboard focus inside the item, or with the button
    (site.js initNav sets .sub-open and aria-expanded; Esc closes and sets
-   .sub-closed until the pointer or focus leaves). Under 960 px (hamburger
+   .sub-closed until the pointer or focus leaves). Up to 1042 px (hamburger
    menu): no button, the entries are always listed, indented. ---- */
-/* The arrow sits in the 24 px gap after the label (absolute), so the row is
-   exactly as wide as without a submenu (measured: 586 px at 961 and 1050). */
+/* The arrow sits in the gap after the label (absolute) plus 6 px room. */
 .nav-item { position: relative; display: flex; align-items: center; }
 /* Follow-up 3: 6 px more room after the arrow, so it does not touch the next item. */
 .has-sub { margin-right: 6px; }
@@ -1662,7 +1666,7 @@ p { margin: 0 0 var(--s4); }
 .site-nav .nav-sub a:hover,
 .site-nav .nav-sub a:focus-visible { background: var(--paper-2); color: var(--accent-text); }
 .site-nav .nav-sub a[aria-current="page"] { color: var(--accent-text); border-bottom: 0; }
-@media (max-width: 960px) {
+@media (max-width: 1042px) {
   .nav-item { display: block; }
   .has-sub { margin-right: 0; }
   .site-nav .nav-sub-toggle { display: none; }

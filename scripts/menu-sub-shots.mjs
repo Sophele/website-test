@@ -1,12 +1,14 @@
 // Menu submenu (follow-up 2, 11.12.2026): screenshots of the open MUSIC
 // submenu (hover at 1440 and 1050, keyboard at 1440), of the open mobile menu
 // at 390, a keyboard check (Tab opens, Esc closes and returns focus) and the
-// height of the menu row at 1050 and 961 px (one line or two).
+// height of the menu row at 1043 and 1050 px (one line or two; up to 1042 px
+// the hamburger menu shows, follow-up 4).
 //
 //   node scripts/menu-sub-shots.mjs [--site <built folder>] [--out <dir>] [--only-measure] [--scan]
 //
 // --scan: also the smallest viewport width (961 to 1400, 1 px steps) at
-// which the menu row is one line (follow-up 3, larger logo and menu text).
+// which the menu row is one line (follow-up 3, larger logo and menu text);
+// the row is forced visible for this, since the hamburger menu covers up to 1042 px.
 //
 // Default: _site and docs/shots/tour-legal/. Run after `npm run build`.
 
@@ -47,7 +49,7 @@ async function open(url, w, h = 900) {
 const subVisible = (page) => page.evaluate(() => getComputedStyle(document.querySelector(".nav-sub")).display !== "none");
 
 try {
-  for (const w of [1050, 961]) {
+  for (const w of [1043, 1050]) {
     const page = await open("/", w);
     const m = await page.evaluate(() => {
       const links = [...document.querySelectorAll(".site-nav > a, .site-nav > .nav-item > a")];
@@ -60,7 +62,7 @@ try {
   }
   if (!args["only-measure"]) {
     // Header strip at four widths (follow-up 3: larger logo and menu text, X icon).
-    for (const w of [1440, 1050, 961, 390]) {
+    for (const w of [1440, 1043, 1042, 961, 390]) {
       const page = await open("/", w);
       const box = await page.evaluate(() => {
         const h = document.querySelector(".site-header").getBoundingClientRect();
@@ -75,6 +77,7 @@ try {
   }
   if (args.scan) {
     const page = await open("/", 1400);
+    await page.addStyleTag({ content: ".site-header .site-nav, .site-header .site-social { display: flex !important; width: auto !important; margin-left: auto !important; } .site-header .nav-toggle { display: none !important; } .site-header-inner { flex-wrap: nowrap !important; } .site-nav .nav-sub-toggle { display: inline-flex !important; } .nav-item { display: flex !important; } .has-sub { margin-right: 6px !important; }" });
     let first = null;
     for (let w = 961; w <= 1400; w++) {
       await page.setViewportSize({ width: w, height: 900 });
@@ -95,7 +98,7 @@ try {
     // (the second one keeps the submenu arrow) and labels cut from real
     // menu words, adding one letter at a time.
     const words = "CONTACTPHOTOSVIDEOSMUSICPRESSHOMENEWSTOURSTOREBIO";
-    for (const w of [1050, 961]) {
+    for (const w of [1043, 1050]) {
       const page = await open("/", w);
       const res = [];
       for (let k = 6; k <= 9; k++) {
