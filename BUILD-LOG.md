@@ -1,9 +1,88 @@
-NEXT: Sophie reviews PR #10 (home like live, follow-up F1 to F3, follow-up 2 G1 to G4: tour page, imprint and privacy, MUSIC submenu; stacked on #9): tour credit "Charlie Cooper" derived from the file name, to confirm; imprint/privacy titles still "Imprint / Impressum" and "Privacy Policy / Datenschutz"; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: G3 (MUSIC submenu); this commit = G4 (shots, BUILD-LOG Follow-up 2)
+NEXT: Sophie reviews PR #10 (home like live, follow-ups F, G and H; stacked on #9): menu row now one line only from 1043 px (961 to 1042 px two lines, decide: hamburger up to 1042 px or accept); tour hero with the blurred extension (look at it on a real screen); tour credit "Charlie Cooper" derived from the file name, to confirm; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: H3 (credit, legal titles, Music release line); this commit = H4 (shots, BUILD-LOG Follow-up 3)
 BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Follow-up 3 (12.12.2026)
+
+Task (coordinator, Sophie 12.12.2026): 1) tour hero: Sari further right, long soft transition, arms undimmed at 1440 and 1050; 2) next-show card light with a gold outline; 3) header: larger logo and menu text, keep the 1050 px one-line rule or report the new width, more room after the MUSIC arrow; 4) X icon; 5) home hero credit Rob Blackham; 6) imprint without "Photo credits", titles English only; 7) Music: "Out now in Europe and the USA". Same branch, PR #10.
+
+## H1 Tour hero and next-show card
+
+- The photo has almost no room left of Sari's left hand (about 85 of 2500 px), so any long fade over the photo would darken her arm. New `scripts/make-tour-hero-wide.mjs` makes `src/assets/img/tour-hero-alford-cooper-wide.jpg` (4000 x 1667): the leftmost 70 px columns (trees and crowd, already out of focus) stretched to 1500 px, blurred (70), darkened towards the left (black 55 % to 0), the untouched photo to the right, and a blurred band over the seam (420 px left, fading out 70 px into the photo, before her hand). Sari is not changed. Script output:
+  `src/assets/img/tour-hero-alford-cooper-wide.jpg: 4000 x 1667; Sari's left hand at about 39.6 % of the width, right hand at 80.0 %`
+- First version (blur 30, seam band 200 px) showed horizontal streaks and a visible seam in the shot; blur raised to 70, band to 420 px.
+- CSS (desktop over 900 px): hero 39vw high (max 640 px); the image at its own ratio, full height, right-aligned; a mask in image coordinates fades it into the ink from 22 % to 37 % of its width (hand at 39.6 %). Text block at most min(360 px, 30vw). Mobile: the 3:2 frame anchored right (focus-m `100% 40%`) shows exactly the original photo, as before. The original file stays (source of the script).
+- Measured (`node scripts/tour-legal-shots.mjs`): `1440 tour: photo box x 93 w 1347 h 562; text x 154-514`, `1050 tour: photo box x 68 w 982 h 410; text x 24-339`. Hand at about 93 + 0.396 x 1347 = 626 px (1440) and 68 + 0.396 x 982 = 457 px (1050), right of the text and of the fade (opaque from 591 and 431 px).
+- Next-show card (only /tour/ has it): background Cards (`--paper-2`), 2 px border in the accent colour, text in Text and Secondary text, big day number in Text (the accent on Cards is 2.48:1, too weak for a number), Tickets button unchanged (gold, dark text); the "Info" variant gets dark text and a gold outline. Removed `.next-show` from the list that sets the accent text to plain gold on dark areas. Contrast pairs used: A2 `#1a1d20 on #fbf8f2: 15.97`, A4 `#696e73 on #fbf8f2: 4.86` (check:design).
+
+## H2 Header, X icon, menu rule
+
+- Logo 34 to 40 px high (116 x 40). Menu text 12 to 12.5 px. After the MUSIC arrow 6 px more room (`.has-sub { margin-right: 6px }`), now 15 px from the arrow to TOUR.
+- 13 px menu text (first try) and 12.5 px variants, `node scripts/menu-sub-shots.mjs --only-measure --scan` (smallest width with the row on one line, 1 px steps from 961):
+
+```
+font 13   logo 40 arrow room 8: one line from 1062 px (row 628 px)
+font 13   logo 38 arrow room 6: one line from 1055 px
+font 13   logo 40 arrow room 4: one line from 1058 px
+font 12.5 logo 38 arrow room 6: one line from 1037 px
+font 12.5 logo 40 arrow room 6: one line from 1043 px (row 609 px)   <- taken
+before follow-up 3 (12 px, logo 34, X not yet there): one line from 961 px (row 586 px)
+```
+
+- So the 1050 px rule holds (one line from 1043 px), but between 961 and 1042 px today's menu now breaks into two lines (before: one line down to 961). Not changed back; open for Sophie (option: hamburger menu up to 1042 px).
+- Letter budget measured again (`--budget`: the row rebuilt in the browser with k items, one with the submenu arrow, labels cut from menu words):
+
+```
+budget 1050: 6 items 46, 7 items 43, 8 items 41, 9 items 39
+budget 961: 6 items 37, 7 items 35, 8 items 33, 9 items 31
+```
+
+  `lib/design.js` `menuMaxChars` is now `floor((180 - 7 x items) / 3)` (exactly these 1050 values; was `(210 - 8 x items) / 3`). Today 8 items with 41 letters is the limit: renaming TOUR to TOURS gives `menu: the 8 visible labels have 42 letters together; with 8 items at most 41 fit on one line. Shorten a label or hide an item`. CMS hint and how-to updated (no more "about 46 letters").
+- X: `src/_data/site.json` social gets `{ "label": "X", "url": "https://twitter.com/sarischorr" }` (live HTML: `http://twitter.com/sarischorr`, taken with https), icon path in `src/_includes/social.njk`. Header and footer both use that include (2 links per page). Social links are not in the CMS (site.json is not in config.yml), so no CMS field.
+
+```
+1440 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X
+1050 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X
+961 header: 109 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X      (menu on two lines)
+1050: menu row one line (nav 609 x 30 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+961: menu row 2 LINES (nav 527 x 84 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+keyboard and hover checks of the submenu: as in Follow-up 2, all unchanged
+```
+
+## H3 Credit, legal, Music
+
+- Home hero: alt "Sari Schorr, portrait. Photo: Rob Blackham" (`home.json` hero `image_alt`), TODO removed from `src/index.njk`, README image note.
+- Imprint: section "Photo credits" removed (0 placeholders left). Titles "Imprint" and "Privacy Policy" (front matter `title`, so `<title>` and the page heading); footer links were already "Imprint" and "Privacy". `<title>Imprint | Sari Schorr`, `<title>Privacy Policy | Sari Schorr`.
+- Music hero: "Out now in Europe and the USA".
+
+## H4 Verify
+
+```
+$ diff -rq <scratch>/hl/g4 <scratch>/hl/h1        (g4 = state after Follow-up 2)
+non-HTML: admin/config.yml, assets/css/site.css; new tour-hero-alford-cooper-wide.jpg and its WebP files (old tour WebP gone)
+html differing: 52 ; differ apart from the social icons: ['/admin/how-to/index.html', '/imprint/index.html', '/index.html', '/music/index.html', '/privacy/index.html', '/tour/index.html']
+$ npm run -s check:design | tail -1
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/h1 | tail -1
+design ok
+$ npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/h1 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent5 | tail -1
+consent ok
+imprint: 0 TO FILL marks
+privacy: 19 TO FILL marks
+```
+
+Shots: `docs/shots/tour-legal/`: `tour-hero_<w>.jpg`, `fold_tour_1440.jpg` (light next-show card), `compare_tour_1440.jpg`, `tour_<w>.jpg`, `tour-empty_*.jpg`, `header_{1440,1050,961,390}.jpg`, `menu-open_{1440,1050,390}.jpg`, `menu-open-keyboard_1440.jpg`, `music_<w>.jpg`, `imprint_<w>.jpg`, `privacy_<w>.jpg`; `docs/shots/home-live/home_<w>.jpg` (new header).
+
+Seen: tour hero at 1440 and 1050 with a wide soft fade from the text panel into the photo, Sari and both arms undimmed; at 390 the same crop as before. A soft vertical edge between the blurred extension and the photo remains visible in the crowd at the bottom (reads like depth of field in the shot); needs a look on a real screen. Next-show card light with gold outline. Header with X at 1440 and 1050; at 961 the menu on two lines.
 
 # Follow-up 2 (11.12.2026)
 
