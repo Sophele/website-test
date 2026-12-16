@@ -3,6 +3,9 @@ name: Build and deploy (GitHub Pages)
 on:
   push:
     branches: [main, 'feat/**']
+  # Every pull request gets the build check, whatever its branch is called
+  # (codex/..., revert-...). Deploy stays main-only (see the deploy job).
+  pull_request:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
