@@ -291,8 +291,10 @@ exit 0
 ```
 The production go-live run failing is the expected state until the legal texts and the newsletter are filled in (both are Sophie/Sari steps).
 
+PR #12 (https://github.com/Sophele/sarischorr-site/pull/12, draft) after the push: `gh run list --branch feat/testreif` -> `completed success ... pull_request 50045360575 42s`; `gh pr checks 12` -> `build pass 38s`, `deploy skipping`. Seen live: the `pull_request` trigger, the check steps and the skipped deploy.
+
 ### Needs live sighting (summary, not seeable locally)
-- PR run: job `build` via `pull_request`, deploy skipped; a red run with a broken news file shows `CONTENT CHECK FAILED` in the Summary tab.
+- A red run with a broken news file showing `CONTENT CHECK FAILED` in the Summary tab (not done: would need a throwaway branch and PR).
 - `pages: read` enough for `gh api repos/<repo>/pages` in the build job (first main run with Pages on); dress rehearsal with `host = www.sarischorr.com` red only for the two known go-live points.
 - saritest after mirroring: noindex on every page, robots.txt without Sitemap/Disallow, `/favicon.ico` 200, link preview in iMessage/WhatsApp, `/home` stays on saritest, `/admin/` 404, bar and Meta requests in the Network tab (0 before Accept, `fbevents.js` + one `tr` per pixel after), Samply plays (also iPhone), mobile type judged on the iPhone.
 - Sunday with Sari: MailerLite plain form and fetch, confirmation mail, address in the group; CODEOWNERS + branch protection in Sari's repo; Codex trial run against AGENTS.md.
