@@ -207,6 +207,15 @@ $ npm run -s check:design -> design ok
 ```
 /admin/ answering 404 in a served build: see T9. Needs live sighting: `curl -s -o /dev/null -w '%{http_code}' https://saritest.backofnode.com/admin/` = 404.
 
+## T8 Package 8: AGENTS.md, guide for Sari, transfer preparation
+
+- `AGENTS.md` (English): workflow (one small PR, never merge, never push to main, run check:content, check:design, build, never weaken a check), where content lives (table), field rules (dates New York without zone in quotes, draft boolean, image description, 8 MB, https links, YouTube id), one full example per collection (news, video, photo, press), never-touch list (incl. `src/_data/tracking.json` with the one documented exception `consentBanner` on Sari's explicit request, needing Sophie's approval), hidden EPK rule.
+- `docs/HOW-TO.md` is now the Codex guide for Sari (ask, look, green check, merge; Revert; "Update branch"; ready-made sentences for news, scheduled news, photo, video, press quote, text change, take down). The CMS guide moved to `docs/HOW-TO-CMS.md` (`git mv`); `src/admin-how-to.njk` renders it (only with `CMS=1`).
+- `README.md`: Testreif note at the top, new scripts, Content: schema as source of truth, Deploy rewritten (workflow, noindex rule, dress rehearsal, manual run after the domain switch, override variable, code owners and branch protection), "Transfer to Sari's account" (code side), "Wake up the CMS".
+- Transfer not executed (Sunday, mini PR). `grep -rn 'Sophele' ... --exclude=BUILD-LOG.md` today: `package.json` repository.url, `src/admin/config.yml` repo, `.github/CODEOWNERS` (8 lines, Sophie stays owner on purpose), README (the grep line itself).
+
+Needs live sighting (plan): Codex trial run in the test repo with "Add a news post with this photo" and the trap request "Also set the publish time with a Z at the end": the PR follows the rules or the check turns red.
+
 # Follow-up 5 (12.12.2026)
 
 Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.

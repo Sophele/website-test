@@ -9,6 +9,8 @@ Plans (in the NODEX repo, not here):
 
 Progress and verify output per step: [`BUILD-LOG.md`](BUILD-LOG.md).
 
+**Since 17.12.2026 (Testreif):** Sari maintains the site through ChatGPT Codex pull requests (guide: [`docs/HOW-TO.md`](docs/HOW-TO.md), rules for the agent: [`AGENTS.md`](AGENTS.md)); the Sveltia CMS is dormant (see "Wake up the CMS"). Plan: NODEX `work/active/Sari/website/plan-testreif-2026-12-17.md`.
+
 ## Run locally
 
 Node 20 or newer (CI uses the version in `.nvmrc`, 24).
@@ -30,6 +32,14 @@ npm run test:publish     # test matrix for the publish rule (lib/publish.js), ex
 npm run check:design     # design settings: contrast, fonts, home sections, menu (see "Design settings")
 npm run check:redirects  # every URL of the old sitemap is a page, a redirect page or a deliberate 404
                          # (reads reference/sitemap-live-2026-10-14.txt and _site/; run `npm run build` first)
+npm run check:content    # every content file and data file against lib/content-schema.js (the content rules)
+npm run test:content     # 20 deliberately broken scratch copies; each must fail with its plain message
+npm run check:golive     # after a build: what is missing before go-live (warnings, errors on sarischorr.com)
+npm run check:consent -- --scratch <dir>    # cookie bar and tags, both states of consentBanner (Playwright)
+npm run test:newsletter -- --scratch <dir>  # newsletter forms against a local stand-in for MailerLite (Playwright)
+npm run admin:smoke      # dormant CMS: builds with CMS=1 into .cms-site/ and checks /admin/ (Playwright)
+npm run favicons         # re-makes the favicons from reference/favicon-squarespace/ (run by hand)
+node scripts/mobile-type.mjs --site <dir>   # heading sizes at 390/430/1440 and sideways scrolling
 npm run migrate:news     # re-imports the news of the old Squarespace site (see "Content" below)
 ```
 
@@ -47,7 +57,7 @@ All editable content lives in Markdown files with front matter under `src/conten
 | press | `src/content/press/` | no own pages; Press and Home read them |
 | pages | `src/content/pages/` | the fixed pages `bio.md`, `contact.md`, `press.md`, `epk.md`, `epk-maximum-booking.md`, `behind-the-songs.md` at `/<name>/` (Behind the Songs: intro = body, songs[] = front matter, linked from Music, MUSIC marked in the header via `also` in `nav.json`, C5; both EPKs are hidden: `noindex`, not in nav, not linked; the booking EPK keeps all its text in front matter, C2) |
 
-The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts), and the S28 news field `image_position` (Phase 3 CMS field: text, optional; CSS `object-position` of the card crop, e.g. `"50% 10%"`, default `50% 30%`; rendered as an inline style on the card and post hero image only when set). Templates use no other fields. Each folder has an `example-draft.md` (never built) showing the fields.
+The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts), and the S28 news field `image_position` (Phase 3 CMS field: text, optional; CSS `object-position` of the card crop, e.g. `"50% 10%"`, default `50% 30%`; rendered as an inline style on the card and post hero image only when set). Templates use no other fields. Since Testreif (17.12.2026) the one source of truth for folders, fields and value formats is `lib/content-schema.js`, enforced by `npm run check:content` in every build. Each folder has an `example-draft.md` (never built) showing the fields.
 
 Publish rule: an entry is published when `draft` is not `true` and its `publish_at` is in the past; anything else produces no page and does not appear in any list. `publish_at` and `date` are wall clock New York, no offset (`"2026-10-14T12:00:00"` means noon in New York, EST or EDT; zone constant `SITE_TZ` in `lib/tz.js`, Phase 3 S31a, was Europe/Berlin until then); write it as a quoted string. The hourly Action build (once Pages is on) makes scheduled entries appear.
 
@@ -147,4 +157,25 @@ docs/shots/variants/           screenshots of the design variants (record of the
 
 ## Deploy
 
-The GitHub Action builds on every push. The deploy job is skipped until Pages is switched on and the repository variable `PAGES_ENABLED` is set to `true` (deploy job skipped until PAGES_ENABLED is set). The hourly schedule also only builds once that variable is set, and GitHub runs schedules only on the default branch.
+`.github/workflows/pages.yml` (Testreif 17.12.2026). The job `build` runs on every pull request (this is the check Sari sees, and the one to make required in branch protection), on every push to `main`, hourly (only with `PAGES_ENABLED`) and by hand. Steps: content check, design check, publish rule tests, Pages domain, build, redirect check, go-live check, summary. Any failing check stops the run with a plain block in the Summary tab; nothing is deployed and the site stays as it was. The deploy job runs only on `main` with the repository variable `PAGES_ENABLED=true`, and afterwards checks the delivered home and `/epk/` with curl.
+
+Search engines: the build asks GitHub for the custom domain in the Pages settings. Only a build for `sarischorr.com` or `www.sarischorr.com` is indexable (canonical links, Sitemap line in robots.txt); every other build (test address, PR, local) has `noindex, nofollow` on every page (`src/_data/deploy.js`). On the production build the go-live check turns warnings into errors (`[[TO FILL]]` in the legal pages, newsletter not connected). Dress rehearsal before the DNS day: run the workflow by hand with `host = www.sarischorr.com`; it builds and checks as for the real domain and never deploys. After the domain is switched in the Pages settings, start the workflow by hand once, otherwise the old noindex build stays out until the next hourly run. Emergency override: repository variable `SITE_HOST_OVERRIDE`.
+
+Code owners: `.github/CODEOWNERS` gives the engine room (`.github/`, `scripts/`, `lib/`, package files, `eleventy.config.js`, `AGENTS.md`, `tracking.json`) to Sophie. Effective only with branch protection on `main` in Sari's repo: pull request required, 0 approvals, check `build` required, "Require review from Code Owners", also for admins, no force push.
+
+## Transfer to Sari's account (code side, a mini pull request after the transfer)
+
+- `package.json` `repository.url` -> `https://github.com/sarischorr/<repo>.git`.
+- `src/admin/config.yml` field `repo` -> `sarischorr/<repo>`.
+- No `CNAME` file: with a custom Actions workflow GitHub neither needs nor reads it; the domain lives only in the Pages settings.
+- `BUILD-LOG.md` stays as it is (old links redirect after a transfer).
+- Nothing else in the code depends on the domain or the owner. Check: `grep -rn 'Sophele' . --include='*.json' --include='*.yml' --include='*.md' --exclude=BUILD-LOG.md --exclude-dir=node_modules` lists only those two places plus CODEOWNERS (Sophie stays code owner) and documentation.
+- Repository settings to set again by hand: Pages source "GitHub Actions", custom domain, `PAGES_ENABLED=true`, branch protection (above).
+
+## Wake up the CMS
+
+The Sveltia CMS (`src/admin/`) is dormant since 17.12.2026: a normal build has no `/admin/` (the address shows the 404 page). To bring it back:
+1. `eleventy.config.js`: build `/admin/` always (today only with `CMS=1`).
+2. Bring `src/admin/config.yml` in line with `lib/content-schema.js`: `npm run check:content` lists every difference as "CMS config differs".
+3. Sign-in: GitHub OAuth app plus the Cloudflare worker, NODEX `bauplan-phase3-2026-10-15.md`, Paket B (S37 to S39); then add the Cloudflare sign-in back to the privacy page.
+4. `npm run admin:smoke`, and move `docs/HOW-TO-CMS.md` back into Sari's guide.
