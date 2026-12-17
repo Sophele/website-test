@@ -141,6 +141,19 @@ newsletter ok
 ```
 Finding from case 2: when fetch is refused by CORS, the background request has still reached the server once, so MailerLite would see the address twice (harmless with double opt-in, noted in docs/NEWSLETTER.md). Needs live sighting with Sari's real form on Sunday: whether MailerLite accepts the plain form and fetch at all, and the confirmation mail.
 
+## T5 Package 5: EPK stays unfindable, Samply player after a click
+
+- `page-epk-maximum-booking.njk`: when `album.preview_url` starts with `https://samply.app/embed/`, a card under the album block: button "Play the full album", small "Loads the player from Samply", link "Open in a new tab". No new field. Other preview links keep the plain link.
+- `site.js` section 5 `initSamply`: on click a 600 px iframe (`allow="autoplay; fullscreen"`, like live) replaces the button. CSS "Samply album player" in `site.css`.
+- Unfindable (from P1/P2): K1 forces `noindex: true` + `hidden: true` on both EPKs; sitemap excludes them (go-live guard checks it); no robots line.
+
+```
+built epk-maximum-booking/index.html: grep -c '<iframe' -> 0 ; samply.app only in data-samply and the "Open in a new tab" href (2 places)
+grep -rl 'href="/epk' <build> --include=index.html | grep -v '^<build>/epk' -> only <build>/maximum-booking/index.html (a redirect page; /epk1, /epk-uk etc. are redirect pages too)
+```
+Request probe (0 requests to samply.app before the click, iframe 600 px after): see T9, run against the served build.
+What T5 cannot do (plan): `/epk/` is guessable and the redirects `/epk1`, `/epk-uk`, `/maximum-booking` lead there; with a private repo (decision 1) the Samply link is not readable in the repo. Needs live sighting: a track plays on saritest, also on the iPhone.
+
 # Follow-up 5 (12.12.2026)
 
 Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.

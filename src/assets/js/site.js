@@ -4,6 +4,7 @@
    2. Bandsintown loader (tour table + home tour strip)
    3. Click to play YouTube (videos page, music page)
    4. Newsletter forms (Testreif P4)
+   5. Samply player on the booking EPK (Testreif P5)
    No dependencies, no build step.
    ========================================================= */
 
@@ -387,6 +388,31 @@
     });
   }
 
+  /* ============ 5. SAMPLY ============ */
+  /* The album player loads only after a click on "Play the full album";
+     before that the page sends nothing to Samply. */
+
+  function initSamply() {
+    document.addEventListener("click", function (event) {
+      var btn = event.target.closest ? event.target.closest(".samply-play") : null;
+      if (!btn) return;
+      var card = btn.closest("[data-samply]");
+      var frame = card && card.querySelector(".samply-frame");
+      var url = card && card.getAttribute("data-samply");
+      if (!frame || !url || url.indexOf("https://samply.app/embed/") !== 0) return;
+      var iframe = document.createElement("iframe");
+      iframe.src = url;
+      iframe.title = card.getAttribute("data-title") || "Album player";
+      iframe.allow = "autoplay; fullscreen";
+      iframe.setAttribute("frameborder", "0");
+      frame.innerHTML = "";
+      frame.appendChild(iframe);
+      card.classList.add("is-loaded");
+      card.removeAttribute("data-samply");
+      iframe.focus();
+    });
+  }
+
   /* ============ BOOT ============ */
 
   function boot() {
@@ -394,6 +420,7 @@
     initBandsintown();
     initVideos();
     initNewsletter();
+    initSamply();
   }
 
   if (document.readyState === "loading") {
