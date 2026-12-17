@@ -3,6 +3,7 @@
    1. Mobile nav toggle
    2. Bandsintown loader (tour table + home tour strip)
    3. Click to play YouTube (videos page, music page)
+   4. Newsletter forms (Testreif P4)
    No dependencies, no build step.
    ========================================================= */
 
@@ -334,12 +335,65 @@
     });
   }
 
+  /* ============ 4. NEWSLETTER ============ */
+  /* Connected forms (data-newsletter="connected") are sent with fetch and the
+     message is shown in place. If fetch fails (MailerLite refuses it, network)
+     the form is submitted normally; MailerLite then shows its own page or
+     /thanks/. A filled-in bot trap ends quietly with the success message. */
+
+  var NL_OK = "Thanks. Please check your inbox and confirm your email address.";
+  var NL_FAIL = "That did not work. Please try again in a moment.";
+  var NL_EMAIL = "Please enter a valid email address.";
+
+  function initNewsletter() {
+    var forms = document.querySelectorAll('form[data-newsletter="connected"]');
+    Array.prototype.forEach.call(forms, function (form) {
+      var note = form.querySelector("[data-newsletter-note]");
+      var button = form.querySelector('button[type="submit"]');
+      var email = form.querySelector('input[type="email"]');
+      var trap = form.querySelector("[data-trap]");
+      function say(text) { if (note) note.textContent = text; }
+
+      form.addEventListener("submit", function (event) {
+        if (form.getAttribute("data-native") === "1") return; /* fallback path */
+        event.preventDefault();
+        if (trap && trap.value) { say(NL_OK); form.reset(); return; }
+        if (!email || !email.value || (email.checkValidity && !email.checkValidity())) {
+          say(NL_EMAIL);
+          if (email) email.focus();
+          return;
+        }
+        if (!window.fetch || !window.FormData) { form.setAttribute("data-native", "1"); form.submit(); return; }
+        if (button) button.disabled = true;
+        say("Sending...");
+        fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (res.ok && data && data.success !== false) {
+                say(NL_OK);
+                form.reset();
+              } else {
+                say(NL_FAIL);
+              }
+            });
+          })
+          .catch(function () {
+            /* MailerLite did not allow fetch (or no network): send it the plain way. */
+            form.setAttribute("data-native", "1");
+            HTMLFormElement.prototype.submit.call(form);
+          })
+          .then(function () { if (button) button.disabled = false; });
+      });
+    });
+  }
+
   /* ============ BOOT ============ */
 
   function boot() {
     initNav();
     initBandsintown();
     initVideos();
+    initNewsletter();
   }
 
   if (document.readyState === "loading") {

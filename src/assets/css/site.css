@@ -1028,7 +1028,7 @@ p { margin: 0 0 var(--s4); }
   background: var(--ink-2);
   color: var(--white);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;  /* 16 px or more, or the iPhone zooms into the field */
 }
 
 .newsletter input::placeholder { color: var(--muted-on-ink); }
@@ -1085,9 +1085,19 @@ p { margin: 0 0 var(--s4); }
   background: var(--ink-2);
   color: var(--white);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;  /* 16 px or more, or the iPhone zooms into the field */
 }
 .footer-form input::placeholder { color: var(--muted-on-ink); }
+
+/* Newsletter forms (Testreif P4): message line under the fields, bot trap
+   off screen, Subscribe greyed out while the form is not connected. */
+form[data-newsletter] .form-note { flex-basis: 100%; }
+.footer-form .form-note { font-size: 12px; color: var(--muted-on-ink); margin: 0; }
+.form-note:empty { display: none; }
+form[data-newsletter] .btn[disabled] { opacity: .5; cursor: not-allowed; }
+.nl-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.newsletter-fallback { margin-top: var(--s4); }
+.newsletter .newsletter-fallback { margin-top: var(--s5); }
 
 .footer-bottom {
   margin-top: var(--s7);

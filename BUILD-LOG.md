@@ -112,6 +112,35 @@ ok   (b) 390 px: bar full width at the bottom, at most 110 px high: x 0, width 3
 ```
 (Tracker requests are aborted in the test, so "2" means the two script loads; the per-pixel `tr` calls cannot happen offline.) Needs live sighting on saritest: Network tab filter `facebook`: 0 before Accept, `fbevents.js` plus one `tr` call per pixel after Accept, 0 after Decline; Meta Pixel Helper shows both ids.
 
+## T4 Package 4: newsletter, prepared up to the one config spot
+
+- `src/_data/newsletter.json`: **config spot** (`connected` false, `action` empty, `email_field` "fields[email]", `hidden_fields` ml-submit/anticsrf as MailerLite usually has them, unverified for Sari's form, `fallback_url` empty), with `_readme`.
+- `src/_data/newsletterForm.js`: mode `off` / `connected` / `fallback`; **build guard**: `connected: true` without an https `action` (or without `email_field`) stops the build with a plain message; bad `fallback_url` likewise.
+- `src/_includes/newsletter-form.njk` (macro `nlForm`, used by `newsletter.njk` and `footer.njk`): real `<form method="post">`; no more `onsubmit="return false;"`; trap field without a `name` (never sent). (First build had the macro named like the data, which shadowed `newsletterForm` and gave `data-newsletter=""`; renamed.)
+- `site.js` section 4: fetch with in-place messages ("Thanks. Please check your inbox and confirm your email address." / "That did not work. Please try again in a moment." / "Please enter a valid email address."), on a refused fetch the plain form post.
+- `src/thanks.njk` -> `/thanks/` (noindex, not in the sitemap: `grep -c thanks sitemap.xml` = 0), "Thank you", "Please check your inbox and confirm your email address.", "Back to the home page".
+- CSS: both email inputs 15/14 px -> **16 px** (iPhone zoom), disabled Subscribe at half opacity, note line under the fields.
+- `lib/content-schema.js`: `newsletter.json` added. `docs/NEWSLETTER.md`: how it works, the Sunday steps with Sari.
+
+```
+$ grep -c 'onsubmit="return false' -r src | grep -v ':0'   -> (nothing)
+$ npm run -s check:content -> content ok
+build: 75 files (+ /thanks/); Home and footer: data-newsletter="off", 2x "not connected yet", 2x disabled Subscribe
+check:golive (local): warning "newsletter: not connected (src/_data/newsletter.json: connected false, action "", fallback_url "")"
+$ npm run test:newsletter -- --scratch <scratchpad>/nl     (local stand-in for MailerLite, nothing sent anywhere)
+ok   connected build: form posts to the configured action: http://127.0.0.1:8752/subscribe (connected)
+ok   1 fetch: exactly one POST: 1
+ok   1 fetch: email and hidden fields sent, trap not sent: ... name="fields[email]" test@example.com ... name="ml-submit" 1 ... name="anticsrf" true
+ok   1 fetch: success message in place
+ok   2 fetch refused: plain post follows, lands on /thanks/: 2 POSTs (multipart/form-data, application/x-www-form-urlencoded)
+ok   2 plain post body: fields%5Bemail%5D=test2%40example.com&ml-submit=1&anticsrf=true
+ok   3 no JavaScript: one plain post, lands on /thanks/: 1 POSTs
+ok   4 bot trap filled: no POST, success message: 0 POSTs
+ok   5 fallback: both forms are a 'Join the mailing list' link: 2 links
+newsletter ok
+```
+Finding from case 2: when fetch is refused by CORS, the background request has still reached the server once, so MailerLite would see the address twice (harmless with double opt-in, noted in docs/NEWSLETTER.md). Needs live sighting with Sari's real form on Sunday: whether MailerLite accepts the plain form and fetch at all, and the confirmation mail.
+
 # Follow-up 5 (12.12.2026)
 
 Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.

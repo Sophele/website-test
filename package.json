@@ -25,7 +25,8 @@
     "check:content": "node scripts/check-content.mjs",
     "test:content": "node scripts/test-content.mjs",
     "check:golive": "node scripts/check-golive.mjs",
-    "favicons": "node scripts/make-favicons.mjs"
+    "favicons": "node scripts/make-favicons.mjs",
+    "test:newsletter": "node scripts/test-newsletter.mjs"
   },
   "repository": {
     "type": "git",

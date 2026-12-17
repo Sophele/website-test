@@ -1,0 +1,22 @@
+---
+layout: layouts/base.njk
+title: Thank you
+description: Thanks for joining the mailing list.
+permalink: /thanks/
+noindex: true
+eleventyExcludeFromCollections: true
+---
+{#- Testreif P4: MailerLite's "redirect after sign-up" points here (set in
+    the form settings on Sunday: https://www.sarischorr.com/thanks/). Hidden:
+    noindex, not in the sitemap, not linked. -#}
+{% from "macros.njk" import titleRow %}
+{{ titleRow("Mailing list", title, "") }}
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose">
+      <p>Please check your inbox and confirm your email address.</p>
+      <p><a href="/">Back to the home page</a></p>
+    </div>
+  </div>
+</section>

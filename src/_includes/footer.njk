@@ -23,11 +23,8 @@
       <div>
         <p class="label">Join the mailing list</p>
         <p class="lede">Tour dates, releases and the occasional note from the road.</p>
-        <form class="footer-form" onsubmit="return false;">
-          <label class="visually-hidden" for="footer-email">Email address</label>
-          <input id="footer-email" type="email" name="email" placeholder="Your email address" required>
-          <button class="btn btn-primary" type="submit">Subscribe</button>
-        </form>
+        {%- from "newsletter-form.njk" import nlForm with context %}
+        {{ nlForm("footer", "footer-form") }}
       </div>
 
     </div>
