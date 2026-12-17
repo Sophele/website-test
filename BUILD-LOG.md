@@ -154,6 +154,43 @@ grep -rl 'href="/epk' <build> --include=index.html | grep -v '^<build>/epk' -> o
 Request probe (0 requests to samply.app before the click, iframe 600 px after): see T9, run against the served build.
 What T5 cannot do (plan): `/epk/` is guessable and the redirects `/epk1`, `/epk-uk`, `/maximum-booking` lead there; with a private repo (decision 1) the Samply link is not readable in the repo. Needs live sighting: a track plays on saritest, also on the iPhone.
 
+## T6 Package 6: mobile type sizes (decision 6: built per the table, Sophie judges on the iPhone)
+
+- One block `@media (max-width: 700px)` at the end of `site.css` (comment "Mobile type"); nothing above 700 px changes; colours, fonts, menu untouched.
+- Values: home hero title 52 -> 44, photo hero title 38 -> 32, page hero title 32 -> 28, home section title 28 -> 24, title row 28 -> 26, tour side lede 19 -> 17, next-show day 40 -> 34, album band title 30 -> 26. The home hero carries both `.hero-photo` and `.hero-home-live`, so its line sits after `.hero-photo` in the block (first try measured 32 px there; fixed).
+- New `scripts/mobile-type.mjs` measures the computed sizes at 390 / 430 / 1440 and the page width on 15 pages.
+
+Before (main + P1 to P5), `node scripts/mobile-type.mjs --site <build>`:
+```
+| / .hero-home-live h1 | 52px | 52px | 88px |
+| / .home-split-text .section-title | 28px | 28px | 44px |
+| /tour/ .hero-page h1 | 32px | 32px | 56px |
+| /tour/ .hero-page--side .lede | 19px | 19px | 22px |
+| /videos/ .hero-photo h1 | 32px | 32px | 56px |
+| /news/ .title-row h1 | 28px | 28px | 40px |
+| /bio/ .hero-photo h1 | 32px | 32px | 56px |
+| /epk-maximum-booking/ .hero-photo h1 | 32px | 32px | 56px |
+no page scrolls sideways (15 pages x 3 widths)
+```
+After:
+```
+| page, element | 390 | 430 | 1440 |
+|---|---|---|---|
+| / .hero-home-live h1 | 44px | 44px | 88px |
+| / .home-split-text .section-title | 24px | 24px | 44px |
+| /tour/ .hero-page h1 | 28px | 28px | 56px |
+| /tour/ .hero-page--side .lede | 17px | 17px | 22px |
+| /videos/ .hero-photo h1 | 28px | 28px | 56px |
+| /news/ .title-row h1 | 26px | 26px | 40px |
+| /bio/ .hero-photo h1 | 28px | 28px | 56px |
+| /epk-maximum-booking/ .hero-photo h1 | 28px | 28px | 56px |
+no page scrolls sideways (15 pages x 3 widths)
+$ npm run -s check:design -> design ok
+$ node scripts/design-shots.mjs --compare <P5 build> <P6 build> -> 30 shots, 14 differing: all 14 at 390 px, every 1440 shot "same", /music/ 390 same
+```
+Not measurable offline: `.album-band-title` is used by no template today (rule kept for safety); `.next-show-day` only appears with Bandsintown dates (requests aborted in the test, and no dates are listed right now). Note from the measurement: the videos, bio and EPK heroes are `.hero-page` too, so they follow the 28 px line, not the 32 px of `.hero-photo`.
+Side by side at 390 px (before left, after right): `docs/shots/testreif/type_{home,tour,music,videos,bio,news_sari-sells-out-london,epk-maximum-booking}_390_before-after.jpg`. Needs live sighting: Sophie on the iPhone (her judgement closes the package).
+
 # Follow-up 5 (12.12.2026)
 
 Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.

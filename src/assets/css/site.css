@@ -1737,3 +1737,17 @@ form[data-newsletter] .btn[disabled] { opacity: .5; cursor: not-allowed; }
   .site-header.open .site-nav .nav-item > a { display: block; }
   .site-header.open .site-nav .nav-sub a { padding: 8px 0; font-size: 11px; }
 }
+
+/* ---- Mobile type (Testreif P6, 17.12.2026). Sophie 16.12.: "on the phone
+   partly a bit too big". Only phone values change; above 700 px nothing
+   changes. Proposal per the plan's table, to be judged on the iPhone. ---- */
+@media (max-width: 700px) {
+  .hero-photo h1 { font-size: 32px; }                   /* was 38 */
+  .hero-page h1 { font-size: 28px; }                    /* was 32 */
+  .hero-home-live h1 { font-size: 44px; }               /* was 52; after .hero-photo (home hero has both) */
+  .album-band-title { font-size: 26px; }                /* was 30 (class unused today) */
+  .home-split-text .section-title { font-size: 24px; }  /* was 28 */
+  .title-row h1 { font-size: 26px; }                    /* was 28 */
+  .hero-page--side .lede { font-size: 17px; }           /* was 19 */
+  .next-show-day { font-size: 34px; }                   /* was 40 */
+}
