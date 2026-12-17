@@ -23,9 +23,11 @@
 {% include "footer.njk" %}
 
 <script src="/assets/js/site.js"></script>
-{%- if consent.needed %}
-{#- Consent (Phase 4): enabled tags from src/_data/tracking.json, see docs/CONSENT.md. #}
-<script type="application/json" id="consent-config">{{ { version: consent.version, tags: consent.tags } | dump | safe }}</script>
+{%- if consent.needed or consent.direct %}
+{#- Consent (Phase 4, switch Testreif): enabled tags from src/_data/tracking.json,
+    see docs/CONSENT.md. mode "ask" = cookie bar first; "direct" = consentBanner
+    is false, the tags load on every page view. #}
+<script type="application/json" id="consent-config">{{ { mode: ("ask" if consent.needed else "direct"), version: consent.version, tags: consent.tags } | dump | safe }}</script>
 <script src="/assets/js/consent.js"></script>
 {%- endif %}
 </body>

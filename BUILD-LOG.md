@@ -85,6 +85,33 @@ node scripts/design-shots.mjs --compare <main 2cfdc4e build> <this build> -> 30 
 ```
 Needs live sighting on saritest (after mirroring): `curl -s https://saritest.backofnode.com/ | grep -c noindex` = 1, robots.txt without Sitemap/Disallow, `/favicon.ico` 200, link preview of a news post in iMessage/WhatsApp, `/home` stays on saritest. Not solvable on GitHub Pages: images and other non-HTML files of the test address cannot get a noindex header (whether Pages allows custom headers: unverified, not found in the docs).
 
+## T3 Package 3: tracking, slim cookie bar, switch consentBanner, privacy (code side only)
+
+- `src/_data/tracking.json`: `google-adsense` removed; both Meta Pixels `enabled: true` (change D), notes per call 16.12.; Google Ads stays, `enabled: false`; new switch **`"consentBanner": true`** (change B), explained in `_readme` incl. the one-line GDPR warning.
+- `src/_data/consent.js`: `consent.needed` (tags on AND bar on), `consent.direct` (tags on, bar off), `consent.banner`, `consent.types`; AdSense id format removed. (First attempt exported a named helper next to the default export; Eleventy then did not see the data, the bar vanished; fixed by making the helper module-private. Found by the check: "bar in as-is/index.html: no".)
+- Slim bar (change A): `consent-banner.njk` text "We use cookies ({{ consent.services }}) for advertising, only if you accept. Privacy Policy", Accept/Decline same weight; title `Cookies` now `.visually-hidden` (dialog label kept); CSS block "Cookie bar" in `site.css`: full width, fixed bottom, 1 px gold top line, desktop one line, phone column below 760 px.
+- `src/assets/js/consent.js`: config `mode` "ask" or "direct"; "direct" loads the tags at once and stops (no bar, nothing stored); AdSense loader and cookie names `__gads`, `__gpi`, `__eoi` removed.
+- `scripts/check-consent.mjs`: three scratch variants (off / ask / direct) instead of as-is + all-on; `googlesyndication.com` removed from the tracker list; new checks: bar box at 1440 and 390, title visually hidden, (c) direct mode, privacy wording per state.
+- `src/legal/privacy.md` (change C, code only, no new legal wording beyond structure): Cloudflare section removed; AdSense section removed; advertising block rendered from `consent.types` / `consent.banner` (Meta only if a pixel is on, Google Ads only if on, whole block only if any tag is on, banner-off wording as a placeholder sentence plus `[[TO FILL]]`); "Audio previews: Samply" section added in general terms (decision 8) with `[[TO FILL]]`; Bandcamp player placeholder replaced by a privacy-link placeholder (decision 10: no player). The reviewed draft `entwurf-rechtstexte-2026-12-17.md` is NOT applied.
+- `docs/CONSENT.md` rewritten in plain English for Sari/Codex, with how to flip `consentBanner` and the warning.
+
+```
+$ grep -rci adsense src scripts docs/CONSENT.md | grep -v ':0'     -> (nothing)
+$ npm run -s check:content -> checked 85 content files ... content ok   (tracking.json now in the schema, incl. consentBanner)
+build: grep -c 'id="consent"' index.html -> 1 ; grep -c 'Cookie settings' index.html -> 1
+privacy: 'Google Ads' 0, 'Meta Pixel' 3, cloudflare 0, rendered [[TO FILL]] 17 (was 19)
+$ npm run -s check:consent -- --scratch <scratchpad>/cc   -> 33 ok lines, "consent ok", exit 0, among them:
+ok   (c) consentBanner false: tags load on the first page view, no click: 2 (connect.facebook.net, www.googletagmanager.com)
+ok   (c) privacy wording: 'load on every visit, without asking first'
+ok   (b) privacy wording with the bar: 'With your permission', Meta and Google Ads sections
+ok   (b) 1440 px: slim bar, full width, at the bottom, at most 64 px high: x 0, width 1440, height 48, bottom 900
+ok   (b) first visit, before any choice: tracker requests: 0
+ok   (b) after Accept: tracker requests: 2 (connect.facebook.net, www.googletagmanager.com)
+ok   (b) Accept then Decline: page reloads, no tracker requests after: 0
+ok   (b) 390 px: bar full width at the bottom, at most 110 px high: x 0, width 390, height 95
+```
+(Tracker requests are aborted in the test, so "2" means the two script loads; the per-pixel `tr` calls cannot happen offline.) Needs live sighting on saritest: Network tab filter `facebook`: 0 before Accept, `fbevents.js` plus one `tr` call per pixel after Accept, 0 after Decline; Meta Pixel Helper shows both ids.
+
 # Follow-up 5 (12.12.2026)
 
 Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.
