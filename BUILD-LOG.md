@@ -1,9 +1,57 @@
-NEXT: Sophie reviews PR #10 (home like live, follow-ups F to J; stacked on #9; tour hero approved by Sophie 12.12.: "So ist's gut!"); tour credit "Charlie Cooper" derived from the file name, to confirm; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: I3 (shots, BUILD-LOG Follow-up 4); this commit = J1 (tour hero long eased fade, shots, BUILD-LOG Follow-up 5)
-BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
+NEXT: Sophie reviews the Testreif PR (feat/testreif, packages 1 to 8 of plan-testreif-2026-12-17.md); then mirror to website-test and sight on saritest
+LAST COMMIT: Testreif (see the section "Testreif" below)
+BRANCH: feat/testreif (from main 2cfdc4e)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Testreif (17.12.2026)
+
+Task (coordinator, Sophie 17.12.2026): packages 1 to 8 of NODEX `work/active/Sari/website/plan-testreif-2026-12-17.md`, with Sophie's 14 decisions of plan section 9 and the changes A to D (slim consent bar, `consentBanner` switch, legal texts only on the code side, both Meta pixels on). Worktree `/private/tmp/claude-501/s/107135105193/scratchpad/wt-testreif`, branch `feat/testreif` from `origin/main` 2cfdc4e, full `npm ci` (no node_modules symlink). No merge, no deploy.
+
+**Runtime estimate (written at the start, 17.12., run started 12:21 per `date`):** 4.5 hours of agent time for packages 0 to 8 plus the running-site sighting.
+
+## T0 Baseline (main 2cfdc4e)
+
+```
+$ npm ci                      -> exit 0
+$ npm run -s build            -> exit 0, "[11ty] Copied 113 Wrote 73 files in 3.46 seconds"
+$ find _site -name '*.html' | wc -l   -> 72
+$ npm run -s check:design     -> design ok
+$ npm run -s test:publish     -> 12 ok, 0 failed
+$ npm run -s check:redirects  -> 104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+```
+Node locally v26.3.0 (`.nvmrc` says 24; CI uses 24).
+
+Content census (js-yaml JSON_SCHEMA over `src/content/`): news 42 .md, videos 20, photos 10, press 8, pages 6. Every `draft` is a boolean, every `date`/`publish_at` a string. 40 of 42 news have `image` + `image_alt`.
+
+## T1 Package 1: content check K1, CODEOWNERS, test post removed
+
+- `lib/content-schema.js`: the one source of truth (collections news, videos, photos, press; fixed pages bio, behind-the-songs, contact, press, epk, epk-maximum-booking; data files home.json, settings.json, tourPage.json, later newsletter.json and tracking.json). First version derived from `src/admin/config.yml` and the `*.11tydata.js` comments, so both agree at the start (the CMS comparison prints no hint on the current files).
+- `lib/content.js` (logic), `scripts/check-content.mjs` (`npm run check:content`, `--data <dir>` for another checkout), `scripts/test-content.mjs` (`npm run test:content`, works on a scratch copy of `src/`, the repo is never touched).
+- Dates: `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm:ss`, no zone; front matter read with js-yaml JSON_SCHEMA, so an unquoted `2020-10-01T19:05:00Z` stays text and is caught (case 17).
+- Decision 11: `src/content/news/test-scheduled-publish.md` deleted (`git rm`); the five `draft-*.md` stay.
+- `.github/CODEOWNERS`: `.github/`, `scripts/`, `lib/`, `package.json`, `package-lock.json`, `eleventy.config.js`, `AGENTS.md`, `src/_data/tracking.json` owned by `@Sophele`. Takes effect only with branch protection "Require review from Code Owners" in Sari's repo (needs live sighting there).
+
+```
+$ npm run -s check:content
+checked 85 content files: news 41, videos 20, photos 10, press 8, pages 6
+content ok
+$ npm run -s test:content -- --scratch <scratchpad>/tc   (20 cases, last line)
+20 of 20 failed as expected
+$ npm run -s build        -> Wrote 73 files (the test post was a draft, so the page count is unchanged)
+$ npm run -s check:redirects -> 104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s test:publish    -> 12 ok, 0 failed
+```
+Before the deletion the check counted 86 files (news 42), as the plan predicted. The existing content passed on the first run, no schema loosening needed.
+
+Three of the 20 error texts, verbatim (for Sophie to judge whether Sari would understand them):
+```
+news/democracy.md: publish_at is "2020-10-01T19:05:00Z". Write the New York time without a zone, for example "2020-10-01T19:05:00".
+news/democracy.md: image is set, but image_alt (the image description) is missing. Describe what the photo shows, for example "Sari Schorr on stage in London".
+pages/epk.md: this page must stay hidden from Google and lists: keep "noindex: true" and "hidden: true".
+```
+The workflow changes of plan package 1 (pull_request trigger, split concurrency, check steps) are committed with package 2, because the same file gets the domain step there. The run on the PR (`build` via `pull_request`, deploy skipped, a red run with a broken news file): needs live sighting (visible only after the push).
 
 # Follow-up 5 (12.12.2026)
 
