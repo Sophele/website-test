@@ -1,3 +1,6 @@
+# DORMANT since 2026-12-17 (Testreif P7). Sari maintains the site through ChatGPT Codex pull requests.
+# /admin/ is not built or deployed (only with CMS=1, see README "Wake up the CMS").
+# The content rules live in lib/content-schema.js; npm run check:content lists differences to this file as hints.
 # Sveltia CMS configuration for sarischorr.com (Phase 3, NODEX bauplan-phase3-2026-10-15.md section 3).
 # Field contract: src/content/**/*.11tydata.js and the current files in src/content/.
 # Dates are America/New_York wall clock without offset (lib/tz.js, lib/publish.js).
@@ -7,7 +10,7 @@
 backend:
   name: github
   repo: Sophele/sarischorr-site        # Phase 5.3: <sari>/sarischorr-site
-  branch: feat/cms                     # S40: main
+  branch: main
   # base_url: https://sveltia-cms-auth.<subdomain>.workers.dev   # S38 (Sari's Cloudflare account)
   commit_messages:
     create: 'CMS: create {{collection}} "{{slug}}"'

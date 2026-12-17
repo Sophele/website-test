@@ -13,7 +13,10 @@
 //      "There are errors in the CMS configuration"), but not widget names
 //      (custom widgets may register later), so check 2 alone misses a typo
 //      like `widget: selct` (S32 negative test).
-// Prints "smoke ok" or the problems and exits 1. Run after `npm run build`.
+// Prints "smoke ok" or the problems and exits 1.
+// Testreif P7: the CMS is dormant, /admin/ is only built with CMS=1.
+// `npm run admin:smoke` builds with CMS=1 into .cms-site/ and checks that
+// (--site <dir>); plain `node scripts/admin-smoke.mjs` still reads _site/.
 //
 // Options:
 //   --config <file>  serve this file as /admin/config.yml instead of the built
@@ -29,11 +32,12 @@ import { chromium } from "playwright";
 import yaml from "js-yaml";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = path.join(ROOT, "_site");
+let SITE = path.join(ROOT, "_site");
 const PORT = 8732;
 const { values: args } = parseArgs({
-  options: { config: { type: "string" }, shot: { type: "string" } },
+  options: { config: { type: "string" }, shot: { type: "string" }, site: { type: "string" } },
 });
+if (args.site) SITE = path.resolve(args.site);
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",

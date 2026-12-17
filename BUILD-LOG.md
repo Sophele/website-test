@@ -191,6 +191,22 @@ $ node scripts/design-shots.mjs --compare <P5 build> <P6 build> -> 30 shots, 14 
 Not measurable offline: `.album-band-title` is used by no template today (rule kept for safety); `.next-show-day` only appears with Bandsintown dates (requests aborted in the test, and no dates are listed right now). Note from the measurement: the videos, bio and EPK heroes are `.hero-page` too, so they follow the 28 px line, not the 32 px of `.hero-photo`.
 Side by side at 390 px (before left, after right): `docs/shots/testreif/type_{home,tour,music,videos,bio,news_sari-sells-out-london,epk-maximum-booking}_390_before-after.jpg`. Needs live sighting: Sophie on the iPhone (her judgement closes the package).
 
+## T7 Package 7: CMS dormant, /admin/ gives 404 (decision 7)
+
+- `eleventy.config.js`: `src/admin` is copied to `/admin/` only with `CMS=1`; otherwise `src/admin-how-to.njk` is ignored too. Normal build and deploy: no `/admin/`, GitHub Pages then serves the 404 page, no unpkg script is delivered. `src/admin/` stays complete.
+- `src/admin/config.yml`: three header lines "DORMANT since 2026-12-17 ...", `branch: main` (was `feat/cms`); `repo` unchanged until the transfer.
+- `npm run admin:smoke` now builds with `CMS=1` into `.cms-site/` (gitignored) and checks that (`--site`), so `_site/` never gets a stale `/admin/`. Hand check only, not in the workflow.
+- `lib/design.js` failure text no longer sends Sari to `/admin`; it names `src/_data/design.json` / Codex and `docs/HOW-TO-CMS.md`. `scripts/design-shots.mjs`: `/admin/how-to/` dropped from the compare list.
+
+```
+normal build: "Wrote 74 files" (75 with CMS=1); test ! -e <build>/admin && echo gone -> gone
+grep -rl unpkg <build> | wc -l -> 0
+$ npm run -s admin:smoke -> smoke ok
+$ npm run -s check:content -> content ok (no "CMS config differs" hint)
+$ npm run -s check:design -> design ok
+```
+/admin/ answering 404 in a served build: see T9. Needs live sighting: `curl -s -o /dev/null -w '%{http_code}' https://saritest.backofnode.com/admin/` = 404.
+
 # Follow-up 5 (12.12.2026)
 
 Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.

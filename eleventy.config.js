@@ -37,7 +37,13 @@ export default function (eleventyConfig) {
   // are to /admin/. Ignored as templates, otherwise Eleventy would also render
   // index.html through Nunjucks and write it a second time.
   eleventyConfig.ignores.add("src/admin/**");
-  eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
+  // Testreif P7 (17.12.2026): the CMS is DORMANT. /admin/ and /admin/how-to/
+  // are built only with CMS=1 (npm run admin:smoke does that); a normal build
+  // and the deploy have no /admin/, the address shows the 404 page, and no
+  // script from unpkg is delivered. src/admin/ stays complete in the repo.
+  // To wake it up: README, "Wake up the CMS".
+  if (process.env.CMS === "1") eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
+  else eleventyConfig.ignores.add("src/admin-how-to.njk");
   // RenderPlugin (ships with Eleventy): src/admin-how-to.njk renders
   // docs/HOW-TO.md into /admin/how-to/ with {% renderFile %}.
   eleventyConfig.addPlugin(RenderPlugin);
