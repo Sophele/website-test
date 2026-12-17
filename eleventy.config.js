@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { RenderPlugin } from "@11ty/eleventy";
 import { toInstant, formatSite, SITE_TZ } from "./lib/tz.js";
 import { imageShortcode } from "./lib/images.js";
+import { ogImage, ogSize, upscaled } from "./lib/og-image.js";
+import { writeSitemap } from "./lib/sitemap.js";
+import deploy from "./src/_data/deploy.js";
 
 // Sort key for front matter dates (site wall clock rule, lib/tz.js).
 const instant = (v) => {
@@ -12,6 +15,20 @@ const byDesc = (key) => (a, b) => instant(key(b)) - instant(key(a));
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
+  // Testreif P2: favicons at the root (made by scripts/make-favicons.mjs).
+  eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico", "src/apple-touch-icon.png": "apple-touch-icon.png" });
+
+  // Testreif P2: link preview images, 1200 x 630 (lib/og-image.js).
+  eleventyConfig.addNunjucksAsyncFilter("ogImage", function (src, cb) {
+    const outRoot = this?.eleventy?.directories?.output || "_site/";
+    ogImage(String(src), outRoot).then((u) => cb(null, u), cb);
+  });
+  eleventyConfig.addFilter("ogSize", ogSize);
+  // Testreif P2: sitemap.xml from the built HTML (lib/sitemap.js).
+  eleventyConfig.on("eleventy.after", async ({ directories }) => {
+    const n = await writeSitemap(directories.output, deploy().origin);
+    console.log(`[sitemap] ${n} pages; preview images below 1200 x 630 (small source, not enlarged): ${upscaled.size ? [...upscaled].join(", ") : "none"}`);
+  });
   // Font provenance (Design settings, D5): copied as a plain file next to the
   // fonts and licences, not rendered as a page.
   eleventyConfig.ignores.add("src/assets/fonts/SOURCES.md");

@@ -53,6 +53,38 @@ pages/epk.md: this page must stay hidden from Google and lists: keep "noindex: t
 ```
 The workflow changes of plan package 1 (pull_request trigger, split concurrency, check steps) are committed with package 2, because the same file gets the domain step there. The run on the PR (`build` via `pull_request`, deploy skipped, a red run with a broken news file): needs live sighting (visible only after the push).
 
+## T2 Package 2: domain, noindex, SEO, favicons, go-live guard, workflow
+
+- `src/_data/deploy.js`: `SITE_HOST` -> `deploy.host`, `deploy.origin`, `deploy.indexable` (true only for `sarischorr.com` and `www.sarischorr.com`).
+- `src/_includes/head-meta.njk` (included by `base.njk`, replaces the old robots line): noindex on every page of a non-production build; pages with their own `noindex: true` carry `data-page-noindex` (EPKs, `/admin/how-to/`); canonical only on indexable production pages; Open Graph + Twitter card; favicons.
+- `lib/og-image.js` (filters `ogImage`, `ogSize`): preview image `og_image` > `image` > `hero_image` > home hero, cut to 1.91:1 with sharp's "attention" crop. **Deviation from the plan:** sources smaller than 1200 x 630 are NOT enlarged (an enlarged 273 px photo looks bad in a preview); the preview is then as big as the source allows and `og:image:width/height` state the real size. 18 sources are affected; the build prints them after `[sitemap]`.
+- `lib/sitemap.js` (Eleventy `eleventy.after`): `sitemap.xml` from the built HTML: every `index.html` except redirects (meta refresh), pages with their own noindex, `/thanks/`, `/admin/`.
+- `src/robots.njk`: `User-agent: *`, `Allow: /`, never `Disallow`; `Sitemap:` only on the production build.
+- `src/redirects.njk`: target relative (`url=/`), external targets absolute; canonical only on production builds.
+- Favicons (decision 5): `scripts/make-favicons.mjs` (`npm run favicons`, run by hand, outputs committed) from Sari's two Squarespace favicons (downloaded 17.12. from the live `<link rel="icon">`, 288 x 288 WebP, kept in `reference/favicon-squarespace/`): `src/favicon.ico` (16/32/48, black S), `favicon-light-32.png` (black S) and `favicon-dark-32.png` (gold S) by `prefers-color-scheme`, `icon-192/512.png`, `src/apple-touch-icon.png` 180 px = white logo on ink #0f1519.
+- `scripts/check-golive.mjs` (`npm run check:golive`): warnings on non-production builds, errors on production; EPK points always errors.
+- `.github/workflows/pages.yml` (plan packages 1 and 2): `push` only `main`, new `pull_request`, `workflow_dispatch` with input `host` (dress rehearsal, never deploys); build concurrency `pages-build-<ref>` (cancel older), deploy `pages-deploy` (no cancel); steps Content check, Design check, Publish rule tests, Pages domain (`gh api repos/<repo>/pages --jq .cname` with `pages: read`; on main with Pages on and no readable domain: "Could not read the Pages domain. Nothing was deployed."), Build with `SITE_HOST`, Redirect check, Go-live check, Build summary; the deploy job checks the delivered home and `/epk/` with curl. Whether `pages: read` is enough for the API call: needs live sighting (first main run in a repo with Pages on).
+
+Verified (fresh output folders in the scratchpad; `_site/` is not used for counts because it is never cleaned):
+```
+local build (no SITE_HOST): index.html pages without a noindex robots meta: 0 (of 72 html files); canonical on /: 0
+robots.txt (local): "User-agent: *" / "Allow: /"   (no Sitemap, no Disallow)
+SITE_HOST=www.sarischorr.com:
+  grep -l noindex index, music, tour, news -> (nothing)
+  epk/index.html: 1, epk-maximum-booking/index.html: 1
+  grep -c epk sitemap.xml -> 0; grep -ci disallow robots.txt -> 0; Sitemap line -> 1
+  <link rel="canonical" href="https://www.sarischorr.com/music/">
+  <loc> 48 = 70 index.html - 19 redirect pages - 3 own-noindex pages (epk, epk-maximum-booking, admin/how-to); plus 404.html and admin/index.html = 72 html
+  check:golive -> GO-LIVE CHECK FAILED: privacy 19 [[TO FILL]], newsletter.json missing (expected at this point)
+SITE_HOST=saritest.backofnode.com: canonical on / -> 0
+  home/index.html url=/ ; maximum-booking url=/epk-maximum-booking/ ; shop url=https://sarischorr.bandcamp.com/merch
+  og images: 44 files; 26 at 1200x630, the rest smaller (640x336 ... 980x515)
+  check:redirects on that build -> 104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+local check:golive -> 2 warnings (privacy 19 [[TO FILL]], newsletter.json missing), "golive ok"
+node scripts/design-shots.mjs --compare <main 2cfdc4e build> <this build> -> 30 shots, 0 differing
+```
+Needs live sighting on saritest (after mirroring): `curl -s https://saritest.backofnode.com/ | grep -c noindex` = 1, robots.txt without Sitemap/Disallow, `/favicon.ico` 200, link preview of a news post in iMessage/WhatsApp, `/home` stays on saritest. Not solvable on GitHub Pages: images and other non-HTML files of the test address cannot get a noindex header (whether Pages allows custom headers: unverified, not found in the docs).
+
 # Follow-up 5 (12.12.2026)
 
 Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.
