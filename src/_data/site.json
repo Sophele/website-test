@@ -6,7 +6,8 @@
     { "label": "YouTube", "url": "https://www.youtube.com/sarischorr" },
     { "label": "Facebook", "url": "https://www.facebook.com/sarischorrmusic" },
     { "label": "Instagram", "url": "https://www.instagram.com/sarischorr" },
-    { "label": "Spotify", "url": "https://open.spotify.com/artist/65EcwCjlQu3XbQEbSqYBGl" }
+    { "label": "Spotify", "url": "https://open.spotify.com/artist/65EcwCjlQu3XbQEbSqYBGl" },
+    { "label": "X", "url": "https://twitter.com/sarischorr" }
   ],
   "stores": [
     { "label": "Store: Mascot Label Group", "url": "https://www.mascotlabelgroup.com/collections/sari-schorr" },

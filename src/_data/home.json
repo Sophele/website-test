@@ -1,0 +1,100 @@
+{
+  "sections": [
+    {
+      "key": "video",
+      "name": "Featured video",
+      "visible": true
+    },
+    {
+      "key": "tour",
+      "name": "Tour dates",
+      "visible": true
+    },
+    {
+      "key": "press",
+      "name": "Latest press",
+      "visible": true
+    },
+    {
+      "key": "album",
+      "name": "New album",
+      "visible": true
+    },
+    {
+      "key": "claim",
+      "name": "Closing line",
+      "visible": true
+    },
+    {
+      "key": "newsletter",
+      "name": "Mailing list",
+      "visible": true
+    },
+    {
+      "key": "news",
+      "name": "Latest news",
+      "visible": false
+    }
+  ],
+  "hero": {
+    "image": "/assets/img/home-hero-portrait.jpg",
+    "image_alt": "Sari Schorr, portrait. Photo: Rob Blackham",
+    "label": "The new album is here",
+    "title": "Running Wild",
+    "release": "Out now in Europe and the USA",
+    "text": "A bold new chapter from Sari Schorr: songs of desire, resilience, freedom and transformation, rooted in classic rock with soul, blues and cinematic depth.",
+    "buttons": [
+      {
+        "label": "Stream the album",
+        "url": "https://lnk.to/sarischorr"
+      },
+      {
+        "label": "Buy now",
+        "url": "https://www.mascotlabelgroup.com/collections/sari-schorr"
+      },
+      {
+        "label": "Explore the album",
+        "url": "/music/"
+      }
+    ]
+  },
+  "tour": {
+    "label": "Live",
+    "title": "On tour again in 2027",
+    "text": "More dates coming soon."
+  },
+  "video": {
+    "text": "The electrifying new single from Running Wild, a seductive ride through desire, freedom and the thrill of chasing what you want. Watch the official video featuring Harley-Davidson footage, kinetic projections and the band in rehearsal.",
+    "button": "Watch now"
+  },
+  "album": {
+    "label": "New album",
+    "title": "Running Wild",
+    "meta": "Out now in Europe and the USA",
+    "text": "Running Wild is Sari Schorr at her most fearless and fully realized. Blending classic rock, soul and cinematic storytelling, the album explores desire, resilience, freedom and transformation with raw emotion and a bold, timeless sound.",
+    "buy_url": "https://www.mascotlabelgroup.com/collections/sari-schorr",
+    "stream_url": "https://lnk.to/sarischorr",
+    "platforms": [
+      {
+        "label": "Spotify",
+        "url": "https://lnk.to/sarischorr"
+      },
+      {
+        "label": "Apple Music",
+        "url": "https://lnk.to/sarischorr"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://lnk.to/sarischorr"
+      },
+      {
+        "label": "Amazon Music",
+        "url": "https://lnk.to/sarischorr"
+      }
+    ]
+  },
+  "claim": {
+    "title": "Music. Freedom. Connection.",
+    "text": "Explore the new album, watch the latest videos and join Sari on the road throughout Europe."
+  }
+}

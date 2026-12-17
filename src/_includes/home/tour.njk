@@ -1,0 +1,26 @@
+{#- Home page section "tour" (src/_data/home.json, Design settings D6; texts
+    from home.json "tour" since the follow-up of 11.12.2026). Rows
+    from Bandsintown (site.js, #tourStrip). With no upcoming show site.js writes
+    "More dates coming soon." into the list; on Home that line is hidden (CSS
+    .home-tour .tour-empty), the subline under the heading says it already. -#}
+{%- set t = home.tour or {} -%}
+<section class="band band-tight home-tour">
+  <div class="wrap">
+    <div class="section-head">
+      {%- if t.label %}
+      <p class="label">{{ t.label }}</p>
+      {%- endif %}
+      <h2 class="section-title">{{ t.title }}</h2>
+      <div class="rule"></div>
+      {%- if t.text %}
+      <p class="lede">{{ t.text }}</p>
+      {%- endif %}
+    </div>
+    <div class="tour-strip-list" id="tourStrip">
+      <div class="tour-loading">Loading tour dates&hellip;</div>
+    </div>
+    <div class="btn-row mt-5">
+      <a class="btn btn-outline" href="/tour/">All tour dates</a>
+    </div>
+  </div>
+</section>

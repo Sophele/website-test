@@ -16,10 +16,14 @@ backend:
     uploadMedia: 'CMS: upload {{path}}'
     deleteMedia: 'CMS: delete {{path}}'
 
+app_title: Sari Schorr                 # sign-in screen and browser tab (Design settings, D8)
 site_url: https://www.sarischorr.com
 display_url: https://www.sarischorr.com
 logo:
-  src: /assets/img/logo-black.png
+  # White logo on an ink plate (#0f1519): readable in Sveltia's light AND dark theme,
+  # on the sign-in screen, in the app bar and as the tab icon. Sveltia 0.273.1 has no
+  # light/dark variant for the logo (only src and show_in_header). BUILD-LOG "CMS logo".
+  src: /assets/img/logo-cms.png
 
 media_folder: /src/assets/img/uploads
 public_folder: /assets/img/uploads
@@ -252,6 +256,15 @@ collections:
               - { name: title, label: Song title, widget: string }
               - { name: text, label: Story, widget: text }
 
+      - name: tour
+        label: Tour
+        file: src/_data/tourPage.json
+        fields:
+          - { name: label, label: Small heading, widget: string, required: false }
+          - { name: title, label: Title, widget: string, hint: 'Big heading at the top of the tour page. The menu item stays "Tour".' }
+          - { name: line, label: Line under the title, widget: text, required: false,
+              hint: 'For example "On tour again in 2027. More dates coming soon." Shown also when Bandsintown lists no show. The dates themselves come from Bandsintown.' }
+
       - name: contact
         label: Contact
         file: src/content/pages/contact.md
@@ -443,3 +456,213 @@ collections:
               - { name: url, label: Website, widget: string,
                   pattern: ['^https?://', 'Must start with http:// or https://'] }
               - { name: url_label, label: Website link text, widget: string }
+
+  # Design settings (D8, NODEX bauplan-design-settings-2026-12-09.md section 1.3).
+  # Three data files, each checked in the build and by npm run check:design
+  # (lib/design.js): a setting that fails stops the deploy, the site stays on
+  # the last good version. The menu list writes nav.json as a plain list (root).
+  - divider: true
+
+  - name: design
+    label: Design settings
+    icon: palette
+    description: 'Colours, fonts, the home page sections and the menu. Every change is checked before it goes live. Help: [How to update the site](/admin/how-to/).'
+    editor: { preview: false }
+    files:
+      - name: look
+        label: Colours and fonts
+        file: src/_data/design.json
+        fields:
+          - name: colors
+            label: Colours
+            widget: object
+            fields:
+              - { name: background, label: Background, widget: color, allowInput: true, enableAlpha: false, default: '#f6f1e7',
+                  hint: 'Page background. Keep it light, or go fully dark; the logo in the header switches to white on a dark background.' }
+              - { name: surface, label: Cards, widget: color, allowInput: true, enableAlpha: false, default: '#fbf8f2',
+                  hint: 'Background of cards (news, press, contacts). Usually a touch lighter than the page background.' }
+              - { name: text, label: Text, widget: color, allowInput: true, enableAlpha: false, default: '#1a1d20',
+                  hint: 'Headings and body text. Must stand out clearly from Background and Cards.' }
+              - { name: muted, label: Secondary text, widget: color, allowInput: true, enableAlpha: false, default: '#696e73',
+                  hint: 'Dates, captions, small print. Lighter than Text, but still readable.' }
+              - { name: accent, label: Accent, widget: color, allowInput: true, enableAlpha: false, default: '#c19a4f',
+                  hint: 'Buttons, lines and small labels. Works best as a medium tone (gold, copper, rust), not very dark and not very pale.' }
+              - { name: dark, label: Dark sections and footer, widget: color, allowInput: true, enableAlpha: false, default: '#0f1519',
+                  hint: 'Footer, video band, newsletter band and the shade over the big photos. Must stay dark: the white logo sits on it.' }
+          - { name: readable_accent, label: Readable accent text, widget: boolean, default: false,
+              hint: 'On: small accent-coloured text on light backgrounds (labels, dates, links) is darkened automatically so it is easy to read. Buttons and lines keep the accent colour.' }
+          - name: font_pair
+            label: Fonts
+            widget: select
+            default: classic
+            options:
+              - { label: 'Classic: Libre Baskerville + Inter', value: classic }
+              - { label: 'Vintage: Fraunces + Inter', value: vintage }
+              - { label: 'Poster: Barlow Condensed + Barlow', value: poster }
+              - { label: 'Editorial: Playfair Display + Source Sans 3', value: editorial }
+              - { label: 'Slab: Zilla Slab + Work Sans', value: slab }
+            hint: 'Heading font + text font. Only these pairs are available; they are stored on the site itself.'
+
+      - name: home
+        label: Home page sections
+        file: src/_data/home.json
+        fields:
+          - name: sections
+            label: Sections
+            label_singular: Section
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_duplicate: false
+            allow_reorder: true
+            collapsed: true
+            summary: '{{fields.name}}'
+            hint: 'Drag to change the order. Switch a section off to hide it. The big photo at the top and the footer always stay. If Mailing list is off, the old address /newsletter leads to the top of the home page; the sign-up field in the footer stays.'
+            fields:
+              - { name: key, widget: hidden }
+              - { name: name, label: Section, widget: string, readonly: true }
+              - { name: visible, label: Show on the home page, widget: boolean, default: true }
+          - name: hero
+            label: 'Big photo at the top: photo, texts and buttons'
+            widget: object
+            collapsed: true
+            fields:
+              - { name: image, label: Photo, widget: image,
+                  hint: 'A new photo gets a default crop. Ask Sophie to set the focal point.' }
+              - { name: image_alt, label: Photo description, widget: string,
+                  hint: 'What the photo shows, for screen readers and Google. Add the photographer when known, for example "Photo: Jane Doe".' }
+              - { name: label, label: Small heading, widget: string, required: false }
+              - { name: title, label: Title, widget: string }
+              - { name: release, label: Release line, widget: string, required: false, hint: 'Shown in capital letters.' }
+              - { name: text, label: Text, widget: text, required: false }
+              - name: buttons
+                label: Buttons
+                label_singular: Button
+                widget: list
+                max: 3
+                collapsed: true
+                summary: '{{fields.label}}'
+                hint: 'Up to three. The first button is filled, the others are outlined. Drag to change the order.'
+                fields:
+                  - { name: label, label: Button text, widget: string }
+                  - { name: url, label: Link, widget: string,
+                      pattern: ['^(https://|/)', 'A page of this site, for example /music/, or a link starting with https://'],
+                      hint: 'A page of this site (for example /music/) or a link to another website (https://...), which opens in a new tab.' }
+          - name: tour
+            label: 'Section "Tour dates": texts'
+            widget: object
+            collapsed: true
+            hint: 'The dates themselves come from Bandsintown.'
+            fields:
+              - { name: label, label: Small heading, widget: string, required: false }
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text, required: false, hint: 'Shown under the title, also when no dates are listed.' }
+          - name: video
+            label: 'Section "Featured video": texts'
+            widget: object
+            collapsed: true
+            hint: 'The video itself is the newest video marked Featured (Videos).'
+            fields:
+              - { name: text, label: Text, widget: text, required: false, hint: 'Shown next to the video.' }
+              - { name: button, label: Button text, widget: string, default: Watch now, hint: 'The button opens the video on YouTube.' }
+          - name: album
+            label: 'Section "New album": texts and links'
+            widget: object
+            collapsed: true
+            fields:
+              - { name: label, label: Small heading, widget: string, required: false }
+              - { name: title, label: Title, widget: string }
+              - { name: meta, label: Release line, widget: string, required: false, hint: 'For example "Out now in Europe and the USA". Shown in capital letters.' }
+              - { name: text, label: Text, widget: text, required: false }
+              - { name: buy_url, label: Link of "Buy now", widget: string, required: false,
+                  pattern: ['^https://', 'Must start with https://'], hint: 'Empty: no Buy now button.' }
+              - { name: stream_url, label: Link of "Stream now", widget: string, required: false,
+                  pattern: ['^https://', 'Must start with https://'], hint: 'Empty: no Stream now button.' }
+              - name: platforms
+                label: Streaming links
+                label_singular: Streaming link
+                widget: list
+                collapsed: true
+                summary: '{{fields.label}}'
+                fields:
+                  - { name: label, label: Name, widget: string, hint: 'For example Spotify.' }
+                  - { name: url, label: Link, widget: string, pattern: ['^https://', 'Must start with https://'] }
+          - name: claim
+            label: 'Section "Closing line": texts'
+            widget: object
+            collapsed: true
+            hint: 'Short line near the end of the home page, with the buttons Tour dates and Watch videos.'
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text, required: false }
+
+      - name: menu
+        label: Menu
+        file: src/_data/nav.json
+        fields:
+          - name: items
+            label: Menu items
+            label_singular: Menu item
+            widget: list
+            root: true
+            allow_duplicate: false
+            min: 1
+            max: 9
+            collapsed: true
+            summary: '{{fields.label}}'
+            hint: 'Drag to change the order. At least one item must be visible. Keep labels short: today the 8 labels have 41 letters, which is the most that fits on one line; to add an item, shorten others (9 items: 38 letters in total). On screens narrower than 1043 px the menu is behind the menu button.'
+            fields:
+              - { name: label, label: Label, widget: string,
+                  pattern: ['^\S.{0,15}$', 'One to 16 characters'],
+                  hint: 'Shown in capital letters.' }
+              - name: url
+                label: Page
+                widget: select
+                required: false
+                options:
+                  - { label: Home, value: / }
+                  - { label: Music, value: /music/ }
+                  - { label: Tour, value: /tour/ }
+                  - { label: Videos, value: /videos/ }
+                  - { label: Photos, value: /photos/ }
+                  - { label: Press, value: /press/ }
+                  - { label: News, value: /news/ }
+                  - { label: Contact, value: /contact/ }
+                  - { label: Bio, value: /bio/ }
+                  - { label: Behind the Songs, value: /behind-the-songs/ }
+                hint: 'Choose a page of this site. For a link to another website leave this empty and fill in "External link".'
+              - { name: external_url, label: External link, widget: string, required: false,
+                  pattern: ['^https://', 'Must start with https://'],
+                  hint: 'Only for a link to another website, for example the Bandcamp shop. Opens in a new tab.' }
+              - { name: visible, label: Show in the menu, widget: boolean, default: true }
+              - { name: also, widget: hidden }
+              - name: children
+                label: Submenu
+                label_singular: Submenu entry
+                widget: list
+                required: false
+                max: 6
+                collapsed: true
+                summary: '{{fields.label}}'
+                hint: 'Optional. Entries listed under this item: on a computer they open when you point at the item, on a phone they are listed below it. One level only. The item itself still opens its own page.'
+                fields:
+                  - { name: label, label: Label, widget: string,
+                      pattern: ['^\S.{0,23}$', 'One to 24 characters'] }
+                  - name: url
+                    label: Page
+                    widget: select
+                    required: false
+                    options:
+                      - { label: Home, value: / }
+                      - { label: Music, value: /music/ }
+                      - { label: Tour, value: /tour/ }
+                      - { label: Videos, value: /videos/ }
+                      - { label: Photos, value: /photos/ }
+                      - { label: Press, value: /press/ }
+                      - { label: News, value: /news/ }
+                      - { label: Contact, value: /contact/ }
+                      - { label: Bio, value: /bio/ }
+                      - { label: Behind the Songs, value: /behind-the-songs/ }
+                    hint: 'Choose a page of this site, or leave empty and fill in "External link".'
+                  - { name: external_url, label: External link, widget: string, required: false,
+                      pattern: ['^https://', 'Must start with https://'] }

@@ -1,9 +1,1422 @@
-NEXT: S37 (Paket B: accounts with Sari, see bauplan section 2); open: sighting 7 (Sophie, blocks only S40)
-LAST COMMIT: cbe8552 (S36 follow-up, tee); this commit = S36 part 3 (imageHtml fix, test post to draft, log)
-BRANCH: feat/cms
+NEXT: Sophie reviews PR #10 (home like live, follow-ups F to J; stacked on #9; tour hero approved by Sophie 12.12.: "So ist's gut!"); tour credit "Charlie Cooper" derived from the file name, to confirm; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
+LAST COMMIT: I3 (shots, BUILD-LOG Follow-up 4); this commit = J1 (tour hero long eased fade, shots, BUILD-LOG Follow-up 5)
+BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
-DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
+DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Follow-up 5 (12.12.2026)
+
+Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.
+
+## J1 Tour hero: long eased fade (CSS only)
+
+- `site.css`, desktop (`min-width: 901px`): hero `height: min(560px, 60vw)`; the photo `left: 36vw; width: 90vw; height: 60vw; top: calc((min(560px, 60vw) - 60vw) * .3)` (shows head to hips; the hero is the ink "panel" left of it). Overlay `.hero-page--side::after`: solid ink up to 36vw, then 11 stops of a cubic ease-in-out from 1 to 0 over 24.3vw: 1.000, 0.996, 0.968, 0.892, 0.744, 0.500, 0.256, 0.108, 0.032, 0.004, 0 at 36vw + 0, 2.43, ... 24.30vw. That is 518 to 868 px at 1440 (350 px) and 378 to 633 px at 1050 (255 px). The photo's own left edge (36vw) lies exactly where the overlay is still fully opaque.
+- HTML unchanged (only `assets/css/site.css` differs from the Follow-up 4 build); mobile (up to 900 px) unchanged: `780 tour: photo box x 0 w 780 h 520`, `390 tour: photo box x 0 w 390 h 260`, as before.
+
+```
+$ node scripts/tour-legal-shots.mjs
+1440 tour: photo box x 518 w 1296 h 864; text x 154-514; 5 rows
+1050 tour: photo box x 378 w 945 h 630; text x 24-339; 5 rows
+```
+
+Step check on the shots (mean grey per pixel column over the full hero height, greyscale of `tour-hero_<w>.jpg`):
+
+```
+1440: fade zone x 480-870: grey 20.0 to 145.1; largest neighbour step 6.14 at x 822; at the photo edge (x 518): 20.00, 20.00, 20.00, 20.00
+1050: fade zone x 340-634: grey 20.0 to 140.3; largest neighbour step 6.05 at x 600; at the photo edge (x 378): 20.00, 20.00, 20.00, 20.00
+```
+
+At the photo edge the columns do not change at all (no line). The largest steps in the fade zone (x 822 and 600) are Sari's left hand and arm in the photo, not the overlay. Zoomed crops (2x) of the transition: `docs/shots/tour-legal/tour-fade-zoom_1440.jpg`, `tour-fade-zoom_1050.jpg`: smooth, no vertical line; the left hand is visible but dark, forearm half dark, blouse, hair and head bright.
+
+Text block (154 to 514 px at 1440, 24 to 339 px at 1050) on solid ink.
+
+## J1 Verify
+
+```
+$ diff -rq <scratch>/hl/i1 <scratch>/hl/j1        (i1 = state after Follow-up 4)
+Files i1/assets/css/site.css and j1/assets/css/site.css differ
+$ npm run -s check:design | tail -1
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/j1 | tail -1
+design ok
+$ npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/j1 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent7 | tail -1
+consent ok
+```
+
+Shots updated in `docs/shots/tour-legal/`: `tour-hero_{1440,1050,780,390}.jpg`, `fold_tour_1440.jpg`, `compare_tour_1440.jpg`, `tour_<w>.jpg`, `tour-empty_*.jpg`, new `tour-fade-zoom_{1440,1050}.jpg`.
+
+# Follow-up 4 (12.12.2026)
+
+Task (coordinator, Sophie 12.12.2026): header and next-show card approved. Tour hero transition not approved (the blurred extension reads as smeared): original photo again, transition as a dark overlay on the photo, long and smooth, no hard edge, no blur; Sari right of the text, left hand may sit in the faint end, body and head undarkened; mobile unchanged. Addition: hamburger menu up to 1042 px, one-line menu from 1043 px, menu rule consistent with it.
+
+## I1 Tour hero: original photo, overlay
+
+- Removed: `scripts/make-tour-hero-wide.mjs` and `src/assets/img/tour-hero-alford-cooper-wide.jpg` (deleted, not kept: nothing uses them; the Follow-up 3 entry describes them). `src/tour.njk` and `heroFocus.json` back to `tour-hero-alford-cooper.jpg` (desktop `0% 30%`, mobile `30% 40%`, zoom 1).
+- CSS: hero at least 560 px high, photo box from 40 % of the width, text block at most min(360 px, 30vw). Overlay on the photo box (`.hero-photo-media::after`), ink at 95 % at the photo's left edge, 72 % at 16 px, 50 % at 34 px, 30 % at 60 px, 14 % at 100 px, 4 % at 140 px, 0 at 170 px. No blur, no mask.
+- Measured (`node scripts/tour-legal-shots.mjs`): `1440 tour: photo box x 576 w 864 h 560; text x 154-514`, `1050 tour: photo box x 420 w 630 h 560; text x 24-339`. At both widths the photo is shown 864 / 840 px wide, so its left hand (about 3.4 % of the photo width, see Follow-up 3) is at about 29 px into the box: under the overlay at about 55 %. Her blouse starts at about 18 % (about 155 px, overlay about 2 %); head and body are clear of it.
+- Limit, said plainly: the photo has only about 85 of 2500 px left of her hand. A fade that starts almost opaque at the photo's edge (no visible edge) and ends before the hand would be under 30 px long, which is the short, hard cut Sophie rejected in Follow-up 2. A longer fade therefore runs over the hand. The values above are the compromise: edge nearly invisible, fade 170 px, hand visible but about half dark. Making the hand fully clear needs either a shorter fade or a photo with more room on the left.
+- Mobile (up to 900 px) unchanged: 3:2 photo on top, text below.
+
+## I2 Hamburger menu up to 1042 px, menu rule at 1043 px
+
+- `site.css`: the two nav breakpoints `max-width: 960px` become `max-width: 1042px` (hamburger menu and the mobile submenu list). The home hero breakpoint at 960 px is not the menu and stays. `site.js` comment, `scripts/design-shots.mjs` (menu-open shots up to 1042 px).
+- Measured (`node scripts/menu-sub-shots.mjs --scan --budget`; the scan forces the full row visible, since the hamburger now covers up to 1042 px):
+
+```
+1043: menu row one line (nav 609 x 30 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+1050: menu row one line (nav 609 x 30 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+1440 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X
+1043 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X
+1042 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X      (hamburger)
+961 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X       (hamburger)
+scan: menu row one line from 1043 px viewport width up (row 609 px wide at 1400)
+budget 1043: 6 items 45, 7 items 43, 8 items 41, 9 items 38
+budget 1050: 6 items 46, 7 items 43, 8 items 41, 9 items 39
+submenu hover and keyboard checks, mobile list: as in Follow-up 2, all unchanged
+```
+
+- `lib/design.js` `menuMaxChars`: `floor((179 - 7 x items) / 3)`, which gives exactly the 1043 px values (45, 43, 41, 38); was `(180 - 7 x items) / 3` at 1050 px. `limits: 6 items 45, 7 items 43, 8 items 41, 9 items 38`. One letter more today (TOUR to TOURS): `menu: the 8 visible labels have 42 letters together; with 8 items at most 41 fit on one line. Shorten a label or hide an item`.
+- CMS hint and how-to: 9 items 38 letters; "On screens narrower than 1043 px the menu is behind the menu button".
+
+## I3 Verify
+
+```
+$ diff -rq <scratch>/hl/h1 <scratch>/hl/i1        (h1 = state after Follow-up 3)
+admin/config.yml, admin/how-to/index.html, assets/css/site.css, assets/js/site.js, tour/index.html differ; wide image and its WebP gone, original tour WebP back
+$ npm run -s check:design | tail -1
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/i1 | tail -1
+design ok
+$ npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/i1 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent6 | tail -1
+consent ok
+```
+
+Shots in `docs/shots/tour-legal/`: `tour-hero_{1440,1050,780,390}.jpg`, `fold_tour_1440.jpg`, `compare_tour_1440.jpg`, `tour_<w>.jpg`, `header_{1440,1043,1042,961,390}.jpg` (`header_1050.jpg` of Follow-up 3 removed), `menu-open_{1440,1050,390}.jpg`, `menu-open-keyboard_1440.jpg`.
+
+Seen: tour hero at 1440 and 1050: no blur, the ink panel runs into the photo through the overlay, edge only faint; Sari's body and head bright, left hand visible against the trees but darker. Header: 1042 px hamburger button only, 1043 px full row on one line with X.
+
+# Follow-up 3 (12.12.2026)
+
+Task (coordinator, Sophie 12.12.2026): 1) tour hero: Sari further right, long soft transition, arms undimmed at 1440 and 1050; 2) next-show card light with a gold outline; 3) header: larger logo and menu text, keep the 1050 px one-line rule or report the new width, more room after the MUSIC arrow; 4) X icon; 5) home hero credit Rob Blackham; 6) imprint without "Photo credits", titles English only; 7) Music: "Out now in Europe and the USA". Same branch, PR #10.
+
+## H1 Tour hero and next-show card
+
+- The photo has almost no room left of Sari's left hand (about 85 of 2500 px), so any long fade over the photo would darken her arm. New `scripts/make-tour-hero-wide.mjs` makes `src/assets/img/tour-hero-alford-cooper-wide.jpg` (4000 x 1667): the leftmost 70 px columns (trees and crowd, already out of focus) stretched to 1500 px, blurred (70), darkened towards the left (black 55 % to 0), the untouched photo to the right, and a blurred band over the seam (420 px left, fading out 70 px into the photo, before her hand). Sari is not changed. Script output:
+  `src/assets/img/tour-hero-alford-cooper-wide.jpg: 4000 x 1667; Sari's left hand at about 39.6 % of the width, right hand at 80.0 %`
+- First version (blur 30, seam band 200 px) showed horizontal streaks and a visible seam in the shot; blur raised to 70, band to 420 px.
+- CSS (desktop over 900 px): hero 39vw high (max 640 px); the image at its own ratio, full height, right-aligned; a mask in image coordinates fades it into the ink from 22 % to 37 % of its width (hand at 39.6 %). Text block at most min(360 px, 30vw). Mobile: the 3:2 frame anchored right (focus-m `100% 40%`) shows exactly the original photo, as before. The original file stays (source of the script).
+- Measured (`node scripts/tour-legal-shots.mjs`): `1440 tour: photo box x 93 w 1347 h 562; text x 154-514`, `1050 tour: photo box x 68 w 982 h 410; text x 24-339`. Hand at about 93 + 0.396 x 1347 = 626 px (1440) and 68 + 0.396 x 982 = 457 px (1050), right of the text and of the fade (opaque from 591 and 431 px).
+- Next-show card (only /tour/ has it): background Cards (`--paper-2`), 2 px border in the accent colour, text in Text and Secondary text, big day number in Text (the accent on Cards is 2.48:1, too weak for a number), Tickets button unchanged (gold, dark text); the "Info" variant gets dark text and a gold outline. Removed `.next-show` from the list that sets the accent text to plain gold on dark areas. Contrast pairs used: A2 `#1a1d20 on #fbf8f2: 15.97`, A4 `#696e73 on #fbf8f2: 4.86` (check:design).
+
+## H2 Header, X icon, menu rule
+
+- Logo 34 to 40 px high (116 x 40). Menu text 12 to 12.5 px. After the MUSIC arrow 6 px more room (`.has-sub { margin-right: 6px }`), now 15 px from the arrow to TOUR.
+- 13 px menu text (first try) and 12.5 px variants, `node scripts/menu-sub-shots.mjs --only-measure --scan` (smallest width with the row on one line, 1 px steps from 961):
+
+```
+font 13   logo 40 arrow room 8: one line from 1062 px (row 628 px)
+font 13   logo 38 arrow room 6: one line from 1055 px
+font 13   logo 40 arrow room 4: one line from 1058 px
+font 12.5 logo 38 arrow room 6: one line from 1037 px
+font 12.5 logo 40 arrow room 6: one line from 1043 px (row 609 px)   <- taken
+before follow-up 3 (12 px, logo 34, X not yet there): one line from 961 px (row 586 px)
+```
+
+- So the 1050 px rule holds (one line from 1043 px), but between 961 and 1042 px today's menu now breaks into two lines (before: one line down to 961). Not changed back; open for Sophie (option: hamburger menu up to 1042 px).
+- Letter budget measured again (`--budget`: the row rebuilt in the browser with k items, one with the submenu arrow, labels cut from menu words):
+
+```
+budget 1050: 6 items 46, 7 items 43, 8 items 41, 9 items 39
+budget 961: 6 items 37, 7 items 35, 8 items 33, 9 items 31
+```
+
+  `lib/design.js` `menuMaxChars` is now `floor((180 - 7 x items) / 3)` (exactly these 1050 values; was `(210 - 8 x items) / 3`). Today 8 items with 41 letters is the limit: renaming TOUR to TOURS gives `menu: the 8 visible labels have 42 letters together; with 8 items at most 41 fit on one line. Shorten a label or hide an item`. CMS hint and how-to updated (no more "about 46 letters").
+- X: `src/_data/site.json` social gets `{ "label": "X", "url": "https://twitter.com/sarischorr" }` (live HTML: `http://twitter.com/sarischorr`, taken with https), icon path in `src/_includes/social.njk`. Header and footer both use that include (2 links per page). Social links are not in the CMS (site.json is not in config.yml), so no CMS field.
+
+```
+1440 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X
+1050 header: 69 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X
+961 header: 109 px high, logo 116 x 40, icons: YouTube, Facebook, Instagram, Spotify, X      (menu on two lines)
+1050: menu row one line (nav 609 x 30 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+961: menu row 2 LINES (nav 527 x 84 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+keyboard and hover checks of the submenu: as in Follow-up 2, all unchanged
+```
+
+## H3 Credit, legal, Music
+
+- Home hero: alt "Sari Schorr, portrait. Photo: Rob Blackham" (`home.json` hero `image_alt`), TODO removed from `src/index.njk`, README image note.
+- Imprint: section "Photo credits" removed (0 placeholders left). Titles "Imprint" and "Privacy Policy" (front matter `title`, so `<title>` and the page heading); footer links were already "Imprint" and "Privacy". `<title>Imprint | Sari Schorr`, `<title>Privacy Policy | Sari Schorr`.
+- Music hero: "Out now in Europe and the USA".
+
+## H4 Verify
+
+```
+$ diff -rq <scratch>/hl/g4 <scratch>/hl/h1        (g4 = state after Follow-up 2)
+non-HTML: admin/config.yml, assets/css/site.css; new tour-hero-alford-cooper-wide.jpg and its WebP files (old tour WebP gone)
+html differing: 52 ; differ apart from the social icons: ['/admin/how-to/index.html', '/imprint/index.html', '/index.html', '/music/index.html', '/privacy/index.html', '/tour/index.html']
+$ npm run -s check:design | tail -1
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/h1 | tail -1
+design ok
+$ npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/h1 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent5 | tail -1
+consent ok
+imprint: 0 TO FILL marks
+privacy: 19 TO FILL marks
+```
+
+Shots: `docs/shots/tour-legal/`: `tour-hero_<w>.jpg`, `fold_tour_1440.jpg` (light next-show card), `compare_tour_1440.jpg`, `tour_<w>.jpg`, `tour-empty_*.jpg`, `header_{1440,1050,961,390}.jpg`, `menu-open_{1440,1050,390}.jpg`, `menu-open-keyboard_1440.jpg`, `music_<w>.jpg`, `imprint_<w>.jpg`, `privacy_<w>.jpg`; `docs/shots/home-live/home_<w>.jpg` (new header).
+
+Seen: tour hero at 1440 and 1050 with a wide soft fade from the text panel into the photo, Sari and both arms undimmed; at 390 the same crop as before. A soft vertical edge between the blurred extension and the photo remains visible in the crowd at the bottom (reads like depth of field in the shot); needs a look on a real screen. Next-show card light with gold outline. Header with X at 1440 and 1050; at 961 the menu on two lines.
+
+# Follow-up 2 (11.12.2026)
+
+Task (coordinator, Sophie 11.12.2026): A) tour page: live tour hero photo, Sari visible (dark only behind the text), H1 "Tour dates", lower heading and intro removed, "More dates coming soon" prominent, texts in the CMS; B) imprint and privacy: no email and no postal address of Sari, German-specific parts removed, responsible Sari Schorr, contact via the Contact page; C) MUSIC gets a submenu Discography / Behind the Songs, hover and keyboard on desktop, indented on mobile, editable in the CMS menu, 1050 px rule kept. Same branch `feat/home-live`, PR #10. A run stopped on a usage limit after G2; resumed from `git status` (G1, G2 committed; tour CSS fix and `scripts/tour-legal-shots.mjs` uncommitted) and the CMS test re-run.
+
+## G1 Tour page (commit e25449d; empty-band CSS fix in G3)
+
+- Photo: `src/assets/img/tour-hero-alford-cooper.jpg`, downloaded from the live tour hero URL `https://images.squarespace-cdn.com/content/v1/600219158c7fd5275f73f91a/077200a8-ebba-424e-b50c-326be2993027/Sari_Schorr-CCooper-AlfordRBF-3_BW.jpg` with `Accept: image/jpeg` (without it the CDN sends WebP): JPEG 2500 x 1667, 583,666 bytes, no author in the file.
+- Credit: alt text "Sari Schorr live. Photo: Charlie Cooper, Alford Rock and Blues Festival, UK" (pattern of the photos collection). DERIVED: the file name says "CCooper" and "AlfordRBF"; the photos entry `alford-cooper.md` (another photo of the same festival) credits "Charlie Cooper". Not confirmed by Sari or the photographer.
+- Focus `heroFocus.json`: desktop `0% 30%`, mobile `30% 40%`, zoom 1.
+- `src/_includes/hero-page.njk`: optional `hero.variant` adds the class `hero-page--<variant>` (no change for Videos, Press, Bio: their HTML is byte-identical). `src/tour.njk`: variant `side`, texts from `src/_data/tourPage.json` (label "Live", title "Tour dates", line "On tour again in 2027. More dates coming soon."). `settings.tourLede` is no longer used (the key stays in settings.json).
+- Look: the photo box starts at 38 % of the width with a short fade at its left edge (0 to 8 % of the box); the text block is at most 360 px wide, so Sari and both arms stay right of the text and undimmed. Under 900 px: photo on top (3:2), text below. The line under the title is in the heading font, 22 px (19 px mobile), accent colour: shown in the hero, so it is there also when Bandsintown lists nothing.
+- `src/_includes/tour-table.njk` (only /tour/ uses it): heading "Tour dates", rule and the intro with the show count removed; one small line under the table: "Dates and ticket links update automatically from Bandsintown."
+- No show listed: site.js writes "More dates coming soon." into the next-show card and the table; on /tour/ both, the table head and the empty next-show band are hidden (CSS `:has()`), so the hero line stands alone above the note.
+- CMS: Pages > Tour (`src/_data/tourPage.json`: Small heading, Title, Line under the title). How-to: fixed pages paragraph.
+- The old heading "Running Wild European Tour 2026" was not on /tour/ (see Home follow-up).
+
+## G2 Imprint and privacy (commit ac512c0)
+
+- `src/legal/imprint.md`: "Responsible for this website: Sari Schorr". "Contact": link to /contact/ and who to ask for what (management Steve Karas, Steve Karas Music; booking and local enquiries the agent of the territory, e.g. Jeff Aug (MAXIMUM Booking, Germany), Sandra Camenzind (Mix Max Music, Switzerland), Sören Andersson (Sören DP-Agency, Norway / Sweden); press Elephant Communications), names exactly as in `src/content/pages/contact.md`, no email, phone or address. Removed: Company details, Responsible for the content ("Verantwortlich für den Inhalt"), Language (German version).
+- `src/legal/privacy.md`, "Who is responsible": Sari Schorr, questions via the Contact page to her management Steve Karas (Steve Karas Music). The two controller placeholders are gone; the other placeholders unchanged.
+- Contact page check: Steve Karas (Management, and Booking Mexico, North and South America as SKH Music), Jeff Aug, Sandra Camenzind, Sören Andersson are all on it. Nothing missing.
+- Remaining placeholders (`mark.to-fill` on the built pages): imprint 1 (photo credits paragraph), privacy 19.
+- Not changed: the page titles "Imprint / Impressum" and "Privacy Policy / Datenschutz" still carry the German word; Sophie decides.
+
+## G3 MUSIC submenu (commit 6abfd2e)
+
+- `src/_data/nav.json`: MUSIC gets `children`: Discography (/music/), Behind the Songs (/behind-the-songs/). No "Music" child. `also` stays.
+- `lib/design.js` `readMenu`: optional `children` per item: label 1 to 24 characters, one target (page of the site or https link), optional on/off, at most 6, one level only (a child with its own children is an error). The internal child targets are added to `also`, so MUSIC stays marked on both pages. `MENU_SUB_EXTRA` = 0 (see measurement). `scripts/check-design.mjs`: lists the submenus; `--site` checks the child targets too.
+- `src/_includes/header.njk`: an item with children renders as `.nav-item.has-sub`: the item link (still goes to /music/), an arrow button (`aria-expanded`, `aria-controls`, hidden label "MUSIC submenu") and the list. Items without children render as before.
+- `src/assets/js/site.js` initNav: focus inside the item opens, the arrow toggles, Esc closes and returns focus to the arrow, leaving the item closes. Hover is CSS.
+- CSS: the arrow sits in the 24 px gap after the label (absolute), so the row is not wider. First version (arrow in the flow) made the row 604 px and broke it into two lines at 961 px; fixed.
+- Mobile (hamburger, under 961 px): no arrow, the entries are listed indented under MUSIC.
+- CMS, Design settings > Menu: each item gets an optional list "Submenu" (Label, Page, External link; max 6). How-to: Menu line.
+- The "Behind the Songs" button on the Music page stays (`src/music.njk:55`).
+
+Negative tests (`readMenu` on a copy of nav.json in memory; `check:design --data <scratch>/hl/navneg`):
+
+```
+child with own submenu: menu: submenu item 1 ("Discography") of menu item 2 ("MUSIC") has its own submenu; only one level is possible
+child unknown page: menu: submenu item 2 ("Behind the Songs") of menu item 2 ("MUSIC") points to "/shop/", which is not one of the site's pages (...)
+child http link: menu: submenu item 2 ("Behind the Songs") of menu item 2 ("MUSIC") has the External link "http://x.com"; it must start with https://
+seven children: menu: the submenu of menu item 2 ("MUSIC") has 7 visible entries, at most 6 are possible
+child label 25 chars: menu: submenu item 1 ("AAAAAAAAAAAAAAAAAAAAAAAAA") of menu item 2 ("MUSIC") has a label of 25 characters, at most 24 fit
+children not a list: menu: the submenu of menu item 2 ("MUSIC") must be a list
+child hidden: ok
+$ node scripts/check-design.mjs --data <scratch>/hl/navneg >/dev/null; echo "check:design exit=$?"     (child with own submenu)
+check:design exit=1
+(build of the same copy: "There was a problem importing 'src/_data/menu.js'" with the same line)
+```
+
+Measurement and keyboard (`node scripts/menu-sub-shots.mjs`; base = feat/design-settings with `--site <scratch>/hl/base --only-measure`):
+
+```
+base   1050: menu row one line (nav 586 x 29 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+base    961: menu row one line (nav 586 x 29 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+first  961: menu row 2 LINES (nav 587 x 82 px)                       (arrow in the flow, 604 px wide at 1050)
+1050: menu row one line (nav 586 x 29 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+961: menu row one line (nav 586 x 29 px): HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+1440 hover: submenu open
+1050 hover: submenu open
+keyboard: focus on "MUSIC", submenu open, aria-expanded true
+keyboard: Tab Tab -> focus on "Discography", submenu open
+keyboard: Esc -> submenu closed, aria-expanded false, focus on .nav-sub-toggle
+keyboard: Enter on the arrow -> submenu open, aria-expanded true
+keyboard: Tab out to "TOUR" -> submenu closed
+390 mobile menu open on /behind-the-songs/: submenu listed; marked: MUSIC, Behind the Songs
+```
+
+## G4 Verify
+
+```
+$ npx @11ty/eleventy --output=<scratch>/hl/g4
+[11ty] Copied 113 Wrote 73 files in 4.92 seconds (67.4ms each, v3.1.6)
+$ diff -rq <scratch>/hl/base <scratch>/hl/g4      (base = feat/design-settings aa86eaa)
+non-HTML: admin/config.yml, assets/css/site.css, assets/js/site.js differ; new images home-hero-portrait.jpg, tour-hero-alford-cooper.jpg and their WebP files; old home hero WebP gone
+html differing: 52 of 72        (every page with the header: the menu block)
+differ outside the menu: ['/admin/how-to/index.html', '/imprint/index.html', '/index.html', '/privacy/index.html', '/tour/index.html']
+$ npm run -s check:design | tail -2
+ok   menu: 8 visible, 41 letters: HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT; submenus: MUSIC (Discography, Behind the Songs)
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/g4 | tail -2
+ok   menu targets: 10 internal targets exist in <scratch>/hl/g4
+design ok
+$ npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/g4 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent4 | tail -1
+consent ok
+```
+
+Tour and legal shots (`node scripts/tour-legal-shots.mjs`, then `npm run shots -- --pages /tour/ --out docs/shots/tour-legal`):
+
+```
+1440 tour: photo box x 547 w 893 h 560; text x 154-514; 5 rows
+1050 tour: photo box x 399 w 651 h 560; text x 24-384; 5 rows
+780 tour: photo box x 0 w 780 h 520; text x 24-756; 5 rows
+390 tour: photo box x 0 w 390 h 260; text x 24-366; 5 rows
+1440 tour-empty: next-show card display none; visible "coming soon" lines below the hero 0; hero line "On tour again in 2027. More dates coming soon."
+390 tour-empty: next-show card display none; visible "coming soon" lines below the hero 0; hero line "On tour again in 2027. More dates coming soon."
+imprint: 1 TO FILL marks
+privacy: 19 TO FILL marks
+compare_tour_1440.jpg: live left, new right
+| tour | 1440 | 1440 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller \| 🇩🇪Germany \| TICKETS | - |
+| tour | 390 | 390 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller \| 🇩🇪Germany \| TICKETS | - |
+```
+
+Files in `docs/shots/tour-legal/`: `tour_<w>.jpg` (full page), `tour-hero_<w>.jpg`, `fold_tour_1440.jpg`, `compare_tour_1440.jpg`, `tour-empty_1440.jpg`, `tour-empty_390.jpg`, `imprint_1440.jpg`, `imprint_390.jpg`, `privacy_1440.jpg`, `privacy_390.jpg`, `menu-open_1440.jpg`, `menu-open_1050.jpg`, `menu-open-keyboard_1440.jpg`, `menu-open_390.jpg`.
+
+Seen: Sari with both arms right of the text at 1440 and 1050 (photo box starts after the text); 780 and 390 stacked, whole figure in the 3:2 frame. Empty tour list: hero, then the Bandsintown note, then the mailing list (first try had an empty band of about 100 px; fixed by hiding the next-show band). Submenu open under MUSIC at 1440 and 1050, focus ring on Discography in the keyboard shot, mobile list indented with MUSIC and Behind the Songs marked.
+
+CMS (`node scripts/admin-local.mjs --out <scratch>/hl/adminlocal5 --write`):
+
+```
+pages list: Tour listed
+editor pages/tour: 3 labels expected, 3 on screen; hidden - without UI
+design menu: "8 Menu items"; labels HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT; Add button present; also field without UI
+write: design/home put back: byte-identical to the repo
+write: design/menu put back: DIFFERENT data: ...      (as in D8 and D10: Sveltia writes empty fields and visible: true)
+readMenu on the CMS-saved nav.json: ok, 8 items, MUSIC children Discography, Behind the Songs
+same apart from empty fields and visible defaults: true
+```
+
+Needs live sighting: the Submenu list inside a menu item in the CMS (not opened in the test); the submenu with a real mouse and with a screen reader; the tour hero on a real phone.
+
+# Home follow-up (11.12.2026)
+
+Task (coordinator, Sophie 11.12.2026): (1) Home tour heading "On tour again in 2027" with the subline "More dates coming soon", (2) release line "Out now" in Europe and the USA on Home, list the other places, (3) Home hero texts and the tour heading editable in the CMS, rendered HTML equal to the hard-coded version. Same branch `feat/home-live`, PR #10.
+
+## F1 Tour heading, release line (hard-coded)
+
+- `src/_includes/home/tour.njk`: label "Live" (instead of "On tour", which would repeat the title), title "On tour again in 2027", subline "More dates coming soon." (`.lede` under the rule). The date rows from Bandsintown stay below. When Bandsintown lists no show, site.js writes "More dates coming soon." into the list; on Home that line and the list's top border are hidden (`.home-tour .tour-empty`, `.home-tour .tour-strip-list:has(> .tour-empty)`), so the subline stands alone. site.js unchanged.
+- Hero and New album: "Out now in Europe and the USA" (hero: plain text, the `|` spans are gone; `home.json` album `meta`; CMS hint example).
+- /tour/: the old heading "Running Wild European Tour 2026" is not on /tour/ (its headings are the hero "Tour" and "Tour dates" in `tour-table.njk`); it was only in `home/tour.njk`. The same words are in the title of the unpublished draft `src/content/news/draft-running-wild-european-tour-2026.md` (separate text, not changed). Nothing shared.
+
+Release wording elsewhere (not changed, for Sophie):
+
+```
+src/music.njk:15                     <p class="hero-meta">Out now in Europe &nbsp;&middot;&nbsp; 30 October 2026 in the USA</p>   (Music hero)
+src/_includes/layouts/page-epk.njk:28  <p class="epk-meta">9 Oct 2026 (EU) | 30 Oct 2026 (US)</p>                          (EPK, release dates as facts)
+src/content/news/draft-running-wild-album-announcement.md:7,12  "... 9 October in Europe and 30 October in the US ..."     (draft, not published)
+```
+
+Snapshot of the built `index.html` after F1 kept as `<scratch>/hl/f1-index.html`.
+
+## F2 Hero and tour texts from home.json, CMS fields
+
+- `src/_data/home.json`: new objects `hero` (image, image_alt, label, title, release, text, buttons: three of label + url) and `tour` (label, title, text), default values = the F1 texts. The file is now written with one key per line (as Sveltia writes it).
+- `src/index.njk`: hero from `home.hero`; first button `btn-primary`, the others `btn-outline-light`; a link starting with `http` gets `target="_blank" rel="noopener"`, a page of the site does not (as before). Focal point still from `heroFocus.json` keyed by the image path; a new photo from the CMS gets the CSS default crop until Sophie adds its focus (same rule and hint as the other hero photos in the CMS). Photo credit TODO moved into the comment: add "Photo: <name>" to the alt text in home.json.
+- `src/_includes/home/tour.njk`: texts from `home.tour`.
+- `src/admin/config.yml`, Home page sections: two more collapsed objects before the others: 'Big photo at the top: photo, texts and buttons' (Photo, Photo description, Small heading, Title, Release line, Text, Buttons: list of up to 3, Button text + Link, link must start with `https://` or `/`) and 'Section "Tour dates": texts' (Small heading, Title, Text).
+- `docs/HOW-TO.md`: Home page sections paragraph.
+
+```
+$ npx @11ty/eleventy --quiet && cmp _site/index.html <scratch>/hl/f1-index.html && echo IDENTICAL
+IDENTICAL
+```
+
+(First try differed by one blank line before the tour section, from `{%- set t ... %}`; fixed with `-%}`.)
+
+## F3 Verify
+
+```
+$ diff -rq <scratch>/hl/base <scratch>/hl/new2       (base = feat/design-settings aa86eaa, as in H2)
+Files base/admin/config.yml and new2/admin/config.yml differ
+Files base/admin/how-to/index.html and new2/admin/how-to/index.html differ
+Files base/assets/css/site.css and new2/assets/css/site.css differ
+Only in new2/assets/img: home-hero-portrait.jpg
+Only in new2/assets/img/opt: 1sFB0RpWiX-1600.webp, -2048.webp, -800.webp
+Only in base/assets/img/opt: EziwslQfkG-1600.webp, -400.webp, -800.webp
+Files base/index.html and new2/index.html differ
+$ find <scratch>/hl/new2 -name '*.html' | wc -l
+      72
+$ npm run -s check:design | tail -1
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/new2 | tail -1
+design ok
+$ npm run build && npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/new2 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent2 | tail -1
+consent ok
+$ node scripts/admin-local.mjs --out <scratch>/hl/adminlocal2 --write
+editor design/home: 6 labels expected, 6 on screen; hidden - without UI
+design home: "7 Sections"; ... switches true,true,true,true,true,true,false
+write: design/home put back: byte-identical to the repo
+```
+
+Shots (`npm run shots -- --pages / --out docs/shots/home-live`, `node scripts/home-live-shots.mjs`, which now also shoots the tour section with the real Bandsintown answer and with an empty list):
+
+```
+| home | 1440 | 1440 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+1440 tour: 3 visible items in the tour list
+1440 tour-empty: 0 visible items in the tour list
+390 tour: 3 visible items in the tour list
+390 tour-empty: 0 visible items in the tour list
+(1050 and 780 the same)
+```
+
+Seen: `tour_<w>.jpg` heading, subline, three rows; `tour-empty_<w>.jpg` heading, subline and the All tour dates button, no empty border line (first try had a lone line; fixed by the `:has()` rule); `hero_390.jpg` "OUT NOW IN EUROPE AND THE USA" on one line. `cms_home_editor.jpg` updated (the two new objects collapsed). Needs live sighting: the fields inside the new CMS objects expanded, the photo picker of the hero.
+
+# Home like live (11.12.2026)
+
+Task (coordinator, Sophie 11.12.2026): the home page gets the hero photo and the section structure of the current live sarischorr.com home page, in the new site's design tokens. Source of the live page: `reference/live-2026-10-14/home.html` (structure, texts, links; the 09.12. check found no difference to 14.10.). The hero photo is stripped there (`url("DATA-URI-STRIPPED")`); it was taken from the 09.12. raw fetch in NODEX `work/active/Sari/website/kassensturz-2026-12-09/raw/home.html` (the only `data:image/jpeg;base64` in that file, 392,420 bytes, 2048 x 1365, EXIF without author or copyright). Branch `feat/home-live` from `feat/design-settings` aa86eaa; PR with base `feat/design-settings` (stacked on #9).
+
+## H1 Hero, sections, CMS fields
+
+Files:
+- `src/assets/img/home-hero-portrait.jpg` (new, the live portrait, bytes unchanged). Through the image pipeline at 800, 1600 and 2048 px WebP. Alt text "Sari Schorr, portrait". Photographer unknown: TODO comment in `src/index.njk`, no credit invented.
+- `src/index.njk`: new hero (`hero-home-live`): kicker "The new album is here", "Running Wild" in the accent colour (`--gold-2`, the contrast-checked accent on dark), release line "Out now in Europe | 30 Oct in the USA" (changed in F1 to "Out now in Europe and the USA"), short rule, the live paragraph with a colon instead of the em dash, buttons Stream the album / Buy now / Explore the album (targets unchanged). The old hero photo (Al Donati) is no longer on Home and no other page uses it; the file stays in the repo (README image notes updated).
+- `src/_data/heroFocus.json`: focus for the portrait: desktop `50% 22%`, mobile `50% 28%`, zoom 1.35.
+- `src/assets/css/site.css`: one appended block, classes `hero-home-live`, `hero-home-text`, `hero-release`, `hero-home-lede`, `home-split`, `home-gold-title`, `home-album-cover`, `home-platforms`, `home-claim`. Only Home uses them; no existing rule changed (diff of the built site.css: 0 removed lines). Desktop: the photo box starts at 28 % of the width (34 % under 960 px) and carries its own left-to-right ink gradient, so the face sits right of the text at every width. Under 700 px: the existing stacked solution (3:2 photo on top, text below).
+- `src/_includes/home/video.njk`: video left, text right (label Official video, title, rule, text and button from `home.json` "video"). Click to play unchanged (`data-video`, youtube-nocookie via site.js). "Watch now" links to `https://youtu.be/<id>` as on the live site. "More videos" removed (the closing line has "Watch videos").
+- `src/_includes/home/album.njk` (new): cover left, label, title, release line, text, Buy now / Stream now, streaming links. All from `home.json` "album".
+- `src/_includes/home/claim.njk` (new): "Music. Freedom. Connection." + text, buttons Tour dates (/tour/) and Watch videos (/videos/) as on the live site.
+- `lib/design.js` `HOME_SECTIONS`: new default order video, tour, press, album, claim, newsletter, news.
+- `src/_data/home.json`: that order, news `"visible": false`; new objects `video`, `album`, `claim` with the live texts (em dashes replaced by commas).
+- `src/admin/config.yml`: Design settings > Home page sections gets three collapsed objects: 'Section "Featured video": texts', 'Section "New album": texts and links' (with a list "Streaming links"), 'Section "Closing line": texts'. The section list itself is unchanged (order and on/off for all seven).
+- `README.md`: image notes, home.json line.
+- `docs/HOW-TO.md`: Home page sections paragraph and "Original settings" order.
+- `scripts/admin-local.mjs`: the home roundtrip switches the first switch (Featured video is now first).
+
+Live links: Buy now `https://www.mascotlabelgroup.com/collections/sari-schorr`, Stream now `https://lnk.to/sarischorr`. Spotify, Apple Music, YouTube and Amazon Music all point to `https://lnk.to/sarischorr` in the live HTML (no platform-specific URLs there); taken over as they are, editable in the CMS. The live album panel has the cover from linkfire; here the repo's `cover.jpg`. The live closing line has a black-and-white photo background (CCooper, Alford); not taken over, plain band.
+
+## H2 Verify
+
+```
+$ npx @11ty/eleventy --output=<scratch>/hl/base     (git archive of feat/design-settings aa86eaa, node_modules symlinked)
+[11ty] Copied 111 Wrote 73 files in 3.06 seconds (41.9ms each, v3.1.6)
+$ npx @11ty/eleventy --output=<scratch>/hl/new      (feat/home-live)
+[11ty] Copied 112 Wrote 73 files in 3.10 seconds (42.5ms each, v3.1.6)
+$ diff -rq <scratch>/hl/base <scratch>/hl/new
+Files .../base/admin/config.yml and .../new/admin/config.yml differ
+Files .../base/admin/how-to/index.html and .../new/admin/how-to/index.html differ
+Files .../base/assets/css/site.css and .../new/assets/css/site.css differ
+Only in .../new/assets/img: home-hero-portrait.jpg
+Only in .../new/assets/img/opt: 1sFB0RpWiX-1600.webp, 1sFB0RpWiX-2048.webp, 1sFB0RpWiX-800.webp   (new hero)
+Only in .../base/assets/img/opt: EziwslQfkG-1600.webp, EziwslQfkG-400.webp, EziwslQfkG-800.webp  (old hero, no longer used)
+Files .../base/index.html and .../new/index.html differ
+$ find <scratch>/hl/new -name '*.html' | wc -l
+      72
+$ diff base/assets/css/site.css new/assets/css/site.css | grep -c '^<'
+0                                                      (CSS only appended)
+$ npm run -s check:design | tail -3
+ok   home sections: video, tour, press, album, claim, newsletter
+ok   menu: 8 visible, 41 letters: HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+design ok
+$ npm run -s check:design -- --site <scratch>/hl/new | tail -1
+design ok
+$ npm run -s check:consent -- --scratch <scratch>/hl/consent | tail -1
+consent ok
+$ npm run build && npm run -s admin:smoke | tail -1
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/hl/new | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+```
+
+All other pages byte-identical to feat/design-settings: yes (only index.html and admin/how-to/index.html differ among the 72 HTML files).
+
+News switched on (scratch copy, `"visible": true` for news in the copy's home.json, repo untouched):
+
+```
+$ node scripts/check-design.mjs --data <scratch>/hl/newscopy | grep home
+ok   home sections: video, tour, press, album, claim, newsletter, news
+$ (section titles in the built index.html, in order)
+Cool Hand Rider | Running Wild European Tour 2026 | Latest press | Running Wild | Music. Freedom. Connection. | Join the mailing list | Latest news
+news section: 3 cards, 3 images
+$ grep -c "Latest news" <scratch>/hl/new/index.html     (repo default)
+0
+```
+
+CMS (local mode, `node scripts/admin-local.mjs --out <scratch>/hl/adminlocal --write`):
+
+```
+editor design/home: 4 labels expected, 4 on screen; hidden - without UI
+design home: "7 Sections"; entries Featured video (read-only), Tour dates (read-only), Latest press (read-only), New album (read-only), Closing line (read-only), Mailing list (read-only), Latest news (read-only); switches true,true,true,true,true,true,false; Add button absent; remove buttons 0 (close icons 0); key field without UI
+write: design/home put back: same data as the repo, other line breaks      (as in D8: Sveltia writes one key per line)
+```
+
+Screenshot `docs/shots/home-live/cms_home_editor.jpg`: the section list plus the three text objects (collapsed). The fields inside the three objects were not opened in the browser: needs live sighting in the CMS.
+
+Screenshots (`npm run shots -- --pages / --out docs/shots/home-live`, then `node scripts/home-live-shots.mjs`):
+
+```
+| home | 1440 | 1440 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| home | 1050 | 1050 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| home | 780 | 780 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| home | 390 | 390 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+1440: photo box x,y,w,h 403,69,1037,640; text block x 154-774
+1050: photo box x,y,w,h 294,69,756,640; text block x 24-644
+780: photo box x,y,w,h 265,69,515,640; text block x 24-444
+390: photo box x,y,w,h -68,-4,527,351; text block x 24-366
+compare_1440.jpg: live left, new right
+compare_390.jpg: live left, new right
+```
+
+Files: `home_<w>.jpg` (full page), `fold_<w>.jpg` (first screen), `hero_<w>.jpg` (hero only), `compare_1440.jpg` and `compare_390.jpg` (live 14.10. left, new right), `cms_home_editor.jpg`. `fold_*` and `compare_*` block third-party requests, so the YouTube thumbnail is empty there; in `home_<w>.jpg` it is loaded.
+
+Seen in the shots: face fully in frame and right of the text at 1440, 1050 and 780; at 390 the stacked 3:2 frame shows the face from forehead to chin (top of the hair cut by the zoom). First version had the three hero buttons on two lines at 1440 (text block 540 px) and a visible edge at the left side of the photo at 780 (gradient on the section, photo box at 34 %); fixed by a 620 px text block and the gradient on the photo box. At 780 the third button wraps to a second line (as the live site does at 390).
+
+Not seen running: the live Bandsintown tour rows (shots show the data of the build's tour fetch as before); the platform links on a real phone; the CMS text fields expanded. Needs live sighting.
+
+# Design settings
+
+Spec: NODEX `work/active/Sari/website/bauplan-design-settings-2026-12-09.md` (German, the authority), steps D0 to D10. Coordinator decisions 09.12.2026 (Sophie authorised the plan's defaults, reviews afterwards): five font pairs (classic default, vintage, poster, editorial, slab; not elegant); colour presets Cream and Gold (default), Sunset Rust, Midnight and Gold; "Readable accent text" default off; D3 muted `#696e73` in its own commit; `app_title: Sari Schorr`; the contrast check blocks the deploy, with a plain English message that names the failing colour pair, says what to do, and says that new posts are held too. Branch `feat/design-settings` from `feat/cms-logo` 5e64fb6; PR with base `feat/cms-logo` (stacked on #8). Commits `D<n>: ...`, one step = one commit = one push. `<scratch>` = the agent's session scratchpad; trial builds only there. Sample renders of the plan run: branch `docs/design-samples` (reference only, not merged).
+
+Scratch copies for negative tests: `<scratch>/mkcopy.sh <dir>` = rsync of the repo without `node_modules`, `_site`, `.git`, `docs/shots`, `node_modules` symlinked (pattern of `check-consent.mjs`). The repo itself is never edited for a negative test.
+
+## D0 Baseline (no commit)
+
+```
+$ git checkout -b feat/design-settings          (from feat/cms-logo 5e64fb6)
+$ npx @11ty/eleventy --output=<scratch>/base
+[11ty] Copied 84 Wrote 71 files in 3.05 seconds (43.0ms each, v3.1.6)
+$ find <scratch>/base -name '*.html' | wc -l
+      72
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/base | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run build && npm run -s admin:smoke | tail -1
+smoke ok
+$ shasum -a 256 <scratch>/base/assets/css/{tokens,fonts,site}.css <scratch>/base/index.html
+963582502962456a812251924d170b1aef321c1aa8a3bb126dbb36e78d815ef9  tokens.css
+9e685ae50649e26193fe39701c1e46555631ae8036eb1dbec9f390f27fdde625  fonts.css
+58167357f95aa97a0c7beea9332fec33be88137d8be25b127244f089b828a933  site.css
+2995e3608b06f35b041cbaa7f6c49803aa82815718aed4d5e411445f6d59fef4  index.html
+$ npx @11ty/eleventy --output=<scratch>/base2 --quiet && diff -rq <scratch>/base <scratch>/base2; echo rc=$?
+rc=0                                                  (the build is deterministic, so byte comparisons are meaningful)
+```
+
+## D1 lib/design.js, design.json, tokens and fonts from templates
+
+Files: `lib/design.js` (new: hex parsing, WCAG luminance and contrast, derived colours of plan 1.2, the contrast pairs of plan 5.2, format validation, the plain English failure block), `src/_data/design.json` (new, today's values, `muted` still `#6b7075`), `src/_design/font-pairs.json` (new, only `classic`), `git mv src/assets/css/tokens.css src/_design/tokens.css.njk` and `git mv src/assets/css/fonts.css src/_design/fonts.css.njk` (values replaced by `designTokens.*`; fonts.css loops over the faces of the chosen pair, body first, then heading, as before), `src/_design/_design.11tydata.js` (permalink `/assets/css/<fileSlug>`, excluded from collections), `src/_data/designTokens.js` (new, calls `buildTokens` of `lib/design.js`; in D1 format errors only, the contrast gate is switched on in D4).
+
+Derivation rule (plan 1.2): today's distance of a derived value to its base is added per channel; `--gold-2` = accent + (27, 33, 37), stepped towards white in 2 percent steps until 4.5:1 on Dark and `--ink-2`. Readable accent text = accent stepped in 2 percent steps towards black (on a dark background: towards white) until 4.5:1 on Background and Cards.
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d1
+[11ty] Copied 82 Wrote 73 files in 3.06 seconds (41.9ms each, v3.1.6)
+$ diff -rq <scratch>/base <scratch>/d1; echo "diff rc=$?"
+diff rc=0
+$ cmp <scratch>/base/assets/css/tokens.css <scratch>/d1/assets/css/tokens.css && echo same
+same
+$ cmp <scratch>/base/assets/css/fonts.css <scratch>/d1/assets/css/fonts.css && echo same
+same
+$ test ! -e <scratch>/d1/_design && echo ok
+ok
+```
+
+"Copied 82 Wrote 73" instead of "Copied 84 Wrote 71": the two CSS files are now written by templates, not copied. Output identical.
+
+Negative tests (scratch copies):
+
+```
+$ <scratch>/mkcopy.sh <scratch>/n1 && (accent -> #336699) && npx @11ty/eleventy --output=<scratch>/n1out --quiet
+$ grep -E -- '--gold|--line:' <scratch>/n1out/assets/css/tokens.css
+  --line:     rgba(51, 102, 153, .38);
+  --gold:     #336699;
+  --gold-2:   #5289bf;
+$ <scratch>/mkcopy.sh <scratch>/n2 && (text -> "kaputt") && npx @11ty/eleventy --output=<scratch>/n2out --quiet; echo "exit $?"
+exit 1
+[11ty] DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+[11ty] - design.json: colors.text ("Text") is "kaputt", expected a colour code like #f6f1e7
+```
+
+`--gold-2` for `#336699`: accent + (27, 33, 37) = `#4e87be`, below 4.5:1 on Dark, stepped towards white to `#5289bf`.
+
+## D2 site.css hangs fully on the tokens
+
+Files: `src/assets/css/site.css` (13 fixed `rgba(15, 21, 25, x)` / `rgba(5, 10, 13, x)` became `rgba(var(--ink-rgb), x)` / `rgba(var(--ink-deep-rgb), x)`; `h1, h2, h3, h4` get `font-variant-numeric: lining-nums`; the focus outline and 16 text colours use `--accent-text`; new block at the end sets `--accent-text: var(--gold)` in the dark areas of plan 1.2), `src/_design/tokens.css.njk` (three new tokens), `src/_includes/header.njk` (logo file from `designTokens.headerLogo`), `scripts/design-shots.mjs` (new; `--compare` and `--matrix`), `package.json` (script `design:shots`).
+
+The 22 `color: var(--gold)` hits (grep counts `border-color` too), one by one:
+- Text, now `--accent-text` (16): `.label`, `.site-nav a:hover`, `.site-nav a[aria-current="page"]` (text), `.tour-strip-date`, `.tour-date`, `.track-num`, `.chip` (text), `.news-more`, `.archive-list a:hover`, `.contact-icon`, `.contact-territory`, `.contact-detail a:hover`, `.prose a`, `.news-title a:hover`, `.epk-stats strong`, `.news-archive-year`. Plus `:focus-visible` outline.
+- Stay `--gold` (6, lines and borders): `.btn-primary`, `.btn-outline`, `.btn-outline-light` border-color, the active menu underline (`border-bottom-color`), `.site-social a:hover` and `.platform:hover` (gold background with ink text).
+- Hover states on a gold background (`background: var(--gold); color: var(--ink)`) are unchanged.
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d2 --quiet
+[11ty] Copied 82 Wrote 73 files in 3.05 seconds (41.7ms each, v3.1.6)
+$ diff -rq <scratch>/base <scratch>/d2
+Files <scratch>/base/assets/css/site.css and <scratch>/d2/assets/css/site.css differ
+Files <scratch>/base/assets/css/tokens.css and <scratch>/d2/assets/css/tokens.css differ
+$ diff <scratch>/base/assets/css/tokens.css <scratch>/d2/assets/css/tokens.css
+12a13,14
+>   --ink-rgb:  15, 21, 25;   /* --ink as channels, for rgba() shades over photos */
+>   --ink-deep-rgb: 5, 10, 13;   /* --ink minus (10, 11, 12), mobile photo shade */
+27a30
+>   --accent-text: #c19a4f;   /* accent for small text on light backgrounds */
+$ grep -c 'rgba(15, 21, 25\|rgba(5, 10, 13' src/assets/css/site.css
+0
+$ node scripts/design-shots.mjs --compare <scratch>/base <scratch>/d2 --keep <scratch>/d2keep
+same / 1440 1440x4119: 0 differing pixels
+same / 390 390x5632: 0 differing pixels
+same /music/ 1440 1440x3108: 0 differing pixels
+same /music/ 390 390x6357: 0 differing pixels
+same /tour/ 1440 1440x2015: 0 differing pixels
+same /tour/ 390 390x2100: 0 differing pixels
+same /videos/ 1440 1440x4258: 0 differing pixels
+same /videos/ 390 390x7595: 0 differing pixels
+same /photos/ 1440 1440x2968: 0 differing pixels
+same /photos/ 390 390x5565: 0 differing pixels
+same /press/ 1440 1440x3025: 0 differing pixels
+same /press/ 390 390x4506: 0 differing pixels
+same /news/ 1440 1440x4738: 0 differing pixels
+same /news/ 390 390x6137: 0 differing pixels
+same /contact/ 1440 1440x2435: 0 differing pixels
+same /contact/ 390 390x3806: 0 differing pixels
+same /bio/ 1440 1440x2387: 0 differing pixels
+same /bio/ 390 390x2723: 0 differing pixels
+same /behind-the-songs/ 1440 1440x2723: 0 differing pixels
+same /behind-the-songs/ 390 390x5438: 0 differing pixels
+same /epk/ 1440 1440x2857: 0 differing pixels
+same /epk/ 390 390x5118: 0 differing pixels
+same /epk-maximum-booking/ 1440 1440x5670: 0 differing pixels
+same /epk-maximum-booking/ 390 390x9425: 0 differing pixels
+same /imprint/ 1440 1440x1702: 0 differing pixels
+same /imprint/ 390 390x2346: 0 differing pixels
+same /news/sari-sells-out-london/ 1440 1440x2494: 0 differing pixels
+same /news/sari-sells-out-london/ 390 390x3438: 0 differing pixels
+same /admin/how-to/ 1440 1440x2599: 0 differing pixels
+same /admin/how-to/ 390 390x3758: 0 differing pixels
+30 shots, 0 differing
+```
+
+`lining-nums` moves nothing with Libre Baskerville (0 pixels on every page), so it stays in `site.css` for every pair. Proof that the comparison sees a change (accent `#336699` copy from D1):
+
+```
+$ node scripts/design-shots.mjs --compare <scratch>/base <scratch>/n1out --pages / --widths 1440
+DIFF / 1440 1440x4119: 53881 differing pixels
+1 shots, 1 differing
+```
+
+Scratch copies: "Readable accent text" on with today's colours gives `--accent-text: #836936` (as computed in the plan run); background `#11161a` gives the header `src="/assets/img/logo-white.png"` (default: `logo-black.png`).
+
+## D3 Secondary text one step darker
+
+Files: `src/_data/design.json` (`muted` `#6b7075` -> `#696e73`). Own commit, so it can be reverted alone (`git revert <D3 sha>`) if Sophie sees a difference. Reason: A3 and A5 (Secondary text on Background, and the reverse for the Info button hover) were 4.44:1, under 4.5:1; the check of D4 would block the first build.
+
+```
+$ node -e '... readDesign, deriveTokens, contrast ...'
+muted/background 4.57 muted/surface 4.86
+$ npx @11ty/eleventy --output=<scratch>/d3 --quiet && diff -rq <scratch>/d2 <scratch>/d3
+Files <scratch>/d2/assets/css/tokens.css and <scratch>/d3/assets/css/tokens.css differ
+$ diff <scratch>/d2/assets/css/tokens.css <scratch>/d3/assets/css/tokens.css
+21c21
+<   --muted:    #6b7075;
+---
+>   --muted:    #696e73;
+$ node scripts/design-shots.mjs --compare <scratch>/d2 <scratch>/d3 --pages /news/ --widths 1440 --keep <scratch>/d3keep
+DIFF /news/ 1440 1440x4738: 37857 differing pixels
+1 shots, 1 differing
+```
+
+The 37857 pixels are the anti-aliased grey text (dates, teasers), each off by about one step per channel. `docs/shots/design-settings/muted_before.jpg` and `muted_after.jpg` (the two PNGs of that run as JPEG). Looked at a 1200x700 crop of both (dates "31 MAY 2024", teasers): I cannot tell them apart. That is my eye on a 1x screenshot, not a test on Sophie's screens.
+
+## D4 check:design and the deploy block in the workflow
+
+Files: `scripts/check-design.mjs` (new; `--data <dir>` checks another checkout, never the repo), `package.json` (script `check:design`), `.github/workflows/pages.yml` (step "Design check" after `npm ci`, before `npm run build`; on failure the block goes through `tee -a "$GITHUB_STEP_SUMMARY"` into log and Summary, exit 1; `deploy` has `needs: build`, so nothing is uploaded or deployed), `src/_data/designTokens.js` (contrast gate on: the build itself refuses the same settings), `lib/design.js` (failure block: one line per failing pair with both colours by their CMS names and hex codes, then "What to do" with each advice once, then how to fix and that new posts are held too).
+
+```
+$ npm run -s check:design; echo $?
+ok   A1  #1a1d20 on #f6f1e7: 15.04 (min 4.5) body text, headings, menu
+ok   A2  #1a1d20 on #fbf8f2: 15.97 (min 4.5) text on cards
+ok   A3  #696e73 on #f6f1e7: 4.57 (min 4.5) dates, captions
+ok   A4  #696e73 on #fbf8f2: 4.86 (min 4.5) small text on cards
+ok   A5  #f6f1e7 on #696e73: 4.57 (min 4.5) hover of the Info button in the tour list
+ok   A6  #0f1519 on #c19a4f: 7.01 (min 4.5) text on Accent buttons
+ok   A7  #0f1519 on #dcbb74: 9.99 (min 4.5) button hover
+ok   A8  #f2ede3 on #0f1519: 15.77 (min 4.5) footer and dark bands
+ok   A9  #ffffff on #0f1519: 18.39 (min 4.5) headings on dark
+ok   A9  #ffffff on #161d22: 17.03 (min 4.5) input fields on dark
+ok   A10 #9c9b96 on #0f1519: 6.60 (min 4.5) small text on dark
+ok   A10 #9e9e9a on #161d22: 6.34 (min 4.5) placeholders on dark
+ok   A11 #dcbb74 on #0f1519: 9.99 (min 4.5) labels and links on dark
+ok   A11 #dcbb74 on #161d22: 9.25 (min 4.5) labels and links on dark cards
+ok   A12 #c19a4f on #0f1519: 7.01 (min 3) lines, button borders and labels on dark
+ok   A13 #000000 on #f6f1e7: 18.65 (min 3) header logo
+ok   A14 #ffffff on #0f1519: 18.39 (min 3) white logo in the footer
+ok   B1  #c19a4f on #f6f1e7: 2.33 (min 2.3) labels, active menu item, tour dates, links
+ok   B2  #c19a4f on #fbf8f2: 2.48 (min 2.3) chips and Read more on cards
+design ok
+0
+```
+
+All values match the plan's table 5.2 (A3 and A5 now 4.57 after D3).
+
+Negative tests, each in its own scratch copy (`<scratch>/neg.sh <name> '<patch>'`: `mkcopy.sh`, patch merged into the copy's `design.json`, then `check-design.mjs --data <copy>`). FAIL lines and exit codes verbatim:
+
+```
+$ node scripts/check-design.mjs --data <scratch>/neg-text   (+"text":"#c8c8c8", )
+FAIL A1  #c8c8c8 on #f6f1e7: 1.49 (min 4.5) body text, headings, menu
+FAIL A2  #c8c8c8 on #fbf8f2: 1.58 (min 4.5) text on cards
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-accent-pale   (+"accent":"#f0e6c8", )
+FAIL B1  #f0e6c8 on #f6f1e7: 1.11 (min 2.3) labels, active menu item, tour dates, links
+FAIL B2  #f0e6c8 on #fbf8f2: 1.18 (min 2.3) chips and Read more on cards
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-accent-pale-readable   (+"accent":"#f0e6c8", +"readable_accent":true, )
+design ok
+exit 0
+$ node scripts/check-design.mjs --data <scratch>/neg-accent-dark   (+"accent":"#5a1e1e", )
+FAIL A6  #0f1519 on #5a1e1e: 1.44 (min 4.5) text on Accent buttons
+FAIL A12 #5a1e1e on #0f1519: 1.44 (min 3) lines, button borders and labels on dark
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-dark-light   (+"dark":"#e8e8e8" )
+FAIL A6  #e8e8e8 on #c19a4f: 2.14 (min 4.5) text on Accent buttons
+FAIL A7  #e8e8e8 on #ffffff: 1.23 (min 4.5) button hover
+FAIL A8  #f2ede3 on #e8e8e8: 1.05 (min 4.5) footer and dark bands
+FAIL A9  #ffffff on #e8e8e8: 1.23 (min 4.5) headings on dark
+FAIL A9  #ffffff on #eff0f1: 1.14 (min 4.5) input fields on dark
+FAIL A10 #eeebe5 on #e8e8e8: 1.03 (min 4.5) small text on dark
+FAIL A10 #f1eee8 on #eff0f1: 1.01 (min 4.5) placeholders on dark
+FAIL A11 #ffffff on #e8e8e8: 1.23 (min 4.5) labels and links on dark
+FAIL A11 #ffffff on #eff0f1: 1.14 (min 4.5) labels and links on dark cards
+FAIL A12 #c19a4f on #e8e8e8: 2.14 (min 3) lines, button borders and labels on dark
+FAIL A14 #ffffff on #e8e8e8: 1.23 (min 3) white logo in the footer
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-bg-grey   (+"background":"#777777", )
+FAIL A1  #1a1d20 on #777777: 3.78 (min 4.5) body text, headings, menu
+FAIL A3  #696e73 on #777777: 1.15 (min 4.5) dates, captions
+FAIL A5  #777777 on #696e73: 1.15 (min 4.5) hover of the Info button in the tour list
+FAIL B1  #c19a4f on #777777: 1.71 (min 2.3) labels, active menu item, tour dates, links
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-font   (+"font_pair":"nonsense" )
+- design.json: font_pair ("Fonts") is "nonsense", which is not one of the available pairs (classic). Choose a pair from the Fonts list.
+exit 1
+$ node scripts/check-design.mjs --data <scratch>/neg-accent-pale-readable | grep 'A6\|A12\|B1\|B2'
+ok   A6  #0f1519 on #f0e6c8: 14.77 (min 4.5) text on Accent buttons
+ok   A12 #f0e6c8 on #0f1519: 14.77 (min 3) lines, button borders and labels on dark
+ok   B1  #736e60 on #f6f1e7: 4.52 (min 4.5) labels, active menu item, tour dates, links
+ok   B2  #736e60 on #fbf8f2: 4.80 (min 4.5) chips and Read more on cards
+```
+
+The three presets of plan 1.4 (scratch copies `neg-preset-cream-gold`, `neg-preset-sunset-rust`, `neg-preset-midnight-gold`): `design ok`, exit 0 each.
+
+The full block for Sari, copy `neg-text` (this is what lands in the run summary):
+
+```
+
+DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+
+What is wrong:
+- "Text" (#c8c8c8) on "Background" (#f6f1e7) has a contrast of 1.49 to 1. It needs at least 4.5 to 1 (used for: body text, headings, menu).
+- "Text" (#c8c8c8) on "Cards" (#fbf8f2) has a contrast of 1.58 to 1. It needs at least 4.5 to 1 (used for: text on cards).
+
+What to do:
+- Choose a darker Text colour or a lighter Background (on a dark Background: a lighter Text colour).
+- Choose a darker Text colour or a lighter Cards colour.
+
+How to fix it: open sarischorr.com/admin, go to Design settings, change the setting named above
+(or put back the value you had before, see "Original settings" in the how-to) and save.
+Until this is fixed, new posts will not appear on the site either.
+```
+
+`accent` `#f0e6c8` with the switch on: passes, the small text becomes `#736e60`. It looks pale, but it is readable; the check measures legibility, not taste (as the plan says).
+
+The build refuses the same settings (fresh copy `neg-text-build`):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/neg-text-build-out --quiet; echo "build exit $?"
+build exit 1
+[11ty] DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+[11ty] - "Text" (#c8c8c8) on "Background" (#f6f1e7) has a contrast of 1.49 to 1. It needs at least 4.5 to 1 (used for: body text, headings, menu).
+[11ty] - "Text" (#c8c8c8) on "Cards" (#fbf8f2) has a contrast of 1.58 to 1. It needs at least 4.5 to 1 (used for: text on cards).
+$ npx @11ty/eleventy --output=<scratch>/d4 --quiet && diff -rq <scratch>/d3 <scratch>/d4; echo rc=$?
+rc=0
+```
+
+Action results (green run on the branch, red run on `test/design-fail`) are logged under D5, because they exist only after this push.
+
+## D5 Font pairs
+
+Files: 21 woff2 and 7 `LICENSE-*.txt` in `src/assets/fonts/` (Fraunces, Barlow Condensed, Playfair Display, Zilla Slab: 400, 700, 400 italic; Barlow, Source Sans 3, Work Sans: 400, 500, 600; Inter was there), `src/assets/fonts/SOURCES.md` (new: package, version, file, SHA-256 of every new file; fetched with `npm pack @fontsource/<name>@<version>` into `<scratch>/fontpkgs`, `"license": "OFL-1.1"` in every `package.json`), `src/_design/font-pairs.json` (four more pairs; `sizeAdjust: 115%` on Barlow Condensed), `scripts/shots.mjs` (heading and text family read from the built `tokens.css`; the measure.json keys `baskerville700`/`inter400` keep their names so old and new rows stay comparable), `lib/design.js` (also checks the licence file of the chosen pair), `eleventy.config.js` (`ignores.add("src/assets/fonts/SOURCES.md")`: without it Eleventy rendered SOURCES.md as a page `/assets/fonts/SOURCES/index.html`, found by the diff below), `scripts/design-shots.mjs` (`--matrix` now lets external requests through so Bandsintown dates and YouTube thumbnails show in the shots people look at; `--offline` blocks them; `--compare` always blocks), `.github/workflows/pages.yml` (D4 follow-up: the whole check output stays in the log, only the plain English block from "DESIGN CHECK FAILED" on goes into the Summary tab, so the FAIL lines do not run together as one Markdown paragraph there). No new npm package; `package.json` dependencies and `fonts:copy` unchanged.
+
+```
+$ ls src/assets/fonts/*.woff2 | wc -l
+      27
+$ npx @11ty/eleventy --output=<scratch>/d5c --quiet
+[11ty] Copied 111 Wrote 73 files in 3.09 seconds (42.3ms each, v3.1.6)
+$ diff -rq <scratch>/d4 <scratch>/d5c | wc -l
+      29
+$ diff -rq <scratch>/d4 <scratch>/d5c | grep -vc '^Only in <scratch>/d5c/assets/fonts'
+0
+$ diff -rq <scratch>/d4 <scratch>/d5c | grep -c woff2
+21
+$ diff -rq <scratch>/d4 <scratch>/d5c | grep -v woff2
+Only in <scratch>/d5c/assets/fonts: LICENSE-barlow-condensed.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-barlow.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-fraunces.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-playfair-display.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-source-sans-3.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-work-sans.txt
+Only in <scratch>/d5c/assets/fonts: LICENSE-zilla-slab.txt
+Only in <scratch>/d5c/assets/fonts: SOURCES.md
+$ npm run -s check:design | tail -1
+design ok
+$ node scripts/design-shots.mjs --matrix fonts --out docs/shots/design-settings/fonts --scratch <scratch>/mx
+ok   classic / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   classic / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   classic /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   classic /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   classic /music/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   classic /music/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   vintage / 1440: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   vintage / 390: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   vintage /news/ 1440: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   vintage /news/ 390: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   vintage /music/ 1440: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   vintage /music/ 390: heading Fraunces 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   poster / 1440: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 1440
+ok   poster / 390: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 390
+ok   poster /news/ 1440: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 1440
+ok   poster /news/ 390: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 390
+ok   poster /music/ 1440: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 1440
+ok   poster /music/ 390: heading Barlow Condensed 700 loaded: true, body Barlow 400 loaded: true, scrollWidth 390
+ok   editorial / 1440: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 1440
+ok   editorial / 390: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 390
+ok   editorial /news/ 1440: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 1440
+ok   editorial /news/ 390: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 390
+ok   editorial /music/ 1440: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 1440
+ok   editorial /music/ 390: heading Playfair Display 700 loaded: true, body Source Sans 3 400 loaded: true, scrollWidth 390
+ok   slab / 1440: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 1440
+ok   slab / 390: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 390
+ok   slab /news/ 1440: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 1440
+ok   slab /news/ 390: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 390
+ok   slab /music/ 1440: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 1440
+ok   slab /music/ 390: heading Zilla Slab 700 loaded: true, body Work Sans 400 loaded: true, scrollWidth 390
+matrix fonts ok: docs/shots/design-settings/fonts
+```
+
+Menu row with every pair (`<scratch>/navprobe.mjs`, built matrix sites, 8 items today; the 9-item, 52-character measurement is D7):
+
+```
+site-fonts-classic 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-classic 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+site-fonts-vintage 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-vintage 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+site-fonts-poster 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-poster 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+site-fonts-editorial 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-editorial 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+site-fonts-slab 961: 8 links, 1 line(s), nav right 733, social left 781, header 69px, scrollWidth 961, toggle none
+site-fonts-slab 1050: 8 links, 1 line(s), nav right 822, social left 870, header 69px, scrollWidth 1050, toggle none
+```
+
+Looked at: Home 1440 (top 1500 px) and Home 390 (top 2400 px) of all five pairs side by side. Every pair shows its own heading font in the hero title, section titles, city names and card titles; the body font in teasers, buttons and labels. Vintage (Fraunces) is closest to today; Poster (Barlow Condensed, with size-adjust 115%) has the strongest poster look and the narrowest titles, on 390 the tour title breaks into two lines cleanly; Editorial (Playfair) shows lining figures in "2026" and "14 APR 2027" thanks to `lining-nums`; Slab is solid. In Poster and Editorial the small caps labels and buttons come out a bit smaller, because Barlow and Source Sans 3 run narrower than Inter at the same size. No overflow (scrollWidth = viewport in all 30 shots). Shots: `docs/shots/design-settings/fonts/<pair>/{home,news,music}_{1440,390}.jpg`. Screens are Chromium at 1x: needs live sighting on a real iPhone and a Retina screen (plan section 10, item 3).
+
+### D4 Action results (after the D4 push)
+
+```
+$ gh run view 48336140477 --json jobs --jq '.jobs[] | "\(.name): \(.conclusion)"'      (push of D4 on feat/design-settings)
+build: success
+deploy: skipped
+$ gh run view 48336140477 --log | grep -c 'design ok'
+1
+$ git switch -c test/design-fail && (text -> #c8c8c8) && git commit && git push -u origin test/design-fail && git switch feat/design-settings
+$ gh workflow run pages.yml --ref test/design-fail
+https://github.com/Sophele/sarischorr-site/actions/runs/48336196871
+$ gh run view 48336196871 --json jobs --jq '.jobs[] | "\(.name): \(.conclusion)"'
+build: failure
+deploy: skipped
+$ gh run view 48336196871 --json jobs --jq '.jobs[] | select(.name=="build") | .steps[] | "\(.name): \(.conclusion)"'
+Set up job: success
+Run actions/checkout@v5: success
+Run actions/setup-node@v5: success
+Run npm ci: success
+Design check: failure
+Run npm run build: skipped
+Build summary: skipped
+Run actions/upload-pages-artifact@v4: skipped
+Post Run actions/setup-node@v5: skipped
+Post Run actions/checkout@v5: success
+Complete job: success
+$ gh run view 48336196871 --log      (Design check step, after the command echo)
+FAIL A1  #c8c8c8 on #f6f1e7: 1.49 (min 4.5) body text, headings, menu
+FAIL A2  #c8c8c8 on #fbf8f2: 1.58 (min 4.5) text on cards
+
+DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+...
+Until this is fixed, new posts will not appear on the site either.
+##[error]Process completed with exit code 1.
+```
+
+`test/design-fail` (one commit on top of D4, Text `#c8c8c8`, message "TEST ONLY, do not merge") stays on GitHub until Sophie deletes it. `feat/**` push runs only; the branch name keeps it out of push runs. Whether GitHub sends the "Run failed" email to the account that saved is not visible from here: needs live sighting (plan 5.4, item 1). The Summary tab rendering also needs a live look (the CLI does not show it).
+
+## D6 Home page sections
+
+Files: `src/_data/home.json` (new, today's order, all visible), `src/_data/homeSections.js` (new; reads home.json through `readHome` of `lib/design.js`: unknown or doubled key stops the build with the plain English block, a known key missing from the file is shown at the end, all off is allowed), `src/_includes/home/{tour,video,news,press}.njk` (new; the four blocks moved out of `src/index.njk` as they were, each imports its own macros; the video include finds the featured video itself), `src/index.njk` (hero, then a loop over `homeSections`; `newsletter` uses the shared `newsletter.njk`, unchanged), `lib/design.js` (`HOME_SECTIONS`, `readHome`), `scripts/check-design.mjs` (also checks home.json, one extra line "ok   home sections: ..."), `scripts/design-shots.mjs` (new mode `--shoot <site> --out <dir>` for scratch builds).
+
+**Fallback finding (plan section 3).** The plan's first choice, `{% for %}` with a dynamic `{% include %}`, renders the news section as nothing at all (the async `imageHtml` filter inside the include; `grep -c 'Latest news'` = 0). The plan's fallback, five `{% if s.key == ... %}` branches with fixed includes inside the same `for`, gives the same empty result (tested, `<scratch>/d6b`). What works: Nunjucks `{% asyncEach s in homeSections %}` with the dynamic include. Used that; it is the plan's main structure with `asyncEach` instead of `for`. The blank line between sections is emitted by the loop (none before "video", whose block always started directly after the tour block), so the default output stays byte-identical.
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d6 --quiet
+[11ty] Copied 111 Wrote 73 files in 0.22 seconds (v3.1.6)
+$ cmp <scratch>/d5c/index.html <scratch>/d6/index.html && echo same
+same
+$ diff -rq <scratch>/d5c <scratch>/d6; echo rc=$?
+rc=0
+$ npm run -s check:design | tail -1
+design ok
+```
+
+Scratch copies (`<scratch>/home.sh <name> '<sections>'`: `mkcopy.sh`, sections written into the copy's home.json, build into `<scratch>/h-<name>-out`):
+
+```
+(a) order press, news, video, tour, newsletter
+build exit 0
+$ grep -o 'class="label">[^<]*' <scratch>/h-a-out/index.html
+class="label">New album
+class="label">Running Wild
+class="label">News
+class="label">Official video
+class="label">On tour
+class="label">Stay in touch
+class="label">Elsewhere
+class="label">Join the mailing list
+(b) video and newsletter off
+build exit 0
+$ grep -c 'Official video' <scratch>/h-b-out/index.html
+0
+$ grep -c 'id="newsletter"' <scratch>/h-b-out/index.html
+0
+$ diff -rq <scratch>/d6 <scratch>/h-b-out
+Files d6/index.html and h-b-out/index.html differ
+(c) all off
+build exit 0
+$ grep -o 'class="label">[^<]*' <scratch>/h-c-out/index.html
+class="label">New album
+class="label">Elsewhere
+class="label">Join the mailing list
+$ grep -c 'site-footer\|hero-photo hero-home-b' <scratch>/h-c-out/index.html
+2
+(d) key "nonsense"
+build exit 1
+[11ty] 2. DESIGN CHECK FAILED. The site was NOT updated and still shows the last working version.
+[11ty] - home.json: section 1 has the unknown key "nonsense" (known: tour, video, news, press, newsletter)
+(e) press missing from the file
+build exit 0
+$ grep -o 'class="label">[^<]*' <scratch>/h-e-out/index.html
+class="label">New album
+class="label">On tour
+class="label">Official video
+class="label">News
+class="label">Stay in touch
+class="label">Running Wild
+class="label">Elsewhere
+class="label">Join the mailing list
+$ node scripts/check-design.mjs --data <scratch>/h-e | grep home
+ok   home sections: tour, video, news, newsletter, press
+```
+
+("Running Wild" is the label of the press section, "Stay in touch" the mailing list band, "Elsewhere" and "Join the mailing list" are in the footer; the "(d)" log line starts with "2." because Eleventy numbers the nested error causes.)
+
+Shots: `docs/shots/design-settings/home-order/a-press-news-video-tour/home_{1440,390}.jpg` and `.../b-video-and-mailing-list-off/home_{1440,390}.jpg` (`node scripts/design-shots.mjs --shoot <scratch>/h-a-out --out ...`). Looked at both at 1440: (a) press cards right under the hero, then news, the dark video band, the tour list, the mailing list band, the footer; spacing between bands as on every other page. (b) hero, tour, news, press, then straight into the footer; the footer still has its sign-up field. No section lost its images (the news cards show their photos in both).
+
+## D7 Menu
+
+Files: `src/_data/menu.js` (new; reads nav.json through `readMenu` of `lib/design.js`, returns the visible items as `{ label, href, external, also }`, a broken menu stops the build with the plain English block), `src/_includes/header.njk` (loops over `menu`; external items get `target="_blank" rel="noopener"` and are never marked; the `aria-current` logic with `also` is unchanged), `lib/design.js` (`MENU_PAGES`, `readMenu`, `menuMaxChars`), `scripts/check-design.mjs` (menu line, `--site <dir>` checks that every internal target exists; output order now: contrast rows, home sections, menu, "design ok"), `scripts/shots.mjs` (skips items without `url`, one line). `src/_data/nav.json` unchanged.
+
+```
+$ git diff --stat feat/cms-logo -- src/_data/nav.json
+                                           (empty)
+$ npx @11ty/eleventy --output=<scratch>/d7 --quiet && diff -rq <scratch>/d6 <scratch>/d7; echo rc=$?
+rc=0
+$ grep -o 'aria-current="page">[^<]*' <scratch>/d7/behind-the-songs/index.html
+aria-current="page">MUSIC
+$ npm run -s check:design | tail -3
+ok   home sections: tour, video, news, press, newsletter
+ok   menu: 8 visible, 41 letters: HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+design ok
+$ node scripts/check-design.mjs --site <scratch>/d7 | tail -2
+ok   menu targets: 8 internal pages exist in <scratch>/d7
+design ok
+$ node scripts/check-design.mjs --site <scratch>/emptysite      (empty folder: every target missing)
+- menu: "HOME" points to /, but the built site has no such page
+- menu: "MUSIC" points to /music/, but the built site has no such page
+...
+```
+
+Scratch copies (`<scratch>/menu.sh <name> '<edit>'`: `mkcopy.sh`, nav.json edited in the copy, build into `<scratch>/m-<name>-out`):
+
+```
+PHOTOS visible: false                  -> build exit 0
+  d7: 8 links in the menu of /music/
+  m-photos-off-out: 7 links in the menu of /music/
+  >HOME</a> >MUSIC</a> >TOUR</a> >VIDEOS</a> >PRESS</a> >NEWS</a> >CONTACT</a> 
+  check-design --data <scratch>/m-photos-off --site <scratch>/m-photos-off-out:
+  ok   menu: 7 visible, 35 letters: HOME MUSIC TOUR VIDEOS PRESS NEWS CONTACT
+  ok   menu targets: 7 internal pages exist in m-photos-off-out
+  design ok
+new item {"label":"Shop","external_url":"https://sarischorr.bandcamp.com"} -> build exit 0
+  <a href="https://sarischorr.bandcamp.com" target="_blank" rel="noopener">Shop</a>
+all-off -> build exit 1
+  [11ty] - menu: no visible item. At least one menu item must be shown
+label17b -> build exit 1
+  [11ty] - menu: menu item 3 ("TOUR DATES TICKET") has a label of 17 characters, at most 16 fit
+nonsense -> build exit 1
+  [11ty] - menu: menu item 3 ("TOUR") points to "/nonsense/", which is not one of the site's pages (/, /music/, /tour/, /videos/, /photos/, /press/, /news/, /contact/, /bio/, /behind-the-songs/)
+http -> build exit 1
+  [11ty] - menu: menu item 9 ("Shop") has the External link "http://sarischorr.bandcamp.com"; it must start with https://
+both -> build exit 1
+  [11ty] - menu: menu item 3 ("TOUR") needs either a Page or an External link, not both
+toolong -> build exit 1
+  [11ty] - menu: the 9 visible labels have 52 letters together; with 9 items at most 46 fit on one line. Shorten a label or hide an item
+ten -> build exit 1
+  [11ty] - menu: 10 visible items, at most 9 fit on one line
+```
+
+(`label17b` = TOUR renamed "TOUR DATES TICKET", 17 characters; `http` = Shop with `http://`; `both` = TOUR with Page and External link; `toolong` = a 9th item "MERCH STORE" (9 items, 52 letters); `ten` = BIO and SHOP added, 10 items.)
+
+**Measurement for rule 5 (plan section 4), and a correction of the plan's 52.** `<scratch>/navmax.mjs` loads `/music/` of each font pair's matrix build, replaces the menu with N items of the letters of today's labels (and, as a worst case, all "W") and finds the largest total that keeps the row on one line with the header height unchanged:
+
+```
+site-fonts-classic: 961 9 items mix: 38; 961 8 items mix: 41; 961 7 items mix: 43; 961 6 items mix: 45; 961 9 items W: 27; 961 8 items W: 29; 1050 9 items mix: 46; 1050 8 items mix: 49; 1050 7 items mix: 51; 1050 6 items mix: 54; 1050 9 items W: 33; 1050 8 items W: 35
+site-fonts-vintage: 961 9 items mix: 38; 961 8 items mix: 41; 961 7 items mix: 43; 961 6 items mix: 45; 961 9 items W: 27; 961 8 items W: 29; 1050 9 items mix: 46; 1050 8 items mix: 49; 1050 7 items mix: 51; 1050 6 items mix: 54; 1050 9 items W: 33; 1050 8 items W: 35
+site-fonts-poster: 961 9 items mix: 43; 961 8 items mix: 45; 961 7 items mix: 48; 961 6 items mix: 51; 961 9 items W: 31; 961 8 items W: 33; 1050 9 items mix: 53; 1050 8 items mix: 56; 1050 7 items mix: 58; 1050 6 items mix: 61; 1050 9 items W: 38; 1050 8 items W: 40
+site-fonts-editorial: 961 9 items mix: 43; 961 8 items mix: 46; 961 7 items mix: 49; 961 6 items mix: 51; 961 9 items W: 34; 961 8 items W: 36; 1050 9 items mix: 53; 1050 8 items mix: 56; 1050 7 items mix: 59; 1050 6 items mix: 62; 1050 9 items W: 41; 1050 8 items W: 44
+site-fonts-slab: 961 9 items mix: 39; 961 8 items mix: 41; 961 7 items mix: 43; 961 6 items mix: 45; 961 9 items W: 28; 961 8 items W: 30; 1050 9 items mix: 47; 1050 8 items mix: 50; 1050 7 items mix: 52; 1050 6 items mix: 55; 1050 9 items W: 35; 1050 8 items W: 36
+```
+
+Result: today's 8 items with 41 letters are already exactly the 961 px limit of Classic and Vintage. A 961 px rule would forbid any added item, including the plan's own "Shop" example. The check therefore uses the 1050 px row: `3 x letters + 8 x items <= 210` (9 items: 46 letters, 8: 48, 7: 51, 6: 54), at most 9 items. Consequence: a 9th item fits from about 1050 px up; between 961 and about 1050 px the row breaks into two lines. Shots of exactly that case (Shop added, 9 items, 45 letters, Classic, the widest pair) at 1440, 1050, 961 and 390: `docs/shots/design-settings/menu/shop-9-items-classic/tour_{1440,1050,961,390}.jpg`. Looked at the header of each: 1440 and 1050 one line; at 961 "SHOP" drops alone to a second line and the header grows, readable but not pretty; 390 shows the hamburger as always. All-W labels wrap much earlier (27 to 41 letters): the rule assumes ordinary words. Decision for Sophie: keep 1050 (more freedom, a possible second line on narrow laptops) or go strict to 961 (no item can be added without shortening another).
+
+## D8 CMS: collection "Design settings", app_title
+
+Files: `src/admin/config.yml` (`app_title: Sari Schorr` next to `site_url`; divider and the file collection `design` with `look`, `home`, `menu` at the end of `collections`, as in plan 1.3; the menu hint names the measured limit; no line of `backend` touched), `scripts/admin-local.mjs` (the three design editors in the editor pass; new part 4b reads what each editor shows and takes light-theme shots; with `--write` one roundtrip per design file, the changed file kept in `<out>/steps/`), `docs/shots/design-settings/cms/` (new). The other collection shots that `--shots` also writes were moved out of the repo into `<scratch>/cms-other`; only `design_*` is committed.
+
+Sveltia behaviours the plan flagged as unverified, all seen working in the OPFS run (no fallback needed):
+- `root: true` on the menu list: nav.json stays a top-level list (`head -c 1` = `[`), MUSIC keeps `also`.
+- `widget: hidden` inside list items (`key`, `also`): no UI. `readonly: true` on the section name: input is read-only.
+- Colour field: `allowInput` gives a text box next to the swatch; a typed `#cf6a3a` is saved as typed, lower case (the build lowercases anyway). Clicking the swatch opens Chromium's own picker (RGB fields, eyedropper), shot `design_look_colour_picker_clicked_light.jpg`.
+- Saving the menu adds `"visible": true` to every item (the default of the switch); saving home.json writes the same data with one key per line. Both build to the same site.
+- `allow_add: false` / `allow_remove: false` on the sections list: no Add button, no remove button. The menu list has Add and remove (max 9, min 1).
+
+```
+$ npm run build && npm run -s admin:smoke
+[11ty] Copied 111 Wrote 73 files in 0.18 seconds (v3.1.6)
+smoke ok
+$ node scripts/admin-local.mjs --out <scratch>/local-d8b --shots docs/shots/design-settings/cms --write --jpeg <scratch>/../test-4032.jpg
+copied 256 files of src/ into OPFS folder "sarischorr-site" (+ .git/HEAD stub)
+sidebar: News = 42
+sidebar: Videos = 20
+sidebar: Photos = 10
+sidebar: Press quotes = 8
+sidebar: Pages = 6
+sidebar: Design settings = 3
+editor design/look: 3 labels expected, 3 on screen; hidden - without UI
+editor design/home: 1 labels expected, 1 on screen; hidden - without UI
+editor design/menu: 1 labels expected, 1 on screen; hidden - without UI
+design look: 8 of 8 field labels on screen; 6 colour pickers; values #f6f1e7 #fbf8f2 #1a1d20 #696e73 #c19a4f #0f1519; switch false
+design home: "5 Sections"; entries Tour dates (read-only), Featured video (read-only), Latest news (read-only), Latest press (read-only), Mailing list (read-only); switches true,true,true,true,true; Add button absent; remove buttons 0 (close icons 0); key field without UI
+design menu: "8 Menu items"; labels HOME, MUSIC, TOUR, VIDEOS, PHOTOS, PRESS, NEWS, CONTACT; Add button present; also field without UI
+write: design/look Accent typed as #cf6a3a: after save "{ \"colors\": { \"background\": \"#f6f1e7\", \"surface\": \"#fbf8f2\", \"text\": \"#1a1d20\", \"muted\": \"#696e73\", \"accent\": \"#cf6a3a\", \"dark\": \"#0f1519\" }, \"readable_accent\": false, \"font_pair\": \"classic\" } "
+write: design/look put back: byte-identical to the repo
+write: design/home Featured video switched off: after save "{ \"sections\": [ { \"key\": \"tour\", \"name\": \"Tour dates\", \"visible\": true }, { \"key\": \"video\", \"name\": \"Featured video\", \"visible\": false }, { \"key\": \"news\", \"name\": \"Latest news\", \"visible\": true }, { \"key\": \"press\", \"name\": \"Latest press\", \"visible\": true }, { \"key\": \"newsletter\", \"name\": \"Mailing list\", \"visible\": true } ] } "
+write: design/home put back: same data as the repo, other line breaks
+write: design/menu TOUR renamed TOUR DATES: after save "[ { \"label\": \"HOME\", \"url\": \"/\", \"visible\": true }, { \"label\": \"MUSIC\", \"url\": \"/music/\", \"visible\": true, \"also\": [ \"/behind-the-songs/\" ] }, { \"label\": \"TOUR DATES\", \"url\": \"/tour/\", \"visible\": true }, { \"label\": \"VIDEOS\", \"url\": \"/videos/\", \"visible\": true }, { \"label\": \"PHOTOS\", \"url\": \"/photos/\", \"visible\": true }, { \"label\": \"PRESS\", \"url\": \"/press/\", \"visible\": true }, { \"label\": \"NEWS\", \"u"
+write: design/menu put back: DIFFERENT data: "[ { \"label\": \"HOME\", \"url\": \"/\", \"visible\": true }, { \"label\": \"MUSIC\", \"url\": \"/music/\", \"visible\": true, \"also\": [ \"/behind-the-songs/\" ] }, { \"label\": \"TOUR\", \"url\": \"/tour/\", \"visible\": true }, { \"label\": \"VIDEOS\", \"url\": \"/videos/\", \"visible\": true }, { \"label\": \"PHOTOS\", \"url\": \"/photos/\", \"visible\": true }, { \"label\": \"PRESS\", \"url\": \"/press/\", \"visible\": true }, { \"label\": \"NEWS\", \"url\": \""
+changed: src/_data/nav.json (632 bytes)
+changed: src/_data/home.json (460 bytes)
+10 files new or changed, 0 removed
+```
+
+(The news, photos and pages lines of the same run are unchanged from S33 and C2: every editor "N labels expected, N on screen", the five roundtrips "changed and changed back". Full report: `<scratch>/local-d8b/report.txt`.) The menu "put back" line says "DIFFERENT data" only because of the added `"visible": true` per item.
+
+Build with the files the CMS wrote, in a scratch copy:
+
+```
+$ head -c 1 <scratch>/local-d8b/src/_data/nav.json
+[
+$ <scratch>/mkcopy.sh <scratch>/c8 && cp <scratch>/local-d8b/src/_data/{nav,home}.json <scratch>/c8/src/_data/ && npx @11ty/eleventy --output=<scratch>/c8out --quiet
+[11ty] Copied 111 Wrote 73 files in 3.05 seconds (41.8ms each, v3.1.6)
+$ diff -rq <scratch>/d7 <scratch>/c8out
+Files d7/admin/config.yml and c8out/admin/config.yml differ
+$ <scratch>/mkcopy.sh <scratch>/c8b && cp <scratch>/local-d8b/steps/design-changed.json <scratch>/c8b/src/_data/design.json && npx @11ty/eleventy --output=<scratch>/c8bout --quiet
+$ grep -- '--gold:' <scratch>/c8bout/assets/css/tokens.css
+  --gold:     #cf6a3a;
+$ node scripts/check-design.mjs --data <scratch>/c8b | tail -1
+design ok
+```
+
+`app_title`:
+
+```
+$ node scripts/admin-logo-shots.mjs --shots <scratch>/title
+light: data-theme=light; sign-in logo /assets/img/logo-cms.png 400x160 at 520,229
+light: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
+dark: data-theme=dark; sign-in logo /assets/img/logo-cms.png 400x160 at 520,229
+dark: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
+```
+
+The sign-in screen now reads "Sari Schorr" under the logo (before: "Sveltia CMS"); `docs/shots/design-settings/cms/design_signin_title_light.jpg`. Logo sizes unchanged.
+
+Looked at (light theme, 1440): Colours and fonts (six swatches with hex boxes and hints, the switch off, the five font pairs as radio buttons with Classic chosen), Home page sections collapsed (five numbered rows with the section names, drag handles, up/down arrows, no Add) and expanded (read-only name, switch), Menu collapsed (eight labels, Add Menu item) and expanded (Label, Page select, empty External link, switch), the colour picker open over the Text field. Shots: `docs/shots/design-settings/cms/design_{look_editor_light,home_editor_collapsed_light,home_editor_expanded_light,menu_editor_collapsed_light,menu_editor_expanded_light,look_colour_picker_clicked_light,signin_title_light,list}.jpg` (plus the tall editor-pass shots `design_{look,home,menu}_editor.jpg`). Needs live sighting: the colour picker in Chrome and Safari with a real GitHub login, the dark Sveltia theme, and the sign-in screen after a real login abort (plan section 10, items 1 and 6).
+
+## D9 How-to, preset files, README
+
+Files: `docs/HOW-TO.md` (new section "Design settings" after "The fixed pages", text of plan 6.2 plus: the menu length, what "Readable accent text" does, the preset table; "Please do not change" unchanged), `reference/design-presets/{cream-gold,sunset-rust,midnight-gold}.json` (new, full design.json each; `cream-gold.json` is byte-identical to today's `src/_data/design.json`, so `cp` restores it), `README.md` (section "Design settings": files, check, reset, adding a font pair or a menu page, pixel comparison; folder map and script list updated), `src/assets/css/site.css` (two rules for `.prose table`: the preset table on the how-to page rendered as an unstyled grid with the two column headings run together; no other built page has a `<table>`, checked with `grep -rl '<table'`), `scripts/design-shots.mjs` (`--matrix` also saves `home_<width>_menu-open.jpg` below 961 px).
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d9b --quiet
+[11ty] Copied 111 Wrote 73 files in 3.08 seconds (42.2ms each, v3.1.6)
+$ grep -c '<h2' <scratch>/d9b/admin/how-to/index.html
+10
+$ grep -c $'\u2014' docs/HOW-TO.md
+0
+$ cmp reference/design-presets/cream-gold.json src/_data/design.json && echo "cream-gold = design.json"
+cream-gold = design.json
+$ for k in cream-gold sunset-rust midnight-gold; do (copy, cp preset to design.json, check, build); done
+cream-gold: design ok, build: [11ty] Copied 111 Wrote 73 files in 3.05 seconds (41.8ms each, v3.1.6)
+sunset-rust: design ok, build: [11ty] Copied 111 Wrote 73 files in 3.07 seconds (42.1ms each, v3.1.6)
+midnight-gold: design ok, build: [11ty] Copied 111 Wrote 73 files in 3.07 seconds (42.0ms each, v3.1.6)
+$ node scripts/design-shots.mjs --compare <scratch>/d9 <scratch>/d9b --pages /,/news/sari-sells-out-london/,/bio/,/admin/how-to/     (the table CSS)
+same / 1440 1440x4119: 0 differing pixels
+same / 390 390x5632: 0 differing pixels
+same /news/sari-sells-out-london/ 1440 1440x2494: 0 differing pixels
+same /news/sari-sells-out-london/ 390 390x3438: 0 differing pixels
+same /bio/ 1440 1440x2387: 0 differing pixels
+same /bio/ 390 390x2723: 0 differing pixels
+DIFF /admin/how-to/ 1440 1440x3710: size differs: 1440x3710 vs 1440x3721 differing pixels
+DIFF /admin/how-to/ 390 390x5560: size differs: 390x5560 vs 390x5565 differing pixels
+8 shots, 2 differing
+$ node scripts/design-shots.mjs --matrix colors --out docs/shots/design-settings/colors --scratch <scratch>/mxc
+ok   cream-gold / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold /contact/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold /contact/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold /tour/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold /tour/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold-readable / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold-readable / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold-readable /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold-readable /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold-readable /contact/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold-readable /contact/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   cream-gold-readable /tour/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   cream-gold-readable /tour/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   midnight-gold / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   midnight-gold / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   midnight-gold /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   midnight-gold /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   midnight-gold /contact/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   midnight-gold /contact/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   midnight-gold /tour/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   midnight-gold /tour/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   sunset-rust / 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   sunset-rust / 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   sunset-rust /news/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   sunset-rust /news/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   sunset-rust /contact/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   sunset-rust /contact/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+ok   sunset-rust /tour/ 1440: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 1440
+ok   sunset-rust /tour/ 390: heading Libre Baskerville 700 loaded: true, body Inter 400 loaded: true, scrollWidth 390
+matrix colors ok: docs/shots/design-settings/colors
+```
+
+Looked at: Home 1440 of all four (top 2600 px side by side) and Midnight and Gold at 390 (menu open, Tour, Contact, News).
+- Cream and Gold: today's site.
+- Cream and Gold, readable accent text on: the tour dates, the small labels ("ON TOUR", "NEWS") and the active menu item turn dark bronze (`#836936`); buttons, lines and the hero stay gold. Calmer, the gold character stays.
+- Sunset Rust: rust buttons and labels, warmer dark bands (`#17110e`); fits the hero photo.
+- Midnight and Gold: the header is dark with the white logo, cards lift slightly from the page, tour rows and contact cards readable, the opened mobile menu dark with gold for HOME. Page background and dark bands are close, the band edges almost disappear (as the plan said).
+Shots: `docs/shots/design-settings/colors/<preset>/{home,news,contact,tour}_{1440,390}.jpg` and `home_390_menu-open.jpg`, presets `cream-gold`, `cream-gold-readable`, `sunset-rust`, `midnight-gold`. How-to page: `docs/shots/design-settings/how-to/admin-how-to_{1440,390}.jpg` (looked at the new section and the table at 1440). Needs live sighting: Midnight and Gold on a phone (plan section 10, item 4).
+
+## D10 Final checks, PR
+
+```
+$ npx @11ty/eleventy --output=<scratch>/d10
+[11ty] Copied 111 Wrote 73 files in 3.06 seconds (42.0ms each, v3.1.6)
+$ diff -rq <scratch>/base <scratch>/d10 | wc -l
+      33
+$ diff -rq <scratch>/base <scratch>/d10 | grep -v '^Only in d10/assets/fonts'
+Files base/admin/config.yml and d10/admin/config.yml differ
+Files base/admin/how-to/index.html and d10/admin/how-to/index.html differ
+Files base/assets/css/site.css and d10/assets/css/site.css differ
+Files base/assets/css/tokens.css and d10/assets/css/tokens.css differ
+$ diff -rq <scratch>/base <scratch>/d10 | grep -c '^Only in d10/assets/fonts'
+29
+$ diff <scratch>/base/assets/css/tokens.css <scratch>/d10/assets/css/tokens.css
+12a13,14
+>   --ink-rgb:  15, 21, 25;   /* --ink as channels, for rgba() shades over photos */
+>   --ink-deep-rgb: 5, 10, 13;   /* --ink minus (10, 11, 12), mobile photo shade */
+19c21
+<   --muted:    #6b7075;
+---
+>   --muted:    #696e73;
+27a30
+>   --accent-text: #c19a4f;   /* accent for small text on light backgrounds */
+$ find <scratch>/base -name '*.html' | wc -l ; find <scratch>/d10 -name '*.html' | wc -l
+      72
+      72
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/d10 | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run build && npm run -s admin:smoke
+[11ty] Copied 111 Wrote 73 files in 0.18 seconds (v3.1.6)
+smoke ok
+$ npm run -s check:design | tail -4
+ok   B2  #c19a4f on #fbf8f2: 2.48 (min 2.3) chips and Read more on cards
+ok   home sections: tour, video, news, press, newsletter
+ok   menu: 8 visible, 41 letters: HOME MUSIC TOUR VIDEOS PHOTOS PRESS NEWS CONTACT
+design ok
+$ node scripts/check-design.mjs --site _site | tail -2
+ok   menu targets: 8 internal pages exist in _site
+design ok
+$ npm run -s check:consent -- --scratch <scratch>/consent-d10 | tail -3
+ok   (b) 390 px: no horizontal scroll: scrollWidth 390
+ok   (b) 390 px: Accept loads the tags: 3
+consent ok
+$ node scripts/admin-local.mjs --out <scratch>/local-d10 --write --jpeg <scratch>/../test-4032.jpg; echo "exit $?"
+exit 0
+$ grep -c 'MISSING\|LEAKED\|error' <scratch>/local-d10.txt
+0
+sidebar: Design settings = 3
+write: design/look put back: byte-identical to the repo
+write: design/home put back: same data as the repo, other line breaks
+write: design/menu put back: DIFFERENT data: "[ { \"label\": \"HOME\", \"url\": \"/\", \"visible\": true }, { \"label\":
+10 files new or changed, 0 removed
+$ node scripts/shots.mjs --pages /,/music/ --widths 1440 --out <scratch>/shots-check | tail -2
+| home | 1440 | 1440 | yes | true | true | 14 APR 2027 \| ERFURT \| Museumskeller, Germany \| TICKETS | - |
+| music | 1440 | 1440 | yes | true | true | - | - |
+$ node scripts/design-shots.mjs --compare <scratch>/base <scratch>/d10 | tail -1
+30 shots, 30 differing
+$ node scripts/design-shots.mjs --compare <scratch>/d3 <scratch>/d10 --pages (all 14 except /admin/how-to/) | tail -1
+28 shots, 0 differing
+```
+
+Every HTML page except the how-to is byte-identical to before the package. The pixel differences against the base all come from D3 (Secondary text one step darker, 1760 to 120514 anti-aliased pixels per page, most on Behind the Songs, which has a lot of grey text): from D3 to D10 nothing visible changed on any page except the how-to (new section). Intentional differences against `feat/cms-logo`: `site.css` (tokens, `--accent-text`, lining-nums, the how-to table), `tokens.css` (3 new tokens, `--muted`), `admin/config.yml`, `admin/how-to/index.html`, 29 new files in `assets/fonts/`.
+
+## Design settings result
+
+Pushed `feat/design-settings` D1 to D10, PR to `feat/cms-logo` (stacked on #8). For Sophie first: the two decisions set as defaults (readable accent text off: compare `docs/shots/design-settings/colors/cream-gold` with `cream-gold-readable`; D3 muted, revertable alone) and the menu rule (D7: 1050 px row instead of the plan's 52 letters, a 9th item wraps between 961 and about 1050 px). Fallback used: D6 `asyncEach` (the plan's for-loop and its if-branch fallback both left the news section empty). Needs live sighting: colour picker with a real GitHub login in Chrome and Safari; the whole red/green path after the merge incl. the "Run failed" email and the Summary tab; five font pairs on iPhone and Retina; Midnight and Gold on a phone; 9-item menu on a 1024 px tablet; sign-in screen in the dark Sveltia theme. Throwaway branch `test/design-fail` stays until Sophie deletes it.
+
+# CMS logo
+
+Spec: CoS brief 09.12.2026 after Sophie's feedback the same day (dark logo on a dark background, almost unreadable at sign-in and top left; use the white logo; top-left logo a bit larger). Branch `feat/cms-logo` from `feat/phase4-consent-legal` fc2a790 (PR #7, open); this PR is stacked on #7. Commits `L<n>: ...`. `<scratch>` = the agent's session scratchpad. Public site header and footer logos are not touched (`git diff feat/phase4-consent-legal --stat -- src/_includes src/assets/css` is empty).
+
+## What Sveltia 0.273.1 offers (read in the bundle and `types/public.d.ts` from unpkg)
+
+- `logo` has exactly two options: `src` and `show_in_header` (JSON schema `LogoOptions`, `additionalProperties: false`). No light/dark variant, no size. `src` is used on the sign-in screen, in the app bar and as the favicon.
+- Sizes are fixed in Sveltia's component CSS: sign-in `.logo` `height: 160px; width: auto` (120px under 768px); app bar `img.logo` `width: 24px; height: 24px; object-fit: contain` inside a square 32px `button.iconic` (`aspect-ratio: 1/1`).
+- Custom CSS: no `registerCustomStyle`; `registerPreviewStyle` only styles the preview pane. A `<style>` in `src/admin/index.html` works because Sveltia renders into the normal document (no shadow DOM).
+- Theme: Sveltia sets `html[data-theme="light"|"dark"]` (auto from `prefers-color-scheme`, or the user's choice in Preferences).
+
+## Decision
+
+- **One logo treatment readable in both themes, through the official option.** `logo.src: /assets/img/logo-cms.png` = `logo-white.png` (650x225) centred on a plate in the site's `--ink` #0f1519, 750x300, corner radius 20px, transparent outside the corners. Made once with Playwright from `logo-white.png` (screenshot of a div with `omitBackground`; the one-off script stayed in `<scratch>`, the parameters are these). On the light theme it reads as a dark badge; on the dark theme the plate is close to the app bar colour and the white letters carry it. Also fixes the browser tab icon, which uses the same file.
+- **Not chosen: theme-aware swap** (white in dark, black in light) would need `html[data-theme=dark] img.logo { content: url(...) }` on the sign-in screen as well, i.e. CSS on Sveltia internals for the legibility itself. With the plate, legibility depends on no selector at all; only the size does.
+- **Size needs CSS** (no option). Two rules in `src/admin/index.html`, scoped to the app bar so the sign-in logo is not affected:
+  - `.sui.toolbar img.logo { width: auto; height: 32px; }`
+  - `.sui.toolbar button.iconic:has(> img.logo) { aspect-ratio: auto; width: auto; padding: 0 2px; }`
+  - Selectors relied on: `.sui.toolbar` (Sveltia UI toolbar, class `sui toolbar horizontal primary`), `img.logo`, `button.iconic`. If an upgrade renames them, the logo falls back to Sveltia's 24x24: still readable thanks to the plate, only small again. Check the app bar after every Sveltia version bump (`npm run admin:logo-shots`).
+
+## L1 Logo file, config, CSS, screenshot harness
+
+Commit 858aa76. Files: `src/assets/img/logo-cms.png` (new), `src/admin/config.yml` (`logo.src`, comment), `src/admin/index.html` (`<style>`, two rules), `scripts/admin-logo-shots.mjs` (new; serves `_site`, opens `/admin/` in Playwright Chromium with `colorScheme` light and dark, gets past sign-in with the OPFS trick of `admin-local.mjs`, prints `data-theme` and the rendered logo boxes, saves screenshots; `--dom` prints the parent chain of the app bar logo), `package.json` (script `admin:logo-shots`), `docs/shots/cms-logo/` (new).
+
+Sizes (rendered box of `img.logo`, 1440x900 viewport, from the script):
+
+| Place | Before | After |
+|---|---|---|
+| Sign-in | 462x160 (black logo, transparent) | 400x160 plate, letters about 347x120 |
+| App bar | 24x24 box, letters about 24x8 | 80x32 plate, letters about 69x24 |
+
+The app bar is 56px high; the 32px logo sits at y 12 like the 32px buttons next to it.
+
+```
+$ node scripts/admin-logo-shots.mjs --shots <scratch>/before --dom      (before, fc2a790)
+light: data-theme=light; sign-in logo /assets/img/logo-black.png 462x160 at 489,229
+light: app bar logo /assets/img/logo-black.png 24x24 at 14,16
+img.logo.svelte-15c9hhi 24x24
+  < button.sui.button.ghost.medium.svelte-1ejy9c4.iconic[role=button] 32x32
+  < div.buttons[role=none] 390x36
+  < div.inner.svelte-1b537d2[role=none] 0x0
+  < div.sui.toolbar.horizontal.primary.svelte-1b537d2[role=toolbar] 1440x56
+dark: data-theme=dark; sign-in logo /assets/img/logo-black.png 462x160 at 489,229
+dark: app bar logo /assets/img/logo-black.png 24x24 at 14,16
+$ npx @11ty/eleventy && node scripts/admin-logo-shots.mjs                 (after)
+light: data-theme=light; sign-in logo /assets/img/logo-cms.png 400x160 at 520,229
+light: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
+dark: data-theme=dark; sign-in logo /assets/img/logo-cms.png 400x160 at 520,229
+dark: app bar logo /assets/img/logo-cms.png 80x32 at 13,12
+logo shots ok: docs/shots/cms-logo
+$ npm run -s admin:smoke
+smoke ok
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- _site | tail -1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s check:consent -- --scratch <scratch>/consent | tail -1
+consent ok
+```
+
+Screenshots, looked at: `docs/shots/cms-logo/signin_light.png`, `signin_dark.png`, `appbar_light.png`, `appbar_dark.png`, plus `appbar_light_crop.png` and `appbar_dark_crop.png` (top left 480x72). In all four the white "SARI SCHORR" is clearly readable; before (`<scratch>/before/signin_dark.png`) the black logo on Sveltia's dark background was barely visible.
+
+Needs live sighting: (1) a Retina screen (shots are 1x; the 650px source is enough for 2x at 32px and 160px, not seen); (2) the browser tab icon with the plate (not captured by Playwright screenshots); (3) the app bar after a real GitHub login (the shots use local-repository mode; the header is the same component, not seen with GitHub); (4) Sveltia's Preferences theme switch overriding the system scheme (the shots only vary `prefers-color-scheme`).
+
+## L2 Log
+
+This section and the header lines.
+
+# Phase 4 part 1 (consent, legal)
+
+Spec: CoS brief 09.12.2026 (plan `plan-neue-site-2026-10-12.md` Phase 4 points 4 and 5, checklist "Meta Pixel feuert erst nach Accept"; tags from `analyse-2026-12-09.md` section 3). Branch `feat/phase4-consent-legal` from `feat/cms` 4928185 (PR #6, open, not merged); this PR is stacked on #6 (base `feat/cms`). One step = one commit = one push, `P4-<n>: ...`. `<scratch>` = the agent's session scratchpad. Not in this part: Bandsintown, MailerLite, Bandcamp embeds, sitemap/robots/OG/CNAME.
+
+## Decisions
+
+- **No banner while every tag is off.** All four tags are `enabled: false` (Sari has not said which ones she uses). With all off, `consent.needed` is false and the build writes no banner, no config, no `consent.js` and no "Cookie settings" link. Reason: nothing else on the site needs consent as built: YouTube is click to play (player from youtube-nocookie.com only after the click, Phase 1 code unchanged), fonts are self-hosted, the newsletter forms are plain HTML (still `onsubmit="return false"`, unchanged), Bandcamp is a link. A banner with nothing to decide would only train people to click it away. Open point below on Bandsintown and the YouTube preview images, which do contact third parties on page load.
+- **Choice tied to the set of tags.** localStorage key `sari-consent`, value `{version, choice, at}`. `version` = `consentVersion` from tracking.json plus the sorted keys of the enabled tags, so switching a tag on asks everyone again; nobody's old Accept covers a tag added later.
+- **Decline after Accept** removes the tags' first-party cookies and reloads the page (a loaded script cannot be unloaded).
+- **Legal pages in `src/legal/`, not in `src/content/pages/`.** Exclusion from the CMS is automatic: `src/admin/config.yml` has no collection that points at `src/legal/` (the pages collection lists its files one by one), so the CMS config is unchanged. Being outside `src/content/` also keeps them out of `collections.pages` and out of the draft/publish_at rule.
+- **Placeholders** `[[TO FILL: ...]]` in the Markdown; filter `toFill` (eleventy.config.js) turns them into `<mark class="to-fill">` in a loud yellow outside the token palette on purpose. Draft status sits in front matter `legal_status`, written into the page only as an HTML comment, plus a Nunjucks comment in each Markdown file.
+- **No redirects.** The 09.12. sitemap (`reference/sitemap-live-2026-12-09.txt`, 104 URLs) has no imprint, privacy, legal, terms or cookie URL (grep, 0 hits); the live page texts have none either. The live newsletter form says "review our Privacy Policy" without a link (MailerLite embed in `/newsletter`).
+
+## P4-1 Consent banner, tags in one data file
+
+Commit 3e64ffc. Files: `src/_data/tracking.json` (the one file to switch tags; `_readme` lines explain), `src/_data/consent.js` (derives `needed`, `tags`, `version`, `services`; fails the build on an unknown type or an ID in the wrong format), `src/_includes/consent-banner.njk` (first element in `<body>`, starts `hidden`, `role="dialog"`, `aria-modal="false"`, labelled and described; Accept and Decline with the same style), `src/_includes/layouts/base.njk` (banner at top, config JSON and `consent.js` at the end, both only when needed), `src/_includes/footer.njk` (legal links Imprint, Privacy, and "Cookie settings" button when needed), `src/assets/js/consent.js`, `src/assets/css/site.css`, `docs/CONSENT.md` (how to switch a tag on). The footer links pointed at pages that came with P4-2 (one commit with two dead footer links, not deployed).
+
+```
+$ npx @11ty/eleventy --output=<scratch>/p4-1
+[11ty] Copied 83 Wrote 69 files in 3.10 seconds (44.9ms each, v3.1.6)
+$ diff <scratch>/base/index.html <scratch>/p4-1/index.html      (base = feat/cms 4928185)
+254a255,258
+>       <ul class="footer-legal" aria-label="Legal">
+>         <li><a href="/imprint/">Imprint</a></li>
+>         <li><a href="/privacy/">Privacy</a></li>
+>       </ul>
+$ npm run -s test:publish | tail -1
+12 ok, 0 failed
+$ npm run -s check:redirects -- <scratch>/p4-1
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npx @11ty/eleventy && npm run -s admin:smoke
+smoke ok
+```
+
+Manual build of a scratch copy with all four tags on: the banner text reads "With your permission this site uses Meta Pixel, Google Ads and Google AdSense for advertising and to measure it." and the config is `{"version":"1:google-ads,google-adsense,meta-pixel-a,meta-pixel-b","tags":[...]}`.
+
+## P4-2 Imprint and privacy placeholder pages
+
+Commit acc7047. Files: `src/legal/imprint.md` (`/imprint/`, "Imprint / Impressum"), `src/legal/privacy.md` (`/privacy/`, "Privacy Policy / Datenschutz"), `src/legal/legal.11tydata.js`, `src/_includes/layouts/legal.njk`, `eleventy.config.js` (filter `toFill`), `src/assets/css/site.css`. Indexable (no `noindex`), not in `nav.json`. Privacy has one section per service, written from what the build does (checked in the 09.12. build: third-party `src` on public pages = only `i.ytimg.com` preview images; Bandsintown fetched by `site.js` on `/` and `/tour/`; `unpkg.com` only on `/admin/`). No legal basis, retention period or rights wording is claimed; those are `[[TO FILL]]`. Entity names of Bandsintown, MailerLite and Bandcamp are placeholders too (not checked, so not written). No text copied from other websites.
+
+```
+$ npx @11ty/eleventy --output=<scratch>/p4-2
+[11ty] Copied 83 Wrote 71 files in 3.08 seconds (43.4ms each, v3.1.6)
+$ diff -rq <scratch>/p4-1 <scratch>/p4-2 | grep -v /assets/
+Only in <scratch>/p4-2: imprint
+Only in <scratch>/p4-2: privacy
+$ grep -c 'class="to-fill"' <scratch>/p4-2/imprint/index.html <scratch>/p4-2/privacy/index.html
+imprint/index.html:8
+privacy/index.html:20          (21 after the P4-5 wording fix, Bandsintown link placeholder)
+$ grep -c "\[\[" (each page)     1 each = only the DRAFT HTML comment, every placeholder converted
+$ test:publish 12 ok, 0 failed; check:redirects 0 unhandled; admin:smoke ok
+```
+
+## P4-3 check:consent
+
+Commit 9bf0ff4. `scripts/check-consent.mjs`, `npm run check:consent -- --scratch <dir> [--shots <dir>]`. Builds the repo as it is, and a scratch copy (repo without node_modules/_site/.git, node_modules symlinked) with every tag set to `enabled: true` in the copy's tracking.json; the repo file is never touched. Serves both, counts requests to facebook.net/.com, googletagmanager, googlesyndication, doubleclick, google-analytics, googleadservices in Playwright, then aborts them (nothing is sent to Meta or Google).
+
+Negative test: `consent.js` changed to load the tags before any choice; the check fails as it should (then `git checkout src/assets/js/consent.js`):
+
+```
+FAIL (b) first visit, before any choice: tracker requests: 3
+FAIL (b) second page, still no choice: tracker requests: 6
+FAIL (b) after Decline: tracker requests: 3
+FAIL (b) Decline, then 8 more page loads: no banner, tracker requests: 3
+FAIL (b) stored choice with an old version: banner again, tracker requests: 3
+5 failed
+```
+
+## P4-4 Button fix, screenshots
+
+Commit 7fb4fc5. First screenshots showed the banner buttons as light grey boxes with unreadable text: `.btn-outline-light` was made for `<a>`, a `<button>` keeps its browser background. Fixed with `background: transparent` in `.consent-actions .btn` (hover gold as elsewhere). Screenshots (looked at): `docs/shots/phase4/banner_1440.jpg`, `banner_390.jpg`, `footer_1440.jpg`, `footer_390.jpg` (all-on build, with "Cookie settings"), `imprint_1440.jpg`, `imprint_390.jpg`, `privacy_1440.jpg`, `privacy_390.jpg`. Banner at 390: 366 x 257 px, bottom of the viewport, no horizontal scroll.
+
+Full run of the check after the fix:
+
+```
+build as-is:  [11ty] Copied 83 Wrote 71 files in 3.06 seconds (43.1ms each, v3.1.6)
+build all-on: [11ty] Copied 83 Wrote 71 files in 3.06 seconds (43.0ms each, v3.1.6) (1526462504068824, 1539743972885048, AW-734218669, ca-pub-7102065386923041 enabled in the scratch copy)
+ok   (a) tags off, 8 pages: tracker requests: 0
+ok   (a) no banner element
+ok   (a) consent.js not requested: 0
+ok   (a) no Cookie settings link
+ok   (a) footer links Imprint and Privacy
+ok   (b) first visit: banner visible
+ok   (b) first visit, before any choice: tracker requests: 0
+ok   (b) second page, still no choice: tracker requests: 0
+ok   (b) first Tab lands inside the banner: Privacy Policy
+ok   (b) after Accept: tracker requests: 3 (connect.facebook.net, pagead2.googlesyndication.com, www.googletagmanager.com)
+ok   (b) after Accept: banner hidden
+ok   (b) reload after Accept: choice kept, tags load, no banner: 3 requests
+     stored: {"version":"1:google-ads,google-adsense,meta-pixel-a,meta-pixel-b","choice":"accepted","at":"2026-12-09T14:53:30.607Z"}
+ok   (b) footer Cookie settings reopens the banner
+ok   (b) reopened: focus on Accept: accepted
+ok   (b) Escape closes and returns focus to the footer link
+ok   (b) Accept then Decline: page reloads, no tracker requests after: 0
+ok   (b) after Decline: tracker requests: 0
+ok   (b) Decline, then 8 more page loads: no banner, tracker requests: 0
+ok   (b) Decline, footer link reopens the banner
+ok   (b) Decline then Accept: tags load without reload: 3
+ok   (b) stored choice with an old version: banner again, tracker requests: 0
+ok   (b) 390 px: banner inside the viewport: x 12, width 366, height 257
+ok   (b) 390 px: no horizontal scroll: scrollWidth 390
+ok   (b) 390 px: Accept loads the tags: 3
+consent ok
+```
+
+The 3 requests after Accept are the three loader scripts (aborted in the test). What the real scripts then send (Meta `/tr`, Google conversion pings) was not seen: **needs live sighting** with a tag switched on (Meta Pixel Helper / Network tab), after go-live.
+
+## P4-5 Log, one placeholder wording
+
+This commit: BUILD-LOG header and this section; `src/legal/privacy.md` Bandsintown link placeholder reads "Bandsintown privacy policy link" instead of "link".
+
+## Phase 4 part 1 result
+
+Open for Sophie / Sari:
+
+1. Which tags to switch on (Sari): pixel `1526462504068824`, pixel `1539743972885048`, Google Ads, AdSense. Until then all off, no banner.
+2. Fill the 29 `[[TO FILL]]` placeholders (8 imprint, 21 privacy), ideally with a lawyer's eye on legal bases and the imprint requirement.
+3. **Third-party contact on page load without consent, unchanged by this part:** Bandsintown (`rest.bandsintown.com`, fetched by the browser on `/` and `/tour/`) and the YouTube preview images (`i.ytimg.com`, 29 images on `/`, `/music/`, `/videos/`, `/epk/`, `/epk-maximum-booking/`). Both are described plainly in the privacy draft. Options for a later step: self-host the preview images at build time, and have the hourly build fetch the Bandsintown dates (plan Phase 4.1 already plans a JSON copy) so the browser never calls Bandsintown. Decide before go-live.
+4. Banner wording and look: needs Sophie's sighting (screenshots above).
 
 # Phase 3 Paket A (CMS)
 

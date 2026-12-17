@@ -34,6 +34,15 @@
 
     <div class="footer-bottom">
       <span>&copy; {{ build.year }} Sari Schorr</span>
+      {#- Legal links (Phase 4). "Cookie settings" only when a tag in
+          src/_data/tracking.json is enabled; consent.js opens the banner. #}
+      <ul class="footer-legal" aria-label="Legal">
+        <li><a href="/imprint/">Imprint</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        {%- if consent.needed %}
+        <li><button type="button" class="footer-consent" data-consent-open aria-controls="consent">Cookie settings</button></li>
+        {%- endif %}
+      </ul>
     </div>
   </div>
 </footer>

@@ -31,12 +31,13 @@ h1, h2, h3, h4 {
   font-weight: 700;
   margin: 0;
   line-height: 1.2;
+  font-variant-numeric: lining-nums;  /* Design settings: no old-style figures in any heading font (Playfair) */
 }
 
 p { margin: 0 0 var(--s4); }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
 }
 
@@ -67,7 +68,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
   margin: 0 0 var(--s3);
 }
 
@@ -168,7 +169,7 @@ p { margin: 0 0 var(--s4); }
   padding-block: var(--s3);
 }
 
-.wordmark img { height: 34px; width: auto; }
+.wordmark img { height: 40px; width: auto; }   /* 34 px until follow-up 3 (12.12.2026) */
 .wordmark { display: block; flex: 0 0 auto; }
 
 .site-nav {
@@ -179,7 +180,7 @@ p { margin: 0 0 var(--s4); }
 }
 
 .site-nav a {
-  font-size: 12px;
+  font-size: 12.5px;   /* 12 px until follow-up 3 (12.12.2026); 13 px wraps the row below 1062 px */
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -189,9 +190,9 @@ p { margin: 0 0 var(--s4); }
   border-bottom: 2px solid transparent;
 }
 
-.site-nav a:hover { color: var(--gold); }
+.site-nav a:hover { color: var(--accent-text); }
 .site-nav a[aria-current="page"] {
-  color: var(--gold);
+  color: var(--accent-text);
   border-bottom-color: var(--gold);
 }
 
@@ -246,7 +247,11 @@ p { margin: 0 0 var(--s4); }
 .nav-toggle span::before { top: -6px; }
 .nav-toggle span::after  { top: 6px; }
 
-@media (max-width: 960px) {
+/* Hamburger menu up to 1042 px (follow-up 4, 12.12.2026; was 960 px): the
+   menu row fits on one line only from 1043 px (measured, BUILD-LOG
+   Follow-up 3 and 4), so it never breaks into two lines. lib/design.js
+   checks the labels against the 1043 px row. */
+@media (max-width: 1042px) {
   .nav-toggle { display: inline-flex; }
   .site-nav,
   .site-social {
@@ -362,10 +367,10 @@ p { margin: 0 0 var(--s4); }
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(15, 21, 25, .55) 0%,
-    rgba(15, 21, 25, .18) 32%,
-    rgba(15, 21, 25, .72) 76%,
-    rgba(15, 21, 25, .95) 100%
+    rgba(var(--ink-rgb), .55) 0%,
+    rgba(var(--ink-rgb), .18) 32%,
+    rgba(var(--ink-rgb), .72) 76%,
+    rgba(var(--ink-rgb), .95) 100%
   );
 }
 
@@ -473,7 +478,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
 }
 
 .tour-strip-city {
@@ -504,8 +509,10 @@ p { margin: 0 0 var(--s4); }
   grid-template-columns: 150px minmax(0, 1fr) auto;
   gap: var(--s6);
   align-items: center;
-  background: var(--ink);
-  color: var(--text-on-ink);
+  /* Light card with a gold outline (follow-up 3, 12.12.2026; was ink). */
+  background: var(--paper-2);
+  color: var(--text);
+  border: 2px solid var(--gold);
   border-radius: var(--radius);
   padding: var(--s6);
 }
@@ -515,19 +522,19 @@ p { margin: 0 0 var(--s4); }
   font-size: 11px;
   letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--muted-on-ink);
+  color: var(--muted);
 }
 .next-show-day {
   font-family: var(--font-head);
   font-size: 54px;
   line-height: 1;
-  color: var(--gold-2);
+  color: var(--text);
 }
 .next-show-month {
   font-size: 12px;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--text-on-ink);
+  color: var(--text);
   margin-top: var(--s1);
 }
 .next-show-city {
@@ -535,15 +542,18 @@ p { margin: 0 0 var(--s4); }
   font-size: clamp(22px, 3vw, 30px);
   letter-spacing: .05em;
   text-transform: uppercase;
-  color: var(--white);
+  color: var(--text);
   margin: 0;
 }
 .next-show-venue { margin-top: var(--s1); }
 .next-show-meta {
   margin-top: var(--s2);
   font-size: 13px;
-  color: var(--muted-on-ink);
+  color: var(--muted);
 }
+/* "Info" button (no ticket link) on the light card: dark text, gold outline. */
+.next-show .btn-outline-light { color: var(--text); border-color: var(--gold); }
+.next-show .btn-outline-light:hover { background: var(--gold); color: var(--ink); }
 
 @media (max-width: 760px) {
   .next-show {
@@ -587,7 +597,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
 }
 
 .tour-city {
@@ -693,7 +703,7 @@ p { margin: 0 0 var(--s4); }
 
 .track-num {
   font-family: var(--font-head);
-  color: var(--gold);
+  color: var(--accent-text);
   font-size: 13px;
 }
 
@@ -744,7 +754,7 @@ p { margin: 0 0 var(--s4); }
   justify-content: center;
   color: var(--white);
   font-size: 20px;
-  background: rgba(15, 21, 25, .25);
+  background: rgba(var(--ink-rgb), .25);
 }
 
 .play-badge span {
@@ -886,7 +896,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
   margin-bottom: var(--s3);
 }
 
@@ -911,7 +921,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
   text-decoration: none;
 }
 .news-more:hover { text-decoration: underline; }
@@ -927,7 +937,7 @@ p { margin: 0 0 var(--s4); }
   gap: var(--s3);
 }
 .archive-list a { color: var(--text); text-decoration: none; }
-.archive-list a:hover { color: var(--gold); }
+.archive-list a:hover { color: var(--accent-text); }
 .archive-date { min-width: 110px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 
 /* ---------- CONTACT ---------- */
@@ -955,7 +965,7 @@ p { margin: 0 0 var(--s4); }
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--gold);
+  color: var(--accent-text);
 }
 .contact-icon svg {
   width: 19px;
@@ -972,7 +982,7 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
   margin-bottom: var(--s2);
 }
 
@@ -990,7 +1000,7 @@ p { margin: 0 0 var(--s4); }
 
 .contact-detail { font-size: 14px; }
 .contact-detail a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.contact-detail a:hover { color: var(--gold); }
+.contact-detail a:hover { color: var(--accent-text); }
 
 /* ---------- NEWSLETTER ---------- */
 
@@ -1130,9 +1140,12 @@ p { margin: 0 0 var(--s4); }
 .prose h2, .prose h3 { margin-top: var(--s6); }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose li + li { margin-top: var(--s2); }
-.prose a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+.prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .prose blockquote { margin-inline: 0; padding-left: var(--s4); border-left: 2px solid var(--line); }
 .prose img { max-width: 100%; }
+/* Tables in Markdown (how-to page, Design settings D9; no other page has one). */
+.prose table { border-collapse: collapse; font-size: 14px; }
+.prose th, .prose td { text-align: left; padding: var(--s1) var(--s5) var(--s1) 0; border-bottom: 1px solid var(--line-soft); }
 
 /* Home variant B (S16, rolled out S24): photo hero + album band. */
 .album-band .hero-album-grid img { box-shadow: none; }
@@ -1188,10 +1201,10 @@ p { margin: 0 0 var(--s4); }
 .hero-page::after {
   background: linear-gradient(
     180deg,
-    rgba(15, 21, 25, 0) 0%,
-    rgba(15, 21, 25, 0) 45%,
-    rgba(15, 21, 25, .65) 72%,
-    rgba(15, 21, 25, .94) 100%
+    rgba(var(--ink-rgb), 0) 0%,
+    rgba(var(--ink-rgb), 0) 45%,
+    rgba(var(--ink-rgb), .65) 72%,
+    rgba(var(--ink-rgb), .94) 100%
   );
 }
 .hero-page .wrap { padding-block: var(--s7) var(--s6); }
@@ -1213,10 +1226,10 @@ p { margin: 0 0 var(--s4); }
   .hero-page--overlay::after {
     background: linear-gradient(
       180deg,
-      rgba(5, 10, 13, 0) 0%,
-      rgba(5, 10, 13, 0) 38%,
-      rgba(5, 10, 13, .6) 62%,
-      rgba(5, 10, 13, .92) 100%
+      rgba(var(--ink-deep-rgb), 0) 0%,
+      rgba(var(--ink-deep-rgb), 0) 38%,
+      rgba(var(--ink-deep-rgb), .6) 62%,
+      rgba(var(--ink-deep-rgb), .92) 100%
     );
   }
   .hero-page--overlay .wrap { padding-block: 40px 34px; }
@@ -1230,7 +1243,7 @@ p { margin: 0 0 var(--s4); }
 .photo-item { margin: 0 0 var(--s5); }
 /* S22: news list pagination and post hero. */
 .news-title a { color: inherit; text-decoration: none; }
-.news-title a:hover { color: var(--gold); }
+.news-title a:hover { color: var(--accent-text); }
 .news-pagination {
   display: flex;
   justify-content: space-between;
@@ -1287,7 +1300,7 @@ p { margin: 0 0 var(--s4); }
 .epk-jump .wrap { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); padding-block: var(--s3); }
 .epk-jump a { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-2); text-decoration: none; }
 .epk-jump a:hover { text-decoration: underline; }
-.epk-stats strong { display: block; font-family: var(--font-head); font-size: clamp(24px, 2.6vw, 32px); color: var(--gold); }
+.epk-stats strong { display: block; font-family: var(--font-head); font-size: clamp(24px, 2.6vw, 32px); color: var(--accent-text); }
 .epk-stats span { display: block; margin-top: var(--s1); font-size: 14px; color: var(--muted); }
 .epk-album-booking { max-width: 900px; }
 .epk-album-booking .label { margin-bottom: var(--s3); }
@@ -1323,5 +1336,366 @@ p { margin: 0 0 var(--s4); }
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent-text);
+}
+
+/* ---- Phase 4: footer legal links, consent banner, legal pages ---- */
+.footer-legal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+.footer-legal a,
+.footer-consent {
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted-on-ink);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.footer-legal a:hover,
+.footer-consent:hover { color: var(--gold-2); }
+
+.consent {
+  position: fixed;
+  z-index: 1000;
+  left: var(--s5);
+  bottom: var(--s5);
+  width: min(440px, calc(100% - 2 * var(--s5)));
+  padding: var(--s5);
+  background: var(--ink);
+  color: var(--text-on-ink);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-dark);
+}
+.consent[hidden] { display: none; }
+.consent-title {
+  font-size: 18px;
+  color: var(--white);
+  margin-bottom: var(--s3);
+}
+.consent-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted-on-ink);
+  margin-bottom: var(--s4);
+}
+.consent-text a { color: var(--gold-2); }
+.consent-actions {
+  display: flex;
+  gap: var(--s3);
+}
+.consent-actions .btn { flex: 1 1 0; background: transparent; }  /* <button> has a UA background */
+.consent-actions .btn:hover { background: var(--gold); color: var(--ink); }
+@media (max-width: 480px) {
+  .consent {
+    left: var(--s3);
+    bottom: var(--s3);
+    width: calc(100% - 2 * var(--s3));
+    padding: var(--s4);
+  }
+}
+
+/* Legal pages: [[TO FILL]] placeholders (toFill filter). Deliberately loud,
+   outside the token palette, so no placeholder survives to go-live unseen. */
+.to-fill {
+  background: #ffe066;
+  color: #3a2500;
+  padding: 1px 4px;
+  border-radius: 2px;
+  outline: 1px dashed #b07d00;
+  font-weight: 600;
+}
+.legal h2 { font-size: 22px; }
+.legal h3 { font-size: 18px; }
+.legal code { font-size: .92em; }
+
+/* Design settings (D2). --accent-text is the accent colour of small text on
+   light backgrounds (tokens.css: the accent itself, or a darker shade when
+   "Readable accent text" is on). Dark areas keep the plain accent, which is
+   readable there. Buttons, lines and hover backgrounds always use --gold. */
+.band-dark, .hero-album, .hero-photo, .hero-page, .quote, .press-box,
+.newsletter, .site-footer, .consent, .epk-jump, .epk-kit, .epk-booking {
+  --accent-text: var(--gold);
+}
+
+/* ---- Home like the live site (11.12.2026). Home only: every class below is
+   used by src/index.njk and src/_includes/home/ and nowhere else. ---- */
+
+/* Hero: portrait on the right, ink gradient from the left, text left. The
+   photo box starts at 28 percent of the width, so the face (centre of the
+   photo) sits right of the text at every desktop width. */
+.hero-home-live { align-items: center; min-height: 640px; }
+.hero-home-live .hero-photo-media { left: 28%; }
+/* The gradient belongs to the photo box, not the section, so the photo's
+   left edge is always fully covered whatever the box position. */
+.hero-home-live::after { display: none; }
+.hero-home-live .hero-photo-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--ink-rgb), 1) 0%,
+    rgba(var(--ink-rgb), .9) 10%,
+    rgba(var(--ink-rgb), .55) 24%,
+    rgba(var(--ink-rgb), .2) 40%,
+    rgba(var(--ink-rgb), 0) 60%
+  );
+}
+.hero-home-live .wrap { padding-block: var(--s8); }
+.hero-home-text { max-width: 620px; }
+.hero-home-live .label { color: var(--text-on-ink); letter-spacing: .27em; }
+.hero-home-live h1 {
+  color: var(--gold-2);
+  font-size: clamp(48px, 7vw, 88px);
+  line-height: .98;
+  margin-bottom: var(--s4);
+}
+.hero-release {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin: 0;
+}
+.hero-home-live .rule { margin: var(--s4) 0 var(--s5); }
+.hero-home-lede {
+  font-family: var(--font-head);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-on-ink);
+  max-width: 540px;
+  margin: 0 0 var(--s6);
+}
+@media (max-width: 960px) {
+  .hero-home-live .hero-photo-media { left: 34%; }
+  .hero-home-text { max-width: 420px; }
+}
+@media (max-width: 700px) {
+  .hero-home-live { min-height: 0; }
+  .hero-home-live .hero-photo-media { left: auto; }
+  .hero-home-live .hero-photo-media::after { display: none; }
+  .hero-home-live .wrap { padding-block: var(--s6) var(--s7); }
+  .hero-home-text { max-width: none; }
+  .hero-home-live h1 { font-size: 52px; }
+}
+
+/* Two columns: video or cover left, text right (video, album). */
+.home-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--s7);
+  align-items: center;
+}
+.home-split--cover { grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); }
+.home-split .video-feature { max-width: none; }
+.home-split .video-card .media-title {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.home-split-text .section-title { font-size: clamp(28px, 3.6vw, 44px); }
+.band-dark .home-gold-title { color: var(--gold-2); }
+.home-split-text .hero-release { margin-bottom: var(--s4); }
+.home-album-cover img { width: 100%; height: auto; border: 1px solid var(--gold); }
+
+.home-platforms {
+  list-style: none;
+  margin: var(--s5) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.home-platforms a {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: var(--text-on-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.home-platforms a:hover { border-color: var(--gold); color: var(--gold-2); }
+
+.home-claim { text-align: center; }
+.home-claim .section-head { margin-bottom: var(--s4); }
+.home-claim .lede { margin-inline: auto; }
+.home-claim .btn-row { justify-content: center; }
+
+@media (max-width: 860px) {
+  .home-split, .home-split--cover { grid-template-columns: 1fr; gap: var(--s6); }
+  .home-album-cover { max-width: 320px; }
+}
+
+/* Home tour section (follow-up 11.12.2026): subline under the heading; the
+   "More dates coming soon." line that site.js writes when Bandsintown lists
+   no show would repeat it, so it is hidden here (Home only). */
+.home-tour .section-head .lede { margin: 0; }
+.home-tour .tour-empty { display: none; }
+.home-tour .tour-strip-list:has(> .tour-empty) { border-top: 0; }
+
+/* ---- Tour page (follow-up 2, 11.12.2026; follow-up 5, 12.12.2026). Variant
+   "side" of the page hero, used only by /tour/, original photo. Desktop:
+   the hero is ink (the "panel"); the photo starts at 36vw, so its own left
+   edge lies under the fully opaque part of the overlay and can never show
+   as a line (Sophie's hint: the canvas continues to the left in the panel
+   colour). The overlay (::after) is solid ink up to 36vw, then fades to
+   transparent over 24.3vw (350 px at 1440, 255 px at 1050) with an eased
+   curve (cubic ease-in-out, 11 stops), no blur. The photo is 90vw wide, so
+   Sari's right hand stays inside (about 97 % of the width); her left hand and
+   forearm lie in the fade (darker, accepted by Sophie), head and most of the
+   body right of it. Text block at most min(360 px, 30vw), on solid ink.
+   Under 900 px the stacked solution (3:2 photo on top, text below),
+   unchanged. ---- */
+.hero-page--side::after { display: none; }
+@media (min-width: 901px) {
+  .hero-page--side { aspect-ratio: auto; min-height: 0; height: min(560px, 60vw); align-items: center; }
+  .hero-photo.hero-page--side img.hero-photo-bg {
+    inset: auto;
+    left: 36vw;
+    top: calc((min(560px, 60vw) - 60vw) * .3);
+    width: 90vw;
+    height: 60vw;
+    max-width: none;
+    object-fit: fill;
+  }
+  .hero-page--side::after {
+    display: block;
+    background: linear-gradient(90deg,
+    rgba(var(--ink-rgb), 1) 0,
+    rgba(var(--ink-rgb), 1.000) calc(36vw + 0.00vw),
+    rgba(var(--ink-rgb), 0.996) calc(36vw + 2.43vw),
+    rgba(var(--ink-rgb), 0.968) calc(36vw + 4.86vw),
+    rgba(var(--ink-rgb), 0.892) calc(36vw + 7.29vw),
+    rgba(var(--ink-rgb), 0.744) calc(36vw + 9.72vw),
+    rgba(var(--ink-rgb), 0.500) calc(36vw + 12.15vw),
+    rgba(var(--ink-rgb), 0.256) calc(36vw + 14.58vw),
+    rgba(var(--ink-rgb), 0.108) calc(36vw + 17.01vw),
+    rgba(var(--ink-rgb), 0.032) calc(36vw + 19.44vw),
+    rgba(var(--ink-rgb), 0.004) calc(36vw + 21.87vw),
+    rgba(var(--ink-rgb), 0.000) calc(36vw + 24.30vw));
+  }
+}
+.hero-page--side .wrap { padding-block: var(--s8); }
+.hero-page--side .wrap > * { max-width: min(360px, 30vw); }
+.hero-page--side .lede {
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--gold-2);
+}
+/* No show listed: site.js writes "More dates coming soon." into the next-show
+   card and the table; the hero already says it, so both stay hidden. */
+.next-show:has(> .tour-empty),
+.band-tight:has(> .wrap > .next-show > .tour-empty) { display: none; }
+.tour-table:has(.tour-empty) .tour-head,
+#tourRows > .tour-empty { display: none; }
+.tour-table:has(.tour-empty) { border-top: 0; }
+@media (max-width: 900px) {
+  .hero-page--side { display: block; min-height: 0; }
+  .hero-page--side .hero-photo-media { position: relative; left: auto; aspect-ratio: 3 / 2; }
+  .hero-page--side .hero-photo-media::after { display: none; }
+  .hero-page--side img.hero-photo-bg {
+    object-position: var(--focus-m, 50% 30%);
+    transform: scale(var(--zoom-m, 1));
+    transform-origin: var(--focus-m, 50% 30%);
+  }
+  .hero-page--side .wrap { padding-block: var(--s6) var(--s7); }
+  .hero-page--side .wrap > * { max-width: none; }
+  .hero-page--side .lede { font-size: 19px; }
+}
+
+/* ---- Menu submenu (follow-up 2, 11.12.2026): an item with "children" in
+   nav.json. Desktop: a small arrow button next to the label; the list opens
+   below on hover, on keyboard focus inside the item, or with the button
+   (site.js initNav sets .sub-open and aria-expanded; Esc closes and sets
+   .sub-closed until the pointer or focus leaves). Up to 1042 px (hamburger
+   menu): no button, the entries are always listed, indented. ---- */
+/* The arrow sits in the gap after the label (absolute) plus 6 px room. */
+.nav-item { position: relative; display: flex; align-items: center; }
+/* Follow-up 3: 6 px more room after the arrow, so it does not touch the next item. */
+.has-sub { margin-right: 6px; }
+.nav-sub-toggle {
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  margin-top: -11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+.nav-sub-toggle::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .15s ease;
+}
+.nav-sub-toggle:hover { color: var(--accent-text); }
+.nav-sub-toggle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.nav-sub {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: -16px;
+  z-index: 70;
+  min-width: 220px;
+  margin: 0;
+  padding: var(--s2) 0;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+/* Invisible bridge, so the pointer can travel from the label to the list. */
+.nav-sub::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.has-sub:hover:not(.sub-closed) > .nav-sub,
+.has-sub.sub-open > .nav-sub { display: block; }
+.has-sub:hover:not(.sub-closed) > .nav-sub-toggle::before,
+.has-sub.sub-open > .nav-sub-toggle::before { transform: translateY(1px) rotate(225deg); }
+.nav-sub li { margin: 0; }
+.site-nav .nav-sub a {
+  display: block;
+  padding: 10px 16px;
+  border-bottom: 0;
+  white-space: nowrap;
+}
+.site-nav .nav-sub a:hover,
+.site-nav .nav-sub a:focus-visible { background: var(--paper-2); color: var(--accent-text); }
+.site-nav .nav-sub a[aria-current="page"] { color: var(--accent-text); border-bottom: 0; }
+@media (max-width: 1042px) {
+  .nav-item { display: block; }
+  .has-sub { margin-right: 0; }
+  .site-nav .nav-sub-toggle { display: none; }
+  .nav-sub,
+  .has-sub:hover:not(.sub-closed) > .nav-sub {
+    display: block;
+    position: static;
+    min-width: 0;
+    padding: 0 0 var(--s2) var(--s5);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .nav-sub::before { display: none; }
+  .site-header.open .site-nav .nav-item > a { display: block; }
+  .site-header.open .site-nav .nav-sub a { padding: 8px 0; font-size: 11px; }
 }

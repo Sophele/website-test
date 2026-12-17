@@ -5,11 +5,13 @@
     decision) or "overlay" (photo behind the text). Alt text = the `alt` of the
     photos collection entry with the same image ("Sari Schorr live. Photo:
     <credit>, <place>"), else hero.alt, else "Sari Schorr". Focal points and
-    mobile zoom: src/_data/heroFocus.json via hero-style.njk. -#}
+    mobile zoom: src/_data/heroFocus.json via hero-style.njk. Optional
+    hero.variant adds the class hero-page--<variant> (Tour: "side", photo
+    right of the text, since 11.12.2026). -#}
 {%- set heroPhoto = collections.photos | whereEq("data.image", hero.image) | first %}
 {%- set heroAlt = heroPhoto.data.alt if heroPhoto else (hero.alt or "Sari Schorr") %}
 {%- set heroImage = hero.image %}
-<section class="hero-photo hero-page hero-page--{{ hero.mobile or 'stacked' }}"{% include "hero-style.njk" %}>
+<section class="hero-photo hero-page hero-page--{{ hero.mobile or 'stacked' }}{% if hero.variant %} hero-page--{{ hero.variant }}{% endif %}"{% include "hero-style.njk" %}>
   <div class="hero-photo-media">
     {% image hero.image, heroAlt, "100vw", "hero-photo-bg", "eager" %}
   </div>

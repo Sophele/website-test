@@ -12,6 +12,9 @@ const byDesc = (key) => (a, b) => instant(key(b)) - instant(key(a));
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
+  // Font provenance (Design settings, D5): copied as a plain file next to the
+  // fonts and licences, not rendered as a page.
+  eleventyConfig.ignores.add("src/assets/fonts/SOURCES.md");
 
   // Sveltia CMS (Phase 3): src/admin/index.html + config.yml are copied as they
   // are to /admin/. Ignored as templates, otherwise Eleventy would also render
@@ -45,6 +48,12 @@ export default function (eleventyConfig) {
   const at = (obj, key) => key.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
   eleventyConfig.addFilter("whereEq", (list, key, value) =>
     (Array.isArray(list) ? list : []).filter((i) => i && at(i, key) === value)
+  );
+
+  // Legal pages (Phase 4): [[TO FILL: ...]] in the rendered HTML becomes a
+  // highlighted <mark class="to-fill">, so a missing fact is visible on the page.
+  eleventyConfig.addFilter("toFill", (html) =>
+    String(html ?? "").replace(/\[\[TO FILL:\s*([\s\S]*?)\]\]/g, '<mark class="to-fill">TO FILL: $1</mark>')
   );
 
   // "31 May 2024" from a front matter date or page.date, as New York wall clock (SITE_TZ).

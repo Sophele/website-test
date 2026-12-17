@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Sari Schorr CMS</title>
+    <style>
+      /* App bar logo larger (BUILD-LOG "CMS logo"). Sveltia 0.273.1 draws it as
+         img.logo at 24x24 inside a square 32px iconic button in .sui.toolbar.
+         If an upgrade renames these, the logo falls back to Sveltia's 24x24:
+         still readable, only small again. The sign-in logo is not in .sui.toolbar. */
+      .sui.toolbar img.logo { width: auto; height: 32px; }
+      .sui.toolbar button.iconic:has(> img.logo) { aspect-ratio: auto; width: auto; padding: 0 2px; }
+    </style>
   </head>
   <body>
     <!-- Sveltia CMS, pinned. Change the version only on purpose, after reading the

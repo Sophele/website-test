@@ -20,6 +20,44 @@
       var open = header.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
     });
+
+    // Submenus (follow-up 2, 11.12.2026). Hover is CSS. Keyboard: focus on the
+    // item's link or arrow opens it, the arrow button toggles it, Esc closes
+    // it and returns focus to the arrow; leaving the item (pointer or focus)
+    // closes it. Up to 1042 px (hamburger menu) the CSS lists the entries anyway.
+    var subs = document.querySelectorAll(".site-nav .has-sub");
+    Array.prototype.forEach.call(subs, function (item) {
+      var btn = item.querySelector(".nav-sub-toggle");
+      if (!btn) return;
+      function set(open) {
+        item.classList.toggle("sub-open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      btn.addEventListener("click", function () {
+        item.classList.remove("sub-closed");
+        set(!item.classList.contains("sub-open"));
+      });
+      item.addEventListener("focusin", function () {
+        if (!item.classList.contains("sub-closed")) set(true);
+      });
+      item.addEventListener("focusout", function (event) {
+        if (!item.contains(event.relatedTarget)) {
+          set(false);
+          item.classList.remove("sub-closed");
+        }
+      });
+      item.addEventListener("mouseleave", function () {
+        item.classList.remove("sub-closed");
+        if (!item.contains(document.activeElement)) set(false);
+      });
+      item.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" || event.key === "Esc") {
+          set(false);
+          item.classList.add("sub-closed");
+          btn.focus();
+        }
+      });
+    });
   }
 
   /* ============ 2. BANDSINTOWN ============ */

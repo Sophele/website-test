@@ -1,0 +1,322 @@
+{
+  "measuredAt": "2026-12-12T12:17:25.648Z",
+  "results": [
+    {
+      "page": "music",
+      "url": "/music/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "music_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "music",
+      "url": "/music/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "music_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "music",
+      "url": "/music/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "music_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "music",
+      "url": "/music/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal",
+        "Libre Baskerville 400 italic"
+      ],
+      "widthOk": true,
+      "file": "music_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "imprint",
+      "url": "/imprint/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "imprint_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "imprint",
+      "url": "/imprint/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "imprint_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "imprint",
+      "url": "/imprint/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "imprint_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "imprint",
+      "url": "/imprint/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "imprint_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "privacy",
+      "url": "/privacy/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "privacy_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "privacy",
+      "url": "/privacy/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "privacy_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "privacy",
+      "url": "/privacy/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "privacy_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "privacy",
+      "url": "/privacy/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": null,
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "privacy_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T11:27:10.491Z"
+    },
+    {
+      "page": "tour",
+      "url": "/tour/",
+      "width": 1440,
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 APR 2027 | ERFURT | Museumskeller | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "tour_1440.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T12:17:25.648Z"
+    },
+    {
+      "page": "tour",
+      "url": "/tour/",
+      "width": 1050,
+      "viewport": 1050,
+      "scrollWidth": 1050,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 APR 2027 | ERFURT | Museumskeller | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "tour_1050.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T12:17:25.648Z"
+    },
+    {
+      "page": "tour",
+      "url": "/tour/",
+      "width": 780,
+      "viewport": 780,
+      "scrollWidth": 780,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 APR 2027 | ERFURT | Museumskeller | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "tour_780.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T12:17:25.648Z"
+    },
+    {
+      "page": "tour",
+      "url": "/tour/",
+      "width": 390,
+      "viewport": 390,
+      "scrollWidth": 390,
+      "baskerville700": true,
+      "inter400": true,
+      "firstTourRow": "14 APR 2027 | ERFURT | Museumskeller | 🇩🇪Germany | TICKETS",
+      "fontFacesLoaded": [
+        "Inter 400 normal",
+        "Inter 600 normal",
+        "Libre Baskerville 400 normal",
+        "Libre Baskerville 700 normal"
+      ],
+      "widthOk": true,
+      "file": "tour_390.jpg",
+      "notes": [],
+      "measuredAt": "2026-12-12T12:17:25.648Z"
+    }
+  ],
+  "skipped": []
+}

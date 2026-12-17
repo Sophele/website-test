@@ -1,0 +1,21 @@
+{#- Home page section "news" (src/_data/home.json, Design settings D6). -#}
+{%- from "macros.njk" import newsCard -%}
+<section class="band band-tight">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">News</p>
+      <h2 class="section-title">Latest news</h2>
+      <div class="rule"></div>
+    </div>
+    {#- Three newest published posts (collections.newsByDate). -#}
+    <div class="grid grid-3">
+      {%- for post in collections.newsByDate.slice(0, 3) %}
+      {%- set img = (post.data.image | imageHtml(post.data.image_alt or post.data.title, "(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw", "", "lazy", [400, 800])) if post.data.image else "" %}
+      {{ newsCard(post, img) }}
+      {%- endfor %}
+    </div>
+    <div class="btn-row mt-5">
+      <a class="btn btn-outline" href="/news/">All news</a>
+    </div>
+  </div>
+</section>

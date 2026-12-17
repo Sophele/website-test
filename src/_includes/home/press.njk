@@ -1,0 +1,20 @@
+{#- Home page section "press" (src/_data/home.json, Design settings D6). -#}
+{%- from "macros.njk" import pressCard -%}
+<section class="band">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">Running Wild</p>
+      <h2 class="section-title">Latest press</h2>
+      <div class="rule"></div>
+    </div>
+    {#- Three newest press entries with featured_home and a quote (config). -#}
+    <div class="grid grid-3">
+      {%- for item in collections.pressFeaturedHome %}
+      {{ pressCard(item) }}
+      {%- endfor %}
+    </div>
+    <div class="btn-row mt-5">
+      <a class="btn btn-outline" href="/press/">All press</a>
+    </div>
+  </div>
+</section>

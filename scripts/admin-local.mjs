@@ -12,6 +12,10 @@
 //      config.yml is on screen and that hidden fields have no UI
 //   3. writes (only with --write): the S33 checklist (new news post with an
 //      uploaded JPEG, new photo, roundtrip saves of existing files)
+//   4. Design settings (D8): list items of the three editors, and with --write
+//      one roundtrip per file (colour Accent -> #cf6a3a, a section off, a menu
+//      label changed; saved, then put back and saved again). The file after the
+//      first save is kept as <out>/steps/<file>-changed.json.
 // Every file the CMS created or changed in OPFS is copied to --out, under its
 // repo path, so it can be diffed against the repo and built in a scratch copy.
 // What this cannot prove: the real folder picker and the permission prompt of
@@ -193,6 +197,7 @@ try {
     ["photos", "alford-blackham", config.collections.find((c) => c.name === "photos").fields],
     ["press", "metal-planet-music", config.collections.find((c) => c.name === "press").fields],
     ...config.collections.find((c) => c.name === "pages").files.map((f) => ["pages", f.name, f.fields]),
+    ...config.collections.find((c) => c.name === "design").files.map((f) => ["design", f.name, f.fields]),
   ];
   // The editor pane scrolls inside a 100vh layout and renders fields lazily,
   // so the editors get a viewport tall enough for the whole form.
@@ -212,6 +217,50 @@ try {
       `${missing.length ? `, MISSING ${missing.join(" | ")}` : ""}; hidden ${hidden.length ? hidden.join(",") : "-"}` +
       ` ${leaked.length ? `LEAKED ${leaked.join(",")}` : "without UI"}${unsupported.length ? `; ${unsupported.join(" | ")}` : ""}`);
     await shot(`${col}_${entry}_editor`);
+  }
+
+  // 4b. Design settings (D8): what the three editors show.
+  const designEditor = async (entry, expand) => {
+    await page.goto(`${BASE}#/collections/design/entries/${entry}`);
+    await page.getByRole("button", { name: "Save", exact: true }).waitFor({ timeout: 15000 });
+    await settle(2000);
+    if (expand) {
+      await page.getByRole("button", { name: "Expand All" }).click();
+      await settle(1000);
+    }
+  };
+  const EDIT_TEXT = 'input[type="text"][id$="-input"]';
+  {
+    await designEditor("look");
+    const lines = (await bodyText()).split("\n").map((l) => l.trim());
+    const labels = ["Background", "Cards", "Text", "Secondary text", "Accent", "Dark sections and footer", "Readable accent text", "Fonts"];
+    const shown = labels.filter((l) => lines.includes(l));
+    const colours = await page.locator('input[type="color"]').count();
+    const radios = await page.locator('main [role="radio"][id^="c"]').evaluateAll((els) => els.map((e) => e.getAttribute("value") || e.textContent.trim()));
+    log(`design look: ${shown.length} of ${labels.length} field labels on screen${shown.length < labels.length ? `, MISSING ${labels.filter((l) => !shown.includes(l)).join(" | ")}` : ""}; ${colours} colour pickers; values ${await page.locator(EDIT_TEXT).evaluateAll((els) => els.map((e) => e.value).join(" "))}; switch ${await page.getByRole("switch").getAttribute("aria-checked")}`);
+    await shot("design_look_editor_light", true);
+
+    await designEditor("home", true);
+    const homeText = await bodyText();
+    const homeValues = await page.locator(EDIT_TEXT).evaluateAll((els) => els.map((e) => `${e.value}${e.readOnly ? " (read-only)" : ""}`));
+    log(`design home: "${homeText.match(/\d+ Sections/)?.[0]}"; entries ${homeValues.join(", ")}; switches ${(await page.getByRole("switch").evaluateAll((els) => els.map((e) => e.getAttribute("aria-checked")))).join(",")}; ` +
+      `Add button ${(await page.getByRole("button", { name: /^Add/ }).count()) ? "PRESENT" : "absent"}; remove buttons ${await page.getByRole("button", { name: /^(Remove|Delete)/ }).count()} (close icons ${homeText.split("\n").filter((l) => l.trim() === "close").length}); key field ${/\bKey\b/.test(homeText) ? "VISIBLE" : "without UI"}`);
+    await shot("design_home_editor_expanded_light", true);
+
+    await designEditor("menu", true);
+    const menuText = await bodyText();
+    const menuLabels = await page.locator(EDIT_TEXT).evaluateAll((els) => els.map((e) => e.value).filter(Boolean));
+    log(`design menu: "${menuText.match(/\d+ Menu items/)?.[0]}"; labels ${menuLabels.join(", ")}; Add button ${(await page.getByRole("button", { name: /^Add/ }).count()) ? "present" : "ABSENT"}; also field ${/\bAlso\b/.test(menuText) ? "VISIBLE" : "without UI"}`);
+    await shot("design_menu_editor_expanded_light", true);
+    await designEditor("menu", false);
+    await shot("design_menu_editor_collapsed_light");
+    await designEditor("home", false);
+    await shot("design_home_editor_collapsed_light");
+    await designEditor("look", false);
+    await page.locator('input[type="color"]').nth(4).click();
+    await settle(800);
+    await shot("design_look_colour_picker_clicked_light");
+    await page.keyboard.press("Escape");
   }
 
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -301,6 +350,43 @@ try {
     await roundtrip("pages", "behind-the-songs", "Search description");
     await roundtrip("pages", "epk-maximum-booking", "Search description");
     await roundtrip("pages", "bio", "Search description");
+
+    // (6) Design settings (D8): change, save, keep the file, put back, save.
+    const DESIGN_FILES = { look: "src/_data/design.json", home: "src/_data/home.json", menu: "src/_data/nav.json" };
+    const keep = async (entry) => {
+      const buf = await opfsRead(DESIGN_FILES[entry]);
+      await mkdir(path.join(OUT, "steps"), { recursive: true });
+      await writeFile(path.join(OUT, "steps", `${path.basename(DESIGN_FILES[entry], ".json")}-changed.json`), buf);
+      return buf.toString("utf8");
+    };
+    const designRoundtrip = async (entry, expand, change, undo, describe) => {
+      await page.setViewportSize({ width: 1440, height: 4200 });
+      await designEditor(entry, expand);
+      await change();
+      await save();
+      const changed = await keep(entry);
+      await designEditor(entry, expand);
+      await undo();
+      await save();
+      const back = (await opfsRead(DESIGN_FILES[entry])).toString("utf8");
+      log(`write: design/${entry} ${describe}: after save ${JSON.stringify(changed.replace(/\s+/g, " ").slice(0, 400))}`);
+      const repo = original.get(DESIGN_FILES[entry]).toString("utf8");
+      const same = back === repo ? "byte-identical to the repo"
+        : JSON.stringify(JSON.parse(back)) === JSON.stringify(JSON.parse(repo)) ? "same data as the repo, other line breaks"
+        : `DIFFERENT data: ${JSON.stringify(back.replace(/\s+/g, " ").slice(0, 400))}`;
+      log(`write: design/${entry} put back: ${same}`);
+    };
+    const colour = (i) => page.locator(EDIT_TEXT).nth(i);
+    const setText = async (loc, v) => { await loc.fill(v); await loc.press("Tab"); await settle(500); };
+    await designRoundtrip("look", false,
+      () => setText(colour(4), "#cf6a3a"), () => setText(colour(4), "#c19a4f"), "Accent typed as #cf6a3a");
+    await designRoundtrip("home", true,
+      () => page.getByRole("switch").nth(0).click(), () => page.getByRole("switch").nth(0).click(), "Featured video switched off");
+    const byValue = async (v) => page.locator(EDIT_TEXT).nth(
+      await page.locator(EDIT_TEXT).evaluateAll((els, v) => els.findIndex((e) => e.value === v), v));
+    await designRoundtrip("menu", true,
+      async () => setText(await byValue("TOUR"), "TOUR DATES"), async () => setText(await byValue("TOUR DATES"), "TOUR"), "TOUR renamed TOUR DATES");
+    await page.setViewportSize({ width: 1440, height: 900 });
   }
 
   // 6. Copy every new or changed file out of OPFS.

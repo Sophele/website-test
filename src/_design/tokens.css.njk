@@ -1,0 +1,56 @@
+{#- Rendered to /assets/css/tokens.css from src/_data/design.json (lib/design.js). -#}
+/* =========================================================
+   SARI SCHORR - DESIGN TOKENS
+   One set for every page. Nothing below this file may
+   define its own gold, cream or black.
+   Squarespace: paste this file first into
+   Design > Custom CSS, then site.css.
+   ========================================================= */
+
+:root {
+  /* Surfaces */
+  --ink:      {{ designTokens.ink }};   /* dark surface */
+  --ink-2:    {{ designTokens.ink2 }};   /* card on dark */
+  --ink-rgb:  {{ designTokens.inkRgb }};   /* --ink as channels, for rgba() shades over photos */
+  --ink-deep-rgb: {{ designTokens.inkDeepRgb }};   /* --ink minus (10, 11, 12), mobile photo shade */
+  --paper:    {{ designTokens.paper }};   /* light surface, page background */
+  --paper-2:  {{ designTokens.paper2 }};   /* card on light */
+  --white:    #ffffff;
+
+  /* Type colours */
+  --text:     {{ designTokens.text }};
+  --muted:    {{ designTokens.muted }};
+  --text-on-ink:  #f2ede3;
+  --muted-on-ink: rgba(242, 237, 227, .62);
+
+  /* Accents */
+  --line:     {{ designTokens.lineRgba }};
+  --line-soft: {{ designTokens.lineSoftRgba }};
+  --gold:     {{ designTokens.gold }};
+  --gold-2:   {{ designTokens.gold2 }};
+  --accent-text: {{ designTokens.accentText }};   /* accent for small text on light backgrounds */
+
+  /* Type */
+  --font-head: {{ designTokens.fontHead | safe }};
+  --font-body: {{ designTokens.fontBody | safe }};
+
+  /* Spacing scale */
+  --s1:  4px;
+  --s2:  8px;
+  --s3:  12px;
+  --s4:  16px;
+  --s5:  24px;
+  --s6:  32px;
+  --s7:  48px;
+  --s8:  64px;
+  --s9:  96px;
+
+  /* Layout */
+  --maxw:   1180px;
+  --radius: 4px;
+  --header-h: 68px;
+
+  /* Elevation */
+  --shadow: 0 1px 2px rgba({{ designTokens.inkRgb }}, .06), 0 8px 24px rgba({{ designTokens.inkRgb }}, .07);
+  --shadow-dark: 0 10px 40px rgba(0, 0, 0, .45);
+}

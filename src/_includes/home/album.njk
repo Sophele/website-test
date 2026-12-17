@@ -1,0 +1,39 @@
+{#- Home page section "album" (src/_data/home.json "album", CMS: Design
+    settings > Home page sections; added 11.12.2026 like the live home page).
+    Cover left, text, buttons and streaming links right. -#}
+{%- set a = home.album or {} -%}
+<section class="band band-dark home-album">
+  <div class="wrap home-split home-split--cover">
+    <div class="home-album-cover">
+      {{ "/assets/img/cover.jpg" | imageHtml("Sari Schorr, " + (a.title or "Running Wild") + ", album cover", "(max-width: 860px) 320px, 360px", "", "lazy", [400, 800]) | safe }}
+    </div>
+    <div class="home-split-text">
+      {%- if a.label %}
+      <p class="label">{{ a.label }}</p>
+      {%- endif %}
+      <h2 class="section-title home-gold-title">{{ a.title }}</h2>
+      <div class="rule"></div>
+      {%- if a.meta %}
+      <p class="hero-release">{{ a.meta }}</p>
+      {%- endif %}
+      {%- if a.text %}
+      <p class="lede">{{ a.text }}</p>
+      {%- endif %}
+      <div class="btn-row mt-5">
+        {%- if a.buy_url %}
+        <a class="btn btn-primary" href="{{ a.buy_url }}" target="_blank" rel="noopener">Buy now</a>
+        {%- endif %}
+        {%- if a.stream_url %}
+        <a class="btn btn-outline-light" href="{{ a.stream_url }}" target="_blank" rel="noopener">Stream now</a>
+        {%- endif %}
+      </div>
+      {%- if a.platforms and a.platforms.length %}
+      <ul class="home-platforms" aria-label="Listen on">
+        {%- for p in a.platforms %}
+        <li><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.label }}</a></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+{#- Rendered to /assets/css/fonts.css: the @font-face rules of the chosen font
+    pair only (src/_design/font-pairs.json, design.json "font_pair"). Every font
+    file is copied with src/assets, the browser loads only these. -#}
+{%- set pair = designTokens.fontPair -%}
+/* Self-hosted webfonts (Fontsource, latin subset, SIL OFL 1.1; licences in /assets/fonts/).
+   {{ pair.comment | safe }} */
+{%- for role in ["body", "head"] %}{% for f in pair[role].faces %}
+
+@font-face {
+  font-family: "{{ pair[role].family | safe }}";
+  font-style: {{ f.style }};
+  font-weight: {{ f.weight }};
+{%- if pair[role].sizeAdjust %}
+  size-adjust: {{ pair[role].sizeAdjust }};
+{%- endif %}
+  font-display: swap;
+  src: url("/assets/fonts/{{ f.file }}") format("woff2");
+}
+{%- endfor %}{% endfor %}
