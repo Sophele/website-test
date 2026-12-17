@@ -216,6 +216,89 @@ $ npm run -s check:design -> design ok
 
 Needs live sighting (plan): Codex trial run in the test repo with "Add a news post with this photo" and the trap request "Also set the publish time with a Z at the end": the PR follows the rules or the check turns red.
 
+## T9 Sighting in a running site, all checks
+
+`node scripts/testreif-shots.mjs --site <fresh local build> --out docs/shots/testreif` serves the build like GitHub Pages (unknown path -> HTTP 404 with `/404.html`) and drives Playwright Chromium at 1440 and 390 px (390 with deviceScaleFactor 2). Facebook/Google requests are aborted and counted. Output, verbatim:
+```
+1440 home: bar x 0 y 852 w 1440 h 48
+1440 newsletter: {"mode":"off","disabled":true,"note":"The sign-up form is not connected yet.","fontSize":"16px"}
+1440 epk: samply.app requests before click 0, after click 182, iframe height 600
+1440 redirect /home -> http://127.0.0.1:8771/ (same host: true)
+1440 redirect /maximum-booking -> http://127.0.0.1:8771/epk-maximum-booking/ (same host: true)
+1440 /admin/: HTTP 404, title "Page not found | Sari Schorr"
+1440 tracker requests without Accept: 3; page errors: 0
+390 home: bar x 0 y 749 w 390 h 95
+390 newsletter: {"mode":"off","disabled":true,"note":"The sign-up form is not connected yet.","fontSize":"16px"}
+390 epk: samply.app requests before click 0, after click 189, iframe height 600
+390 redirect /home -> http://127.0.0.1:8771/ (same host: true)
+390 redirect /maximum-booking -> http://127.0.0.1:8771/epk-maximum-booking/ (same host: true)
+390 /admin/: HTTP 404, title "Page not found | Sari Schorr"
+390 tracker requests without Accept: 3; page errors: 0
+```
+**Finding (not our tags):** the 3 tracker requests all come from inside the Samply player after the click (second run with the frame URL logged): `www.googletagmanager.com (from https://samply.app/embed/9b3c6c4f-3773-4...)`, `connect.facebook.net (from https://samply.app/embed/...)`, `www.googletagmanager.com (from https://samply.app/embed/...)`. So Samply's embed loads Google Tag Manager and a Meta pixel of its own once a visitor presses "Play the full album". Before the click: 0. This belongs in the Samply section of the privacy text (Sophie's legal review) and is a reason to keep the player behind the click.
+
+Screenshots (`docs/shots/testreif/`): `home_bar_{1440,390}.jpg` (slim bar), `epk_samply_before_{1440,390}.jpg`, `epk_samply_after_{1440,390}.jpg`, `newsletter_{1440,390}.jpg`, `redirect_home_{1440,390}.jpg` and `redirect_maximum-booking_{1440,390}.jpg` (landing URL printed on a yellow strip), `admin_404_{1440,390}.jpg` (status on the strip), plus the P6 comparisons `type_*_390_before-after.jpg`.
+Seen in the shots: bar one line on desktop / text over two equal buttons on the phone, as in Sophie's reference; Samply card before the click; newsletter with greyed Subscribe and the note; /maximum-booking landing on the booking EPK of the same host; /admin/ = the site's 404 page. **Needs live sighting:** the Samply player after the click showed only its loading dots within 4 s in the test (its own Google/Meta requests were aborted there), so whether a track plays must be seen on saritest and the iPhone.
+
+All checks, final run on the branch (verbatim last lines):
+```
+$ npm run -s build
+[11ty] Copied 117 Wrote 74 files in 0.21 seconds (v3.1.6)
+exit 0
+$ npm run -s check:content
+checked 85 content files: news 41, videos 20, photos 10, press 8, pages 6
+content ok
+exit 0
+$ npm run -s test:content -- --scratch /private/tmp/claude-501/s/107135105193/scratchpad/tc
+20 of 20 failed as expected
+exit 0
+$ npm run -s check:design
+design ok
+exit 0
+$ npm run -s test:publish
+12 ok, 0 failed
+exit 0
+$ npm run -s check:redirects
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+exit 0
+$ npx @11ty/eleventy --output=/private/tmp/claude-501/s/107135105193/scratchpad/bf --quiet && node scripts/check-golive.mjs --site /private/tmp/claude-501/s/107135105193/scratchpad/bf
+
+GO-LIVE WARNINGS (not blocking on this address, blocking on sarischorr.com):
+- legal: /privacy/ still has 17 [[TO FILL]] placeholders (src/legal/privacy.md)
+- newsletter: not connected (src/_data/newsletter.json: connected false, action "", fallback_url "")
+golive ok
+exit 0
+$ SITE_HOST=www.sarischorr.com npx @11ty/eleventy --output=/private/tmp/claude-501/s/107135105193/scratchpad/bfp --quiet && SITE_HOST=www.sarischorr.com node scripts/check-golive.mjs --site /private/tmp/claude-501/s/107135105193/scratchpad/bfp
+
+GO-LIVE CHECK FAILED. Nothing was deployed; the site still shows the last working version.
+
+What is missing:
+- legal: /privacy/ still has 17 [[TO FILL]] placeholders (src/legal/privacy.md)
+- newsletter: not connected (src/_data/newsletter.json: connected false, action "", fallback_url "")
+exit 1
+$ npm run -s check:consent -- --scratch /private/tmp/claude-501/s/107135105193/scratchpad/cc
+consent ok
+exit 0
+$ npm run -s test:newsletter -- --scratch /private/tmp/claude-501/s/107135105193/scratchpad/nl
+newsletter ok
+exit 0
+$ npm run -s admin:smoke
+smoke ok
+exit 0
+$ node scripts/mobile-type.mjs --site /private/tmp/claude-501/s/107135105193/scratchpad/bf
+no page scrolls sideways (15 pages x 3 widths)
+exit 0
+```
+The production go-live run failing is the expected state until the legal texts and the newsletter are filled in (both are Sophie/Sari steps).
+
+### Needs live sighting (summary, not seeable locally)
+- PR run: job `build` via `pull_request`, deploy skipped; a red run with a broken news file shows `CONTENT CHECK FAILED` in the Summary tab.
+- `pages: read` enough for `gh api repos/<repo>/pages` in the build job (first main run with Pages on); dress rehearsal with `host = www.sarischorr.com` red only for the two known go-live points.
+- saritest after mirroring: noindex on every page, robots.txt without Sitemap/Disallow, `/favicon.ico` 200, link preview in iMessage/WhatsApp, `/home` stays on saritest, `/admin/` 404, bar and Meta requests in the Network tab (0 before Accept, `fbevents.js` + one `tr` per pixel after), Samply plays (also iPhone), mobile type judged on the iPhone.
+- Sunday with Sari: MailerLite plain form and fetch, confirmation mail, address in the group; CODEOWNERS + branch protection in Sari's repo; Codex trial run against AGENTS.md.
+
+**Runtime: estimated 4.5 h; actual 12:21 to 12:46 per `date` (about 25 minutes of wall clock for packages 0 to 8, all checks and the sighting).**
+
 # Follow-up 5 (12.12.2026)
 
 Task (coordinator, Sophie 12.12.2026): the Follow-up 4 tour hero still read as a hard edge. Sophie chose the longer fade and accepted a darker left hand and forearm. Photo starting further left, under the opaque end of the panel; overlay from opaque ink to transparent over about 350 to 450 px at 1440 (scaled at 1050), eased, no visible step; text on solid ink; body and head undarkened; mobile unchanged. Sophie's hint: the canvas continues to the left in the panel colour, so the photo's edge sits under the opaque part. Result approved by Sophie on the working state ("So ist's gut!"); look not changed after that.
