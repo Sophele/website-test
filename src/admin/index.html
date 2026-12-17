@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sari Schorr CMS</title>
+  </head>
+  <body>
+    <!-- Sveltia CMS, pinned. Change the version only on purpose, after reading the
+         release notes, then run npm run admin:smoke. Fallback CDN (one line):
+         https://cdn.jsdelivr.net/npm/@sveltia/cms@0.273.1/dist/sveltia-cms.js -->
+    <script src="https://unpkg.com/@sveltia/cms@0.273.1/dist/sveltia-cms.js"></script>
+    <script>
+      CMS.registerCustomPage({
+        id: "how-to",
+        label: "How to update the site",
+        icon: "help",
+        url: "/admin/how-to/",
+        newTab: true,
+      });
+    </script>
+  </body>
+</html>

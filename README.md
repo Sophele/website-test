@@ -48,7 +48,7 @@ All editable content lives in Markdown files with front matter under `src/conten
 
 The fields per collection are defined in the Phase 2 build plan, section 3 (NODEX), with the corrections of section 11 (structured `contacts` list on Contact, optional `title` on press entries) and the S19b additions (`url_label`, `note` on contacts), and the S28 news field `image_position` (Phase 3 CMS field: text, optional; CSS `object-position` of the card crop, e.g. `"50% 10%"`, default `50% 30%`; rendered as an inline style on the card and post hero image only when set). Templates use no other fields. Each folder has an `example-draft.md` (never built) showing the fields.
 
-Publish rule: an entry is published when `draft` is not `true` and its `publish_at` is in the past; anything else produces no page and does not appear in any list. `publish_at` is Europe/Berlin wall clock, no offset (`"2026-10-14T12:00:00"` means noon in Berlin, summer or winter time); write it as a quoted string. The hourly Action build (once Pages is on) makes scheduled entries appear.
+Publish rule: an entry is published when `draft` is not `true` and its `publish_at` is in the past; anything else produces no page and does not appear in any list. `publish_at` and `date` are wall clock New York, no offset (`"2026-10-14T12:00:00"` means noon in New York, EST or EDT; zone constant `SITE_TZ` in `lib/tz.js`, Phase 3 S31a, was Europe/Berlin until then); write it as a quoted string. The hourly Action build (once Pages is on) makes scheduled entries appear.
 
 Images: templates send photos through the image pipeline (`lib/images.js`, eleventy-img), which writes WebP files at 400/800/1600 px into `_site/assets/img/opt/`. Focal points of the photo heroes are in `src/_data/heroFocus.json`.
 
@@ -69,8 +69,8 @@ package.json                   scripts dev, build, clean, shots, fonts:copy, tes
 .nvmrc                         Node version for CI (24)
 eleventy.config.js             input src, output _site, passthrough src/assets, image shortcode + imageHtml filter, sorted collections
 .github/workflows/pages.yml    build on push (main, feat/**) and hourly; deploy gated
-lib/publish.js                 isPublished(data, now): draft + publish_at as Europe/Berlin wall clock
-lib/berlin.js                  Berlin wall clock <-> instant, date formatting
+lib/publish.js                 isPublished(data, now): draft + publish_at as New York wall clock
+lib/tz.js                      SITE_TZ (America/New_York) wall clock <-> instant, date formatting
 lib/images.js                  image shortcode (eleventy-img, WebP 400/800/1600)
 scripts/shots.mjs              serves _site, Playwright screenshots + measure.json (--pages, --out, --widths)
 scripts/test-publish.mjs       test matrix for lib/publish.js

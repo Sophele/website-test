@@ -2,7 +2,7 @@
 title: Behind the Songs
 seo_description: Behind the Songs. Sari Schorr on the stories behind the ten songs of Running Wild, in her own words.
 draft: false
-publish_at: "2026-12-09T12:00:00"
+publish_at: "2026-12-09T06:00:00"
 label: "Sari Schorr"
 lede: "Running Wild · Lyric Synopsis"
 songs_heading: "The Stories Behind Running Wild"

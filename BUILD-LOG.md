@@ -1,7 +1,669 @@
-NEXT: CoS review of PR feat/content-sync-2026-12-b (C3 to C6), then Phase 3 (Sveltia CMS)
-LAST COMMIT: 1d52c0c (C5); this commit = C6 (/maximum-booking -> booking EPK)
-BRANCH: feat/content-sync-2026-12-b
+NEXT: S37 (Paket B: accounts with Sari, see bauplan section 2); open: sighting 7 (Sophie, blocks only S40)
+LAST COMMIT: cbe8552 (S36 follow-up, tee); this commit = S36 part 3 (imageHtml fix, test post to draft, log)
+BRANCH: feat/cms
+SVELTIA: 0.273.1
+ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked
+
+# Phase 3 Paket A (CMS)
+
+Spec: NODEX `work/active/Sari/website/bauplan-phase3-2026-10-15.md` (section "Entscheidungen aus dem Plan-Lauf" incl. NACHTRAG 0 first, section 0 work rules in full). Paket A = S31a, S31 to S36, everything that needs no account of Sari's. Paket B (S37 to S39: Sari's GitHub, OAuth app, Cloudflare Worker, her login) and Paket C (S40: `branch: main`, README, PR to main after sightings 7 and 8) are not part of this run.
+
+Branch `feat/cms` from `main` c2421ae (Phase 1 + 2 + EPK + content sync incl. `/epk-maximum-booking/` and `/behind-the-songs/`). No older `feat/cms` existed locally or on origin (`git branch -a` before branching: feat/content-sync-2026-12, feat/content-sync-2026-12-b, feat/epk, feat/geruest, feat/sammlungen, main). The plan was written against `6b3167d`; the field contract below is re-derived from the current `src/content/**` files. One step = one commit = one push, `S<n>: ...`, explicit `git add`, verify before commit, output verbatim. `<scratch>` = the agent's session scratchpad.
+
+**Sveltia version: 0.273.1** (released 2026-11-25). Release list read 09.12. with `gh api repos/sveltia/sveltia-cms/releases`: newest is 5.6.8 (08.12.); 5.0.0 (26.11.) is a major release ("out of beta", versions 1.x to 4.x skipped) that removes deprecated options; it is 13 days old and everything after it is younger, so it fails the "at least about two weeks old" rule. 0.273.1 is the newest release that is 14 days old (last of the 0.x line; notes: Hebrew localization, bug fixes). Open issues in the repo on 09.12.: none mentions 0.273 or "regression" (`gh search issues ... 0.273` and `... regression` both `[]`; the 40 newest open issues are feature requests and localizations). None of the options 5.0.0 removed is used in our config, so the later move to 5.x is a version bump plus `admin:smoke`. Checked in the downloaded 0.273.1 bundle (2.68 MB): `input_timezone`, `output_utc`, `type: date` (datetime), `registerCustomPage`, `transformations`, `omit_empty_optional_fields`, `slugify_filename`, `view_groups`, "Work with Local Repository" all present.
+
+## S31a Site time zone America/New_York (NACHTRAG 0)
+
+Previous commit: c2421ae `Merge pull request #5 from Sophele/feat/content-sync-2026-12-b`
+Commits: `beb4b26 S31a: site time zone america/new_york (lib/tz.js, siteDate filter, test matrix)` and `S31a part 2: ...`. **Two commits instead of one, my mistake:** the `git add` of part 1 named `lib/berlin.js`, which no longer exists after `git mv`, so git aborted the add and the commit held only the staged rename (`lib/{berlin.js => tz.js} | 0`). It was already pushed; no force push, so part 2 carries the edits listed below. `beb4b26` alone does not build (imports still name `lib/berlin.js`); do not check it out on its own.
+
+Files: `lib/berlin.js` -> `lib/tz.js` (`git mv`; `export const SITE_TZ = "America/New_York"`; `offsetAt`, `wallClockToInstant`, `toInstant` unchanged; `formatBerlin` -> `formatSite`, `berlinWallClock` -> `siteWallClock`, comments), `lib/publish.js` (import + contract comment), `eleventy.config.js` (filter `berlinDate` -> `siteDate`), `src/_includes/macros.njk` and `src/_includes/layouts/news.njk` (filter name), `scripts/migrate-news.mjs` (import name only; the one-off migration is not re-run), `scripts/test-publish.mjs` (New York values), `README.md` (publish rule sentence "wall clock New York, no offset", folder map), `src/content/pages/behind-the-songs.md` and `src/content/pages/epk-maximum-booking.md` (`publish_at` 12:00 -> 06:00, see below).
+
+Test matrix with New York values. `now` for rows 1 to 5, 11, 12 moved from 10:00Z (12:00 Berlin) to 16:00Z (12:00 EDT); row 6 date-only at 04:00:30Z (00:00:30 New York); row 7 Date object for `2026-10-14T12:00:00` = 12:00 New York = 16:00Z (the plan's value); row 8 an instant with `Z`, unchanged; row 9 spring gap 08.03.2026 02:30 (EST -> EDT) resolves one hour later, 03:30 EDT = 07:30Z; row 10 autumn overlap 01.11.2026 01:30 resolves to the later instant, 01:30 EST = 06:30Z. Rows 7, 9 and 10 fail if the zone is Berlin (12:00 Berlin = 10:00Z, so row 7 would be `true` at 15:59:59Z), so the matrix pins the zone.
+
+**Side effect found and fixed:** the two pages added in the content sync carry `publish_at: "2026-12-09T12:00:00"`, written as Berlin noon (11:00Z). Read as New York time that is 17:00Z, so at the time of this step (13:24Z) both dropped out of the build (first trial build: 68 files, `Only in base: behind-the-songs`, `Only in base: epk-maximum-booking`). Converted both to the same instant in New York time, `"2026-12-09T06:00:00"` (= 11:00Z); after that the build is identical to `main`. Every other `publish_at` in the repo is 2026-10-15 or earlier, far enough in the past that a six-hour shift changes nothing.
+
+Migrated news `date` values stay as they are (plan). Four posts have a time between 00:00 and 06:00 (`2017-09-10T00:37`, `2018-05-17T00:36`, `2020-08-31T00:30`, `2023-08-21T01:50`). Their displayed date does not change: the filter reads the wall clock and prints it in the same zone, so "31 Aug 2020" stays "31 Aug 2020". Proof is the empty diff of the whole build below (every HTML file byte-identical to `main`). What moves by six hours is only the instant behind each date, which no page shows.
+
+Verify (executed):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/base          (main c2421ae, before S31a)
+[11ty] Copied 79 Wrote 70 files in 0.46 seconds (v3.1.6)
+$ find <scratch>/base -name '*.html' | wc -l
+      70
+$ npm run test:publish
+ok    1 draft: true, publish_at 2020: now 2026-10-14T16:00:00.000Z expect false got false
+ok    2 draft: false, no publish_at: now 2026-10-14T16:00:00.000Z expect true got true
+ok    3 no draft, no publish_at: now 2026-10-14T16:00:00.000Z expect true got true
+ok    4 string "2026-10-14T11:59:00": now 2026-10-14T16:00:00.000Z expect true got true
+ok    5 string "2026-10-14T12:01:00": now 2026-10-14T16:00:00.000Z expect false got false
+ok    6 string "2026-10-14" (date only): now 2026-10-14T04:00:30.000Z expect true got true
+ok    7 Date from js-yaml for 2026-10-14T12:00:00: now 2026-10-14T16:00:00.000Z expect true got true; now 2026-10-14T15:59:59.000Z expect false got false
+ok    8 string "2026-10-14T10:00:00Z": now 2026-10-14T09:59:00.000Z expect false got false; now 2026-10-14T10:00:00.000Z expect true got true
+ok    9 string "2026-03-08T02:30:00" (spring gap): now 2026-03-08T07:29:00.000Z expect false got false; now 2026-03-08T07:30:00.000Z expect true got true
+ok   10 string "2026-11-01T01:30:00" (autumn overlap): now 2026-11-01T05:30:00.000Z expect false got false; now 2026-11-01T06:30:00.000Z expect true got true
+[publish] unparsable publish_at "gestern" in test-matrix/row-11.md; not published
+ok   11 string "gestern" (warning on stderr expected): now 2026-10-14T16:00:00.000Z expect false got false
+ok   12 draft: false, publish_at 2020, now 2026: now 2026-10-14T16:00:00.000Z expect true got true
+12 ok, 0 failed
+$ date -u +%FT%TZ; npx @11ty/eleventy --output=<scratch>/s31a   (before the two publish_at fixes)
+2026-12-09T13:24:15Z
+[11ty] Copied 79 Wrote 68 files in 4.22 seconds (62.0ms each, v3.1.6)
+$ diff -rq <scratch>/base <scratch>/s31a | grep -v '/assets/'
+Only in <scratch>/base: behind-the-songs
+Only in <scratch>/base: epk-maximum-booking
+$ node -e 'import("./lib/tz.js").then(m=>console.log(m.SITE_TZ, new Date(m.toInstant("2026-12-09T06:00:00")).toISOString()))'
+America/New_York 2026-12-09T11:00:00.000Z
+$ npx @11ty/eleventy --output=<scratch>/s31a2              (after the fixes)
+[11ty] Copied 79 Wrote 70 files in 4.24 seconds (60.5ms each, v3.1.6)
+$ find <scratch>/s31a2 -name '*.html' | wc -l
+      70
+$ diff -rq <scratch>/base <scratch>/s31a2 | grep -v '/assets/' | wc -l
+       0
+$ grep -h '^date:' src/content/news/*.md | grep -cE 'T0[0-5]:'
+4
+$ npm run check:redirects -- <scratch>/s31a2
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ grep -rn -i 'berlin' lib eleventy.config.js src/_includes scripts | grep -v 'was Europe/Berlin\|lib/berlin.js\|(Berlin before)'
+(nothing)
+```
+
+Not in this step (later steps, as the plan says): Sveltia `input_timezone: America/New_York` + `output_utc: false` (S31 config), How-to "Times are New York time" (S35). Cron `23 * * * *` UTC is unchanged; it runs at xx:23 in New York in both EST and EDT (whole-hour offsets).
+
+## S31 Admin page, config, passthrough
+
+Previous commit: 205d78a `S31a part 2: lib/tz.js edits, siteDate filter, new york test matrix, two page publish_at values`
+Commit: `S31: sveltia admin page and config (pinned 0.273.1), passthrough`
+
+Files: `src/admin/index.html` (new: noindex, title "Sari Schorr CMS", Sveltia 0.273.1 from unpkg, jsDelivr fallback as a comment, `CMS.registerCustomPage` for the how-to), `src/admin/config.yml` (new, see below), `eleventy.config.js` (`ignores.add("src/admin/**")`, passthrough `src/admin` -> `admin`), `src/assets/img/uploads/.gitkeep` (new, media folder).
+
+Config = bauplan section 3 with these changes:
+- **New York instead of Berlin** (NACHTRAG 0): every datetime field has `input_timezone: America/New_York`, `output_utc: false`, `format: 'YYYY-MM-DDTHH:mm:ss'`; hints say "New York time".
+- **No YAML anchor.** The plan's `_berlin_datetime: &berlin` + `<<: *berlin` is written out per field instead (seven fields). Reason: `<<` merge keys are a YAML 1.1 feature, Sveltia parses YAML 1.2, and an unknown top-level key would be one more thing for its validator; writing it out removes both risks for four extra lines per field.
+- **Pages collection: six files, not four**, re-derived from the current `src/content/pages/*.md`: `bio`, `behind-the-songs` (new: `label`, `lede`, `songs_heading`, list `songs[]` with `track`, `title`, `text`, body = intro), `contact`, `press`, `epk`, `epk-maximum-booking` (new: `hero_image` + objects `hero`, `lead_quote`, `album` (with list `links`), `live`, `booking` + lists `stats`, `videos`, `press_quotes`, `press_features`, `photos` + `photos_download_label`/`_url`; no body, the file has none). All booking EPK fields are required (the partial prints every one without a condition); its sections are `collapsed: true` so the form opens short.
+- **Hidden flags:** `draft` and `publish_at` are `widget: hidden` on all six pages; `noindex` and `hidden` are `widget: hidden` on both EPKs. `publish_at` defaults of the two new pages = their current value `2026-12-09T06:00:00` (S31a); a hidden field keeps the existing value anyway.
+- Entry collections (news, videos, photos, press) field for field as in the plan; checked against the keys used in the current files (news: title, slug, date, publish_at, draft, teaser, image, image_alt, image_position, external_link, tags; videos: title, youtube_id, date, kind, description, featured, draft, publish_at; photos: title, image, alt, credit, set, download_ok, draft, publish_at, `year` in no file yet; press: title, quote, source, author, url, date, featured_home, draft, publish_at). No field without a template reader was added.
+
+Verify (executed). The plan's syntax check prints `c.collections.length`, which now counts the `divider` entry too (6); the check below counts named collections:
+
+```
+$ node -e 'import("js-yaml").then(y=>{const fs=require("fs");const c=y.default.load(fs.readFileSync("src/admin/config.yml","utf8"));const cols=c.collections.filter(x=>x.name);console.log(cols.length, cols.map(x=>x.name).join(","));console.log("pages files:", c.collections.find(x=>x.name==="pages").files.map(f=>f.name).join(","))})'
+5 news,videos,photos,press,pages
+pages files: bio,behind-the-songs,contact,press,epk,epk-maximum-booking
+$ npm run build
+[11ty] Copied 82 Wrote 70 files in 0.26 seconds (v3.1.6)
+$ cmp src/admin/index.html _site/admin/index.html && echo same
+same
+$ cmp src/admin/config.yml _site/admin/config.yml && echo same
+same
+$ grep -c 'unpkg.com/@sveltia/cms@' _site/admin/index.html
+1
+$ curl -sI https://unpkg.com/@sveltia/cms@0.273.1/dist/sveltia-cms.js | head -1
+HTTP/2 200
+$ npx @11ty/eleventy --output=<scratch>/s31
+[11ty] Copied 82 Wrote 70 files in 4.23 seconds (60.4ms each, v3.1.6)
+$ find <scratch>/s31 -name index.html | wc -l
+      70
+$ find <scratch>/s31 -name '*.html' | wc -l
+      71
+$ ls -a <scratch>/s31/admin <scratch>/s31/assets/img/uploads
+<scratch>/s31/admin: . .. config.yml index.html
+<scratch>/s31/assets/img/uploads: . .. .gitkeep
+$ node scripts/check-redirects.mjs <scratch>/s31
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run test:publish
+12 ok, 0 failed
+```
+
+Counts: the plan expected `68` index files (67 + admin) on the October main; current main has 69 index files + `404.html` (C2 booking EPK, C5 Behind the Songs, C6 redirect page), so 69 + admin = 70 index files, 71 HTML files. "Copied 82" = 79 + `admin/index.html` + `admin/config.yml` + `uploads/.gitkeep`. Pre-check with the S32 smoke script (committed in S32): the sign-in screen renders with the logo and "Work with Local Repository", no configuration error.
+
+## S32 Example drafts to reference, admin smoke test
+
+Previous commit: f2f0506 `S31: sveltia admin page and config (pinned 0.273.1), passthrough`
+Commits: `ea028f5 S32: example drafts moved to reference, admin smoke test` (only the five `git mv` renames) and `S32 part 2: ...` (smoke script, package.json, this log). Same slip as in S31a: the `git add` named the old paths of the moved files, git aborted the whole add, and the commit took only what was already staged. Pushed before I saw it; no force push. From S33 on, `git add ... && git commit`, so a failing add stops the commit.
+
+Files: `src/content/{news,videos,photos,press,pages}/example-draft.md` -> `reference/example-drafts/<name>.md` (`git mv`, nothing deleted), `scripts/admin-smoke.mjs` (new), `package.json` (script `admin:smoke`). The README sentence "Each folder has an example-draft.md" stays until S40 as the plan says (S40 rewrites that paragraph).
+
+`admin:smoke` serves `_site` on 127.0.0.1:8732 (pattern of `shots.mjs`, plus `.yml` as `text/yaml`), opens `/admin/` in Playwright Chromium and fails on: "Work with Local Repository" not visible; any line on screen with error/invalid/unsupported/must be/could not; any console error or warning or page error, except requests to `api.github.com` and Sveltia's "A new version (x) is available" notice (we pin on purpose); any `widget:` in the config that is not one of Sveltia's 20 built-in widgets. Options `--config <file>` (serve a scratch config instead, for negative tests) and `--shot <file>`.
+
+**Finding from the negative test, and why check 4 exists.** The plan's negative case (one field `widget: nonsense`) did NOT turn the browser check red: Sveltia 0.273.1 validates field options before login, but accepts unknown widget names there (custom widgets can be registered later). So a browser-only smoke test misses a widget typo. Added a static check: the script loads the config with js-yaml (a direct dependency of `@11ty/eleventy` 3.1.6, version 4.3.2; not added to `package.json`) and compares every `widget:` with the built-in list taken from the 0.273.1 bundle. Two more negative cases show that the browser part does see real configuration errors.
+
+Verify (executed):
+
+```
+$ ls src/content/*/example-draft.md 2>/dev/null | wc -l
+       0
+$ ls reference/example-drafts/*.md | wc -l
+       5
+$ npx @11ty/eleventy --output=<scratch>/s32
+[11ty] Copied 82 Wrote 70 files in 4.26 seconds (60.9ms each, v3.1.6)
+$ find <scratch>/s32 -name '*.html' | wc -l
+      71
+$ npm run build
+[11ty] Copied 82 Wrote 70 files in 0.21 seconds (v3.1.6)
+$ npm run admin:smoke
+smoke ok
+
+--- negative 1 (plan): kind field widget: select -> nonsense (scratch copy, not committed)
+$ diff src/admin/config.yml <scratch>/config-broken.yml
+123c123
+<       - { name: kind, label: Kind, widget: select, options: [Official, Live, Interview], default: Official }
+---
+>       - { name: kind, label: Kind, widget: nonsense, options: [Official, Live, Interview], default: Official }
+$ node scripts/admin-smoke.mjs --config <scratch>/config-broken.yml   (browser checks only, before check 4 existed)
+smoke ok
+exit 0
+$ node scripts/admin-smoke.mjs --config <scratch>/config-broken.yml   (with check 4)
+config: unknown widget "nonsense" at collections[1].fields[3] (field "kind")
+exit 1
+
+--- negative 2: input_timezone of the news publish_at field -> Mars/Base (sed replaced it in all five datetime fields that end with that line)
+$ node scripts/admin-smoke.mjs --config <scratch>/cfg-tz.yml
+console error: ⁨News post⁩ collection, `⁨publish_at⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: ⁨News post⁩ collection, `⁨date⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: ⁨Video⁩ collection, `⁨publish_at⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: ⁨Photo⁩ collection, `⁨publish_at⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: ⁨Press quote⁩ collection, `⁨publish_at⁩` field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like `America/New_York` or `Asia/Tokyo`.
+console error: Error: Errors found in configuration
+sign-in screen: "Work with Local Repository" not visible
+on screen: There are errors in the CMS configuration. Please solve the issues and try again.
+on screen: ⁨News post⁩ collection, ⁨publish_at⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+on screen: ⁨News post⁩ collection, ⁨date⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+on screen: ⁨Video⁩ collection, ⁨publish_at⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+on screen: ⁨Photo⁩ collection, ⁨publish_at⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+on screen: ⁨Press quote⁩ collection, ⁨publish_at⁩ field: Invalid timezone: ⁨Mars/Base⁩. Must be a valid IANA timezone identifier like America/New_York or Asia/Tokyo.
+exit 1
+
+--- negative 3: backend name github -> nonsense-backend
+$ node scripts/admin-smoke.mjs --config <scratch>/cfg-be.yml
+console error: The `⁨backend.name⁩` option must be one of these values: ⁨`github`, `gitlab`, `gitea`, `forgejo`, or `test-repo`⁩.
+console error: Custom backends are <a href="https://sveltiacms.app/docs/migration/netlify-decap-cms#compatibility" target="_blank" rel="noopener noreferrer">not supported</a> in Sveltia CMS. Use one of the <a href="https://sveltiacms.app/docs/backends#supported-backends" target="_blank" rel="noopener noreferrer">supported backends</a> instead.
+console error: Error: Errors found in configuration
+sign-in screen: "Work with Local Repository" not visible
+on screen: There are errors in the CMS configuration. Please solve the issues and try again.
+on screen: The ⁨backend.name⁩ option must be one of these values: ⁨github, gitlab, gitea, forgejo, or test-repo⁩.
+exit 1
+```
+
+Page count unchanged (71 HTML files): the example drafts never built. `docs` and `reference/` are outside the Eleventy input `src`.
+
+## S33 Local mode: file format verified (agent part), sighting 7 open
+
+Previous commit: 800d403 `S32 part 2: admin smoke test script, npm script, build log`
+Commit: `S33: local mode test without the folder picker (opfs), format verified, sighting 7 checklist`
+
+Files: `scripts/admin-local.mjs` (new), `package.json` (script `admin:local`), `src/admin/config.yml` (one hint: Sveltia stripped `<site>` from "Read on <site>" as HTML, now "Adds a button "Read on" plus the name of that site under the post."), `docs/shots/cms/` (new: 5 collection lists, 10 editors, the filled new-post form).
+
+**Deviation from the plan, on purpose.** The plan lets Sophie click the S33 checklist in Chrome first and the agent then commits the files the CMS wrote. I found a way to run the same checklist without a human and without touching the repo: Sveltia's "Work with Local Repository" only calls `window.showDirectoryPicker()` and accepts any folder with a `.git` entry. `scripts/admin-local.mjs` replaces that function in Playwright Chromium with one that returns a folder in the browser's Origin Private File System, copies `src/` (205 files) plus a stub `.git/HEAD` into it, then drives the real CMS: lists, editors, saves, upload. Every file the CMS wrote is copied to `--out` and checked below. The browser time zone is set to Europe/Berlin on purpose, so the New York picker is tested from a browser that is NOT in New York. **Nothing the CMS wrote is committed** (the test post, the test photo, the WebP and the five rewritten pages stay in `<scratch>`): committing the rewritten pages would only reformat them, and Sophie's sighting 7 below makes the real files.
+
+What only a human can prove (**needs live sighting (Sophie, Sichtung 7)**): Chrome's real folder picker and its "allow edit" prompt on the actual repo folder; that saving writes into the real `src/` and the files show up in `git status`; the how-to button in the toolbar opening `/admin/how-to/` in a new tab (the page exists from S35).
+
+Verify (executed), `npm run build && node scripts/admin-local.mjs --out <scratch>/local-final --shots docs/shots/cms --write --jpeg <scratch>/test-4032.jpg`, exit 0. Test image: 4032 x 3024 JPEG, 10,657,452 bytes (random noise, generated with sharp, so it compresses badly like a phone photo). Report, verbatim (minus Sveltia's "a new version is available" notice):
+
+```
+copied 205 files of src/ into OPFS folder "sarischorr-site" (+ .git/HEAD stub)
+sidebar: News = 41
+sidebar: Videos = 20
+sidebar: Photos = 10
+sidebar: Press quotes = 8
+sidebar: Pages = 6
+pages list: Bio listed
+pages list: Behind the Songs listed
+pages list: Contact listed
+pages list: Press listed
+pages list: EPK (hidden page) listed
+pages list: Booking EPK (hidden page) listed
+editor news/the-distance: 12 labels expected, 12 on screen; hidden - without UI
+editor videos/running-wild: 8 labels expected, 8 on screen; hidden - without UI
+editor photos/alford-blackham: 9 labels expected, 9 on screen; hidden - without UI
+editor press/metal-planet-music: 10 labels expected, 10 on screen; hidden - without UI
+editor pages/bio: 4 labels expected, 4 on screen; hidden draft,publish_at without UI
+editor pages/behind-the-songs: 7 labels expected, 7 on screen; hidden draft,publish_at without UI
+editor pages/contact: 4 labels expected, 4 on screen; hidden draft,publish_at without UI
+editor pages/press: 3 labels expected, 3 on screen; hidden draft,publish_at without UI
+editor pages/epk: 3 labels expected, 3 on screen; hidden noindex,hidden,draft,publish_at without UI
+console error: Permissions policy violation: compute-pressure is not allowed in this document.
+editor pages/epk-maximum-booking: 15 labels expected, 15 on screen; hidden noindex,hidden,draft,publish_at without UI
+write: news "CMS test post" saved, URL now /admin/#/collections/news
+write: photos "CMS test photo" saved, URL now /admin/#/collections/photos
+write: pages/contact "Search description" changed and changed back (14 labels on the form)
+write: press/metal-planet-music "Author" changed and changed back (13 labels on the form)
+write: pages/behind-the-songs "Search description" changed and changed back (11 labels on the form)
+write: pages/epk-maximum-booking "Search description" changed and changed back (13 labels on the form)
+write: pages/bio "Search description" changed and changed back (7 labels on the form)
+changed: src/content/press/metal-planet-music.md (505 bytes)
+new: src/content/photos/cms-test-photo.md (192 bytes)
+changed: src/content/pages/epk-maximum-booking.md (5956 bytes)
+changed: src/content/pages/contact.md (2093 bytes)
+changed: src/content/pages/bio.md (1411 bytes)
+changed: src/content/pages/behind-the-songs.md (4581 bytes)
+new: src/content/news/cms-test-post.md (290 bytes)
+new: src/assets/img/uploads/test-4032.webp (2584466 bytes)
+8 files new or changed, 0 removed
+```
+
+Sidebar counts = files per folder: news 41 (36 published + 5 mock-up drafts), videos 20, photos 10, press 8, pages 6. The six pages are listed, both new ones (`Behind the Songs`, `Booking EPK (hidden page)`) with every top-level field: Behind the Songs 7 (Page, Search description, Small heading above the title, Subtitle, Intro, Songs heading, Songs with 10 items: track, title, story), Booking EPK 15. Hidden fields (`draft`, `publish_at` on all pages, `noindex`, `hidden` on both EPKs) have no UI. The `compute-pressure` console error appears only when the booking EPK editor opens; not investigated (a Chromium permissions-policy message, the editor rendered all 15 labels; cause unverified).
+
+The new post as the CMS wrote it (`src/content/news/cms-test-post.md` in OPFS; title, draft on by default, Publish at and Date typed as `2026-12-24T10:00` into the New York picker):
+
+```
+---
+title: CMS test post
+draft: true
+publish_at: 2026-12-24T10:00:00
+date: 2026-12-24T10:00:00
+teaser: Test entry of the CMS phase, written by scripts/admin-local.mjs.
+image: /assets/img/uploads/test-4032.webp
+image_alt: Test image
+---
+
+First paragraph of the test post.
+
+Second paragraph.
+```
+
+Format check: `publish_at` and `date` are `YYYY-MM-DDTHH:mm:ss`, **no `Z`, no `+hh:mm`** (so no `FLAG: offset written`); the value typed into the picker (New York) is the value written, from a Berlin browser. Unquoted, so js-yaml reads a `Date`; `lib/tz.js` treats its UTC parts as New York wall clock (test matrix row 7). `draft: true`. `image: /assets/img/uploads/test-4032.webp`. No `null` lines, no empty `tags` (the empty list row the form shows is not written: `omit_empty_optional_fields`). File name = slug of the title.
+
+The new photo (`src/content/photos/cms-test-photo.md`), `publish_at` = default "now" in New York at the time of the run:
+
+```
+---
+title: CMS test photo
+image: /assets/img/uploads/test-4032.webp
+alt: Test photo for the CMS phase
+credit: Test
+set: Live
+download_ok: false
+draft: true
+publish_at: 2026-12-09T08:39:00
+---
+```
+
+The upload (both entries chose the same file; Sveltia stored it once):
+
+```
+$ file <scratch>/local-final/src/assets/img/uploads/test-4032.webp; node -e '...sharp metadata...'
+<scratch>/local-final/src/assets/img/uploads/test-4032.webp: RIFF (little-endian) data, Web/P image
+webp 2400 1800
+```
+
+10.7 MB JPEG in, 2.58 MB WebP of 2400 x 1800 out: the transformation (webp, max 2400 px) works. HEIC itself is not tested (no HEIC file at hand; needs live sighting with an iPhone photo, S39).
+
+Roundtrips (change one field, save, change it back, save): Contact, Press entry `metal-planet-music`, Bio, Behind the Songs, Booking EPK. Sveltia rewrites the front matter: quotes dropped where YAML does not need them, single quotes where it does (`'01'`, `'122,000'`, titles with `: `), date strings unquoted, keys in config order, one blank line after the closing `---`. Contact (first 40 of 126 diff lines; the rest is the same pattern):
+
+```
+5c5
+< publish_at: "2026-10-14T12:00:00"
+---
+> publish_at: 2026-10-14T12:00:00
+8,12c8,12
+<     company: "Steve Karas Music"
+<     person: "Steve Karas"
+<     email: "skaras@skhmusic.com"
+<     url: "https://skhmusic.com"
+<     url_label: "Visit SKH Music"
+---
+>     company: Steve Karas Music
+>     person: Steve Karas
+>     email: skaras@skhmusic.com
+>     url: https://skhmusic.com
+>     url_label: Visit SKH Music
+14,17c14,17
+<     company: "Provogue Records / Artone Label Group"
+<     note: "Official record label for Sari Schorr."
+<     url: "https://www.mascotlabelgroup.com/collections/sari-schorr"
+<     url_label: "Visit Provogue Records"
+---
+>     company: Provogue Records / Artone Label Group
+>     url: https://www.mascotlabelgroup.com/collections/sari-schorr
+>     url_label: Visit Provogue Records
+>     note: Official record label for Sari Schorr.
+19,21c19,21
+<     company: "Elephant Communications"
+<     person: "Guy Bellamy"
+<     email: "guy@elephantcommunications.co.uk"
+---
+>     company: Elephant Communications
+>     person: Guy Bellamy
+>     email: guy@elephantcommunications.co.uk
+23,25c23,25
+<     company: "Elephant Communications"
+<     person: "Wayne Terrence Dobb"
+<     email: "wayne@elephantcommunications.co.uk"
+---
+>     company: Elephant Communications
+```
+
+Press `metal-planet-music`, full diff:
+
+```
+2,7c2,7
+< title: "Album Review: Sari Schorr — Running Wild"
+< quote: "The songwriting is stronger than ever."
+< source: "Metal Planet Music"
+< author: "Ritchie Birnie"
+< url: "https://metalplanetmusic.com/2026/09/album-review-sari-schorr-running-wild/"
+< date: "2026-09-01"
+---
+> source: Metal Planet Music
+> title: 'Album Review: Sari Schorr — Running Wild'
+> quote: The songwriting is stronger than ever.
+> author: Ritchie Birnie
+> url: https://metalplanetmusic.com/2026/09/album-review-sari-schorr-running-wild/
+> date: 2026-09-01
+10c10
+< publish_at: "2026-09-01"
+---
+> publish_at: 2026-09-01
+11a12
+> 
+```
+
+Bio, full diff:
+
+```
+6c6
+< publish_at: "2026-10-14T12:00:00"
+---
+> publish_at: 2026-10-14T12:00:00
+7a8
+> 
+```
+
+**Does the build read the rewritten files the same?** Scratch copy of the repo with the eight CMS files laid over `src/`, built, compared with a build of the repo itself:
+
+```
+$ rsync -a --exclude node_modules --exclude _site --exclude .git ./ <scratch>/repo-s33b/ && ln -s $PWD/node_modules <scratch>/repo-s33b/node_modules && rsync -a <scratch>/local-final/src/ <scratch>/repo-s33b/src/
+$ (cd <scratch>/repo-s33b && npx @11ty/eleventy --output=<scratch>/s33-cms2)
+[11ty] Copied 83 Wrote 70 files in 4.36 seconds (62.3ms each, v3.1.6)
+$ npx @11ty/eleventy --output=<scratch>/s33-ref2
+[11ty] Copied 82 Wrote 70 files in 4.30 seconds (61.4ms each, v3.1.6)
+$ diff -rq <scratch>/s33-ref2 <scratch>/s33-cms2 | grep -v '/assets/' | wc -l
+       0
+$ diff -rq <scratch>/s33-ref2 <scratch>/s33-cms2
+Only in <scratch>/s33-cms2/assets/img/opt: pB4z9qJiXt-1600.webp
+Only in <scratch>/s33-cms2/assets/img/opt: pB4z9qJiXt-400.webp
+Only in <scratch>/s33-cms2/assets/img/opt: pB4z9qJiXt-800.webp
+Only in <scratch>/s33-cms2/assets/img/uploads: test-4032.webp
+$ grep -c 'contact-card' <scratch>/s33-cms/contact/index.html      (run w2, same files)
+10
+$ grep -c 'news-card' <scratch>/s33-cms/press/index.html
+8
+$ test ! -d <scratch>/s33-cms/news/cms-test-post && echo "no cms-test-post page"
+no cms-test-post page
+$ grep -o '<meta name="robots"[^>]*>' <scratch>/s33-cms/epk-maximum-booking/index.html
+<meta name="robots" content="noindex, nofollow">
+```
+
+Every HTML file is byte-identical: the reformatting changes nothing on the site, the draft post builds no page, the booking EPK stays noindex. The three `opt` WebP files come from the uploaded image of the draft entries (the image pipeline runs for drafts too, known since S24) and are not referenced by any page.
+
+Repo checks after the hint fix:
+
+```
+$ npm run build
+[11ty] Copied 82 Wrote 70 files in 0.21 seconds (v3.1.6)
+$ npm run admin:smoke
+smoke ok
+$ npm run test:publish
+12 ok, 0 failed
+$ npm run check:redirects
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+```
+
+Screenshots looked at: `pages_list.jpg` (six pages, help icon in the toolbar), `pages_behind-the-songs_editor.jpg` (all ten songs with number, title and story, preview pane matches), `pages_epk-maximum-booking_editor.jpg` (sections collapsed, hero photo path, figures), `news_new-post_filled.jpg` (uploaded image in the preview, two paragraphs). Images outside the media folder (`/assets/img/photos/...`, `/assets/img/epk-booking/...`) show a file icon instead of a thumbnail in local mode; the path is kept.
+
+### Sighting 7 checklist (Sophie, Chrome, about 20 minutes; blocks only S40)
+
+1. In Terminal: `cd ~/Projects/sarischorr-site && git checkout feat/cms && git pull && npm run dev`.
+2. In **Chrome** (not Safari or Firefox): `http://localhost:8080/admin/`, click **Work with Local Repository**, pick the folder `sarischorr-site`, allow Chrome to view and edit it.
+3. News > **New**: title `CMS test post`, leave Draft on, Publish at = a time tomorrow (New York time), Image: drag any photo from your Mac in (a phone photo is best), a teaser, two short paragraphs, **Save**.
+4. Pages > **Contact**: change the Search description, Save, change it back, Save. Then open **Behind the Songs** and **Booking EPK (hidden page)** and check you see the songs and the EPK sections.
+5. In Terminal: `git status --short`. Expected: new `src/content/news/cms-test-post.md`, new `src/assets/img/uploads/<name>.webp`, changed `src/content/pages/contact.md`. Tell the agent or CoS; they check the files against this block. Click the help icon (top left) once: it should open "How to update the site" in a new tab.
+
+## S34 News page: six cards plus year archive
+
+Previous commit: 34c6ec3 `S33: local mode test without the folder picker (opfs), format verified, sighting 7 checklist`
+Commit: `S34: news page with six cards and a year archive, pagination removed`
+
+Files: `src/_data/settings.json` (`"newsRecentCount": 6`), `eleventy.config.js` (reads settings.json with `readFileSync` + `JSON.parse`; collections `newsRecent` and `newsArchiveByYear`; year = `Intl.DateTimeFormat("en", { timeZone: SITE_TZ, year: "numeric" })` of `date`, i.e. New York, not Berlin as the plan wrote before NACHTRAG 0), `src/news.njk` (no pagination, `permalink: /news/`, title row "Latest / News / Album, single and tour announcements.", `grid-2` of six `newsCard`s, then "Archive" `section-head` and per year `<h3 class="news-archive-year">` + `<ul class="archive-list">` with `<li class="archive-item"><span class="archive-date">`), `src/assets/css/site.css` (S34 block at the end: `.news-archive` spacing, `.news-archive-year` small gold caps; `.archive-list`/`.archive-date` reused from the mock-up rules, `.news-pagination` rules left in place), `docs/shots/news_{1440,390}.jpg`, `docs/shots/measure.json`.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 82 Wrote 68 files in 0.19 seconds (v3.1.6)
+$ grep -c 'class="news-card"' _site/news/index.html
+6
+$ grep -o 'class="archive-item"' _site/news/index.html | wc -l
+      30
+$ grep -o '<h3 class="news-archive-year">[0-9]*' _site/news/index.html | sed 's/.*>//' | tr '\n' ' '
+2023 2022 2020 2019 2018 2017
+$ npx @11ty/eleventy --output=<scratch>/s34
+[11ty] Copied 82 Wrote 68 files in 3.21 seconds (47.3ms each, v3.1.6)
+$ test ! -d <scratch>/s34/news/page && echo ok
+ok
+$ find <scratch>/s34 -name index.html | wc -l
+      68
+$ find <scratch>/s34 -name '*.html' | wc -l
+      69
+$ grep -c 'Newer\|Older' <scratch>/s34/news/index.html
+0
+$ grep -c 'class="news-card"' <scratch>/s34/index.html
+6
+$ node scripts/check-redirects.mjs <scratch>/s34
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run test:publish
+12 ok, 0 failed
+$ grep -o 'archive-date">[^<]*</span><a href="[^"]*">[^<]*' <scratch>/s34/news/index.html | head -1; ... | tail -1
+archive-date">30 Oct 2023</span><a href="/news/the-distance/">“The Distance”
+archive-date">10 Sep 2017</span><a href="/news/on-tour-with-walter-trout/">On Tour with Walter Trout
+$ npm run shots -- --pages /news/ --widths 1440,390
+| news | 1440 | 1440 | yes | true | true | - | - |
+| news | 390 | 390 | yes | true | true | - | - |
+```
+
+Counts: 30 archive items = 36 published posts minus 6 cards. Six year headings (2023, 2022, 2020, 2019, 2018, 2017; no post dated 2021 or 2024 among positions 7 to 36), inside the plan's 6 to 8. Index files 70 -> 68 (the two list pages `/news/page/2/`, `/news/page/3/` are gone; plan: 68 - 2 on the October numbers). `_site/news/page/` still holds the old pages because `_site` is never cleaned; the scratch build is the proof. Home unchanged (3 press + 3 news cards).
+
+Looked at `docs/shots/news_1440.jpg` (crop from 1500 px: last card row, "ARCHIVE" heading with gold rule, gold year labels, date column 110 px, titles) and `news_390.jpg` (archive part: one column, long titles such as "Robin Trower Recruits Sari Schorr For 'Joyful Sky'" wrap below their date, from the existing `flex-wrap` rule; `scrollWidth` 390).
+
+## S35 How-to page and CMS custom page
+
+Previous commit: cb8519e `S34: news page with six cards and a year archive, pagination removed`
+Commit: `S35: how-to page for sari (docs/HOW-TO.md, built at /admin/how-to/), cms custom page link`
+
+Files: `docs/HOW-TO.md` (new, English, nine sections in the plan's order), `src/admin-how-to.njk` (new: `layouts/base.njk`, `permalink: /admin/how-to/`, `noindex: true`, `eleventyExcludeFromCollections: true`, title row "For Sari / How to update the site", body `{% renderFile "./docs/HOW-TO.md" %}` in `.prose`), `eleventy.config.js` (`import { RenderPlugin } from "@11ty/eleventy"`, `addPlugin(RenderPlugin)`; no new package), `docs/shots/admin-how-to_{1440,390}.jpg`, `docs/shots/measure.json`. The toolbar button (`registerCustomPage`) and the collection description links exist since S31.
+
+Content changes against the plan text: "Publish at ... Berlin time" is "Times are New York time, wherever you are when you type them" (NACHTRAG 0); section 6 is "The fixed pages" and names six pages (Bio, Behind the Songs, Contact, Press, EPK, Booking EPK), both EPKs stay hidden, a new hero photo on Bio, Press or Booking EPK needs a focal point from Sophie.
+
+Verify (executed):
+
+```
+$ npm run build
+[11ty] Copied 82 Wrote 69 files in 0.20 seconds (v3.1.6)
+$ test -f _site/admin/how-to/index.html && echo ok
+ok
+$ grep -c 'noindex, nofollow' _site/admin/how-to/index.html
+1
+$ grep -c '<h2' _site/admin/how-to/index.html
+9
+$ grep -c 'New York time' _site/admin/how-to/index.html
+1
+$ grep -c 'how-to' _site/index.html _site/news/index.html
+_site/index.html:0
+_site/news/index.html:0
+$ grep -c -- '—' docs/HOW-TO.md
+0
+$ npx @11ty/eleventy --output=<scratch>/s35
+[11ty] Copied 82 Wrote 69 files in 3.24 seconds (46.9ms each, v3.1.6)
+$ find <scratch>/s35 -name index.html | wc -l
+      69
+$ grep -rl 'admin/how-to' <scratch>/s35
+<scratch>/s35/admin/index.html
+<scratch>/s35/admin/config.yml
+$ node scripts/check-redirects.mjs <scratch>/s35
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run admin:smoke
+smoke ok
+$ npm run shots -- --pages /admin/how-to/ --widths 1440,390
+| admin-how-to | 1440 | 1440 | yes | true | true | - | - |
+| admin-how-to | 390 | 390 | yes | true | true | - | - |
+```
+
+Index files 68 -> 69 (+ `/admin/how-to/`). The only files that point to the page are the two admin files. Looked at `admin-how-to_1440.jpg` (top 1800 px): site header, title row, prose column 72ch with the nine headings, numbered list for the news post, no overflow. The empty lede of the title row leaves only the usual band padding.
+
+Needs live sighting: the toolbar help button opening `/admin/how-to/` in a new tab after login (S33 local-mode screenshot `docs/shots/cms/pages_list.jpg` shows the help icon in the toolbar; the click itself is in the sighting 7 checklist, step 5).
+
+## S36 Build summary, scheduled publishing tested without Pages
+
+Previous commit: 24af36d `S35: how-to page for sari (docs/HOW-TO.md, built at /admin/how-to/), cms custom page link`
+Commits: `a6aca5a S36: build summary in the workflow, scheduled-publish test post`, `cbe8552 S36 follow-up: build summary also in the job log (tee), readable with gh run view --log`, and `S36 part 3: ...` (imageHtml fix for posts without an image, test post back to draft, this log).
+
+Files: `.github/workflows/pages.yml` (job `build`, after `npm run build`: step "Build summary"; nothing else changed, the `PAGES_ENABLED` gate stays), `src/content/news/test-scheduled-publish.md` (new: `title: "Test: scheduled publishing"`, `draft: false`, `date: "2026-12-09T08:44:00"` = New York time of writing, `publish_at: "2026-12-09T11:00:00"` = New York now + 2 h rounded up to the full hour = 16:00Z, the plan's teaser, one sentence body).
+
+**Change against the plan: the summary also goes to the job log.** The plan reads the summary with `gh api .../check-runs/<job-id> --jq '.output.summary'`; for the first run (48315593466) that returned an empty string, so an agent cannot read the summary from the terminal. The step now writes the same lines with `tee -a "$GITHUB_STEP_SUMMARY"`, so they are in the Summary tab and in `gh run view <id> --log`.
+
+**How to read the count.** `ls -d _site/news/*/` also lists `news/tag/` (four redirect pages of old Squarespace tag URLs, Phase 2). So 36 posts = `news pages: 37`, and the plan's expected 36 -> 37 reads 37 -> 38 here. The decisive line is whether `/news/test-scheduled-publish/` is in the list.
+
+Verify session 1 (executed, 09.12. 13:44 to 13:47Z, i.e. before 16:00Z):
+
+```
+$ npx @11ty/eleventy --output=<scratch>/s36
+[11ty] Copied 82 Wrote 69 files in 3.20 seconds (46.4ms each, v3.1.6)
+$ test ! -d <scratch>/s36/news/test-scheduled-publish && echo ok
+ok
+$ ls -d <scratch>/s36/news/*/ | wc -l
+      37
+$ gh run list --branch feat/cms --limit 1      (push of a6aca5a)
+completed	success	S36: build summary in the workflow, scheduled-publish test post	Build and deploy (GitHub Pages)	feat/cms	push	48315593466	49s	2026-12-09T13:44:06Z
+$ gh run view 48315593466 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'
+build: success
+deploy: skipped
+$ gh api repos/Sophele/sarischorr-site/check-runs/148344165953 --jq '.output.summary'
+(empty)
+$ gh run view 48315859366 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"'      (push of cbe8552)
+build: success
+deploy: skipped
+$ gh run view 48315859366 --log | grep 'Build summary'     (summary lines, timestamps cut)
+### Build 2026-12-09T13:45:54Z
+news pages: 37
+/news/0ofndubzz4iwmz00pr99stldv9pojl/
+/news/1-billboard-blues-chart/
+/news/500-miles-to-end-cancer/
+/news/burn1/
+/news/democracy/
+/news/fireworks-magazine/
+/news/freedom-tour-2023/
+/news/happy-juneteenth/
+/news/harmony-in-the-arctic-circle/
+/news/ill-be-moving-on/
+/news/international-artist-of-the-year-n4gh2/
+/news/jazzwax-interview/
+/news/joyful-sky-concert/
+/news/joyful-sky-in-concert-dvd-amp-blu-ray/
+/news/joyful-sky-in-concert/
+/news/joyful-sky/
+/news/kiefer-sutherland-tour/
+/news/kiefer-sutherland/
+/news/never-say-never/
+/news/on-tour-with-walter-trout/
+/news/power-play-magaine/
+/news/recording-never-say-never/
+/news/rnr-magazine/
+/news/robin-trower-collaboration/
+/news/robin-trower-recruits-sari-schorr-for-joyful-sky/
+/news/robintrower-sarischorr-joyful-sky/
+/news/sari-chases-dreams-on-back-to-la/
+/news/sari-sells-out-london/
+/news/sari-sells-out-shows-across-europe/
+/news/skytar-wins-in-storytelling-7r4j8/
+/news/staying-positive/
+/news/supporting-robin-trower/
+/news/tag/
+/news/the-distance/
+/news/time-for-change/
+/news/time-to-unite/
+/news/tour-postponed-due-to-covid-19/
+```
+
+No `/news/test-scheduled-publish/` in the list: the Action (runner clock UTC) leaves the post out before its New York publish time, as the local build does.
+
+**Session 2, changed on the coordinator's instruction.** The plan's session 2 is a `workflow_dispatch` run after `publish_at`, about two hours later. A background job was waiting for 16:01Z to dispatch it. The coordinator asked to stop waiting and prove the rule with a local build with a faked clock, so I stopped the job; no dispatch run was made. The hourly `schedule` trigger never runs on `feat/cms` anyway (GitHub runs `schedule` only on the default branch). Harness: a preload module that pins "now" (`new Date()` with no arguments and `Date.now()`) to `FAKE_NOW` and keeps the real `Date` otherwise (a `Proxy`, so `instanceof Date` and js-yaml dates are untouched), then the normal Eleventy CLI with `--output`. Not committed (scratch):
+
+```
+// <scratch>/fakeclock.mjs, used as: FAKE_NOW=<iso> node --import <scratch>/fakeclock.mjs node_modules/@11ty/eleventy/cmd.cjs --output=<dir>
+const fixed = Date.parse(process.env.FAKE_NOW);
+const Real = Date;
+globalThis.Date = new Proxy(Real, {
+  construct: (t, a, nt) => (a.length ? Reflect.construct(t, a, nt) : new Real(fixed)),
+  get: (t, p) => (p === "now" ? () => fixed : Reflect.get(t, p)),
+});
+```
+
+**Bug found by this test, fixed here.** The first run at 16:00:00Z failed:
+
+```
+[11ty] Problem writing Eleventy templates:
+[11ty] 1. Having trouble rendering njk template ./src/index.njk (via TemplateContentRenderError)
+[11ty]   TypeError: Cannot read properties of undefined (reading 'startsWith') (via Template render error)
+[11ty]     at Context.imageShortcode (file:///Users/sophieguenster/Projects/sarischorr-site/lib/images.js:18:20)
+```
+
+Cause: the test post has no image, and once it is published it is the newest post on Home and /news/. Both templates write `post.data.image | imageHtml(...) if post.data.image else ""`, but Nunjucks runs async filters before it evaluates the inline `if`, so `imageHtml` gets `undefined`. Every published post so far has an image (`grep -L '^image:'` on the published posts finds only the test post), which is why this never showed. The CMS makes Image optional, so **Sari's first post without a photo would have turned the build red** and frozen the site. Fix in `eleventy.config.js`: the `imageHtml` filter returns `""` when `src` is empty. No template changed.
+
+Verify session 2 (executed, 09.12. about 15:35Z, the real clock still before 16:00Z):
+
+```
+$ FAKE_NOW=2026-12-09T15:59:59Z node --import <scratch>/fakeclock.mjs node_modules/@11ty/eleventy/cmd.cjs --output=<scratch>/s36-fix-155959 --quiet
+[11ty] Copied 82 Wrote 69 files in 3.22 seconds (46.7ms each, v3.1.6)
+2026-12-09T15:59:59Z: 70 html, news dirs 37, test post: absent, on /news/: 0, on Home: 0
+$ FAKE_NOW=2026-12-09T16:00:00Z node --import <scratch>/fakeclock.mjs node_modules/@11ty/eleventy/cmd.cjs --output=<scratch>/s36-fix-160000 --quiet
+[11ty] Copied 82 Wrote 70 files in 3.14 seconds (44.9ms each, v3.1.6)
+2026-12-09T16:00:00Z: 71 html, news dirs 38, test post: BUILT, on /news/: 1, on Home: 1
+$ diff -rq <scratch>/s36-fix-155959 <scratch>/s36-fix-160000 | grep -v /assets/
+Files <scratch>/s36-fix-155959/index.html and <scratch>/s36-fix-160000/index.html differ
+Files <scratch>/s36-fix-155959/news/index.html and <scratch>/s36-fix-160000/news/index.html differ
+Only in <scratch>/s36-fix-160000/news: test-scheduled-publish
+$ diff -rq <scratch>/s36 <scratch>/s36-fix-155959 | grep -v /assets/ | wc -l      (before vs after the fix, same clock side)
+0
+```
+
+The rule holds at the exact second: one second before `publish_at` (11:00 New York = 16:00Z) the post is nowhere; at `publish_at` it has its page, is on /news/ and on Home (news dirs 37 -> 38, i.e. 36 -> 37 posts). The fix changes nothing in a build where every post has an image.
+
+Test post back to draft (`draft: true`; Sophie deletes it later in the CMS or with `git rm`, not the agent):
+
+```
+$ head -4 src/content/news/test-scheduled-publish.md
+---
+title: "Test: scheduled publishing"
+draft: true
+date: "2026-12-09T08:44:00"
+$ FAKE_NOW=2026-12-09T16:00:00Z node --import <scratch>/fakeclock.mjs node_modules/@11ty/eleventy/cmd.cjs --output=<scratch>/s36-draft --quiet
+[11ty] Copied 82 Wrote 69 files in 3.21 seconds (46.5ms each, v3.1.6)
+$ test ! -d <scratch>/s36-draft/news/test-scheduled-publish && echo "draft at 16:00Z: absent"
+draft at 16:00Z: absent
+$ npm run build
+[11ty] Copied 82 Wrote 69 files in 0.18 seconds (v3.1.6)
+$ npm run test:publish
+12 ok, 0 failed
+$ node scripts/check-redirects.mjs <scratch>/s36-draft
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run admin:smoke
+smoke ok
+```
+
+What this proves: the build applies the New York publish rule to the second, with the clock as the only input; the Action applies the same code (session 1: absent before the time on a UTC runner). What stays open: **needs live sighting after merge to main**: the hourly `schedule` run (only on the default branch and with `PAGES_ENABLED=true`, Phase 5) picks up a scheduled post at the next xx:23 (bauplan section 4, T7). The `workflow_dispatch` run after the publish time (plan session 2) was not made; it would add nothing the faked-clock build does not show, but anyone can run it: `gh workflow run pages.yml --ref feat/cms` with a post whose `publish_at` is in the past and `draft: false`.
+
+## Phase 3 Paket A result
+
+Branch `feat/cms`, S31a to S36 done. Sveltia 0.273.1 under `/admin/`, config with five collections (pages: six files incl. Behind the Songs and Booking EPK), New York wall clock everywhere (lib, config, how-to). Fresh build (`<scratch>/s36-draft`): 69 `index.html` + `404.html` = 70 HTML files. Against main (69 `index.html`): - 2 news list pages (S34), + `/admin/` (S31, passthrough), + `/admin/how-to/` (S35). Checks green: `test:publish` 12 ok, `check:redirects` 0 unhandled, `admin:smoke` ok, `admin:local` (lists, editors, saves) ok. Screenshots `docs/shots/cms/`, `docs/shots/news_*`, `docs/shots/admin-how-to_*`.
+
+Needs live sighting: (1) sighting 7, Sophie in Chrome on the real folder (checklist in S33); (2) the how-to toolbar button after a real login; (3) HEIC upload from an iPhone (S39); (4) the hourly cron on main (Phase 5, T7).
+
+Remaining (not Paket A): Paket B, S37 to S39 with Sari (accounts, OAuth app in her GitHub, Cloudflare Worker `sveltia-cms-auth` in her Cloudflare, `ALLOWED_DOMAINS`, `base_url` in the config, login from localhost, her first session on a test host). Paket C, S40: `branch: main`, README section "Editing (CMS)" (incl. replacing the "example-draft.md" sentence), Phase 3 result, PR merge by Sophie. Sophie deletes the test post `test-scheduled-publish.md` (draft) when she wants.
+
+---
 
 # Build log, Phase 2 "Sammlungen"
 

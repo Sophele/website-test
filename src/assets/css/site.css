@@ -1313,3 +1313,15 @@ p { margin: 0 0 var(--s4); }
 .bts-song p:last-child { margin: 0; color: var(--muted); }
 .bts-back { margin: var(--s7) 0 0; }
 .bts-link { margin: var(--s5) 0 0; }
+/* S34 (Phase 3): news archive under the six newest cards on /news/.
+   .archive-list and .archive-date come from the mock-up rules above. */
+.news-archive { margin-top: var(--s8); }
+.news-archive-year {
+  margin: var(--s6) 0 var(--s2);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}

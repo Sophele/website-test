@@ -1,0 +1,445 @@
+# Sveltia CMS configuration for sarischorr.com (Phase 3, NODEX bauplan-phase3-2026-10-15.md section 3).
+# Field contract: src/content/**/*.11tydata.js and the current files in src/content/.
+# Dates are America/New_York wall clock without offset (lib/tz.js, lib/publish.js).
+# Edit this file only on purpose; run npm run build && npm run admin:smoke afterwards.
+# The datetime options are written out per field on purpose (no YAML anchors / merge keys).
+
+backend:
+  name: github
+  repo: Sophele/sarischorr-site        # Phase 5.3: <sari>/sarischorr-site
+  branch: feat/cms                     # S40: main
+  # base_url: https://sveltia-cms-auth.<subdomain>.workers.dev   # S38 (Sari's Cloudflare account)
+  commit_messages:
+    create: 'CMS: create {{collection}} "{{slug}}"'
+    update: 'CMS: update {{collection}} "{{slug}}"'
+    delete: 'CMS: delete {{collection}} "{{slug}}"'
+    uploadMedia: 'CMS: upload {{path}}'
+    deleteMedia: 'CMS: delete {{path}}'
+
+site_url: https://www.sarischorr.com
+display_url: https://www.sarischorr.com
+logo:
+  src: /assets/img/logo-black.png
+
+media_folder: /src/assets/img/uploads
+public_folder: /assets/img/uploads
+media_libraries:
+  default:
+    config:
+      max_file_size: 15000000          # bytes
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp                 # keeps HEIC and multi-MB phone photos out of the repo
+          quality: 85
+          width: 2400
+          height: 2400
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: news
+    label: News
+    label_singular: News post
+    icon: newspaper
+    description: 'One entry per post, shown at /news/. Times are New York time. Help: [How to update the site](/admin/how-to/).'
+    folder: src/content/news
+    create: true
+    identifier_field: title
+    slug: '{{slug}}'                   # file name from the title; URL /news/<file name>/
+    preview_path: '/news/{{slug}}/'
+    thumbnail: image
+    summary: '{{title}}'
+    sortable_fields:
+      fields: [date, publish_at, title]
+      default: { field: date, direction: descending }
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+      - { label: Published, field: draft, pattern: false }
+    view_groups:
+      - { label: Year, field: date, pattern: '\d{4}' }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: draft, label: Draft, widget: boolean, default: true,
+          hint: 'On = not on the site. Switch off to publish at the "Publish at" time.' }
+      - { name: publish_at, label: Publish at, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss',
+          input_timezone: America/New_York, output_utc: false, default: '{{now}}',
+          hint: 'New York time. Scheduled posts appear with the next hourly build.' }
+      - { name: date, label: Date, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss',
+          input_timezone: America/New_York, output_utc: false, default: '{{now}}',
+          hint: 'New York time. Shown on the post and used for sorting. Usually the same as Publish at.' }
+      - { name: teaser, label: Teaser, widget: text, required: false,
+          hint: 'One or two sentences, shown on the cards and under the title.' }
+      - { name: image, label: Image, widget: image, required: false,
+          accept: 'image/jpeg,image/png,image/webp,image/heic,image/heif',
+          hint: 'JPG, PNG or a phone photo. It is converted and resized automatically.' }
+      - { name: image_alt, label: Image description, widget: string, required: false,
+          hint: 'What is in the picture, for screen readers and search engines.' }
+      - { name: image_position, label: Image focus, widget: string, required: false,
+          pattern: ['^\d{1,3}% \d{1,3}%$', 'Two percentages, for example 50% 10%'],
+          hint: 'Crop focus of the card image. "50% 10%" shows more of the top. Empty = default.' }
+      - { name: external_link, label: External link, widget: string, required: false,
+          pattern: ['^https?://', 'Must start with http:// or https://'],
+          hint: 'Adds a button "Read on" plus the name of that site under the post.' }
+      - { name: tags, label: Tags, widget: list, required: false,
+          hint: 'Not shown on the site yet.' }
+      - { name: slug, label: Custom URL slug, widget: string, required: false,
+          pattern: ['^[a-z0-9-]*$', 'Lowercase letters, digits and hyphens only'],
+          hint: 'Leave empty. Only used to keep an old web address.' }
+      - { name: body, label: Text, widget: markdown, required: false }
+
+  - name: videos
+    label: Videos
+    label_singular: Video
+    icon: play_circle
+    description: 'YouTube videos on the Videos page; "Featured" ones also on Home and Music. Help: [How to update the site](/admin/how-to/).'
+    folder: src/content/videos
+    create: true
+    identifier_field: title
+    slug: '{{slug}}'
+    editor: { preview: false }
+    summary: '{{title}} ({{kind}})'
+    sortable_fields:
+      fields: [date, title, kind]
+      default: { field: date, direction: descending }
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+      - { label: Published, field: draft, pattern: false }
+      - { label: Featured, field: featured, pattern: true }
+    view_groups:
+      - { label: Kind, field: kind }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: youtube_id, label: YouTube ID, widget: string,
+          pattern: ['^[A-Za-z0-9_-]{11}$', 'The 11 characters after "v=" in the YouTube address'],
+          hint: 'From the video address: youtube.com/watch?v=THIS_PART' }
+      - { name: date, label: Date, widget: datetime, type: date, format: 'YYYY-MM-DD',
+          hint: 'Release date of the video. Newest first within each group.' }
+      - { name: kind, label: Kind, widget: select, options: [Official, Live, Interview], default: Official }
+      - { name: description, label: Description, widget: text, required: false,
+          hint: 'One line under the title, for example "Joyful Sky, with Robin Trower".' }
+      - { name: featured, label: Featured, widget: boolean, default: false,
+          hint: 'On: shown on Home (the newest featured) and on Music (the three newest).' }
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - { name: publish_at, label: Publish at, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss',
+          input_timezone: America/New_York, output_utc: false, default: '{{now}}',
+          hint: 'New York time.' }
+
+  - name: photos
+    label: Photos
+    label_singular: Photo
+    icon: photo_camera
+    description: 'Live photos on the Photos page, newest first by "Publish at". Help: [How to update the site](/admin/how-to/).'
+    folder: src/content/photos
+    create: true
+    identifier_field: title
+    slug: '{{slug}}'
+    editor: { preview: false }
+    thumbnail: image
+    summary: '{{title}}, photo {{credit}}'
+    sortable_fields:
+      fields: [publish_at, title, credit]
+      default: { field: publish_at, direction: descending }
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+      - { label: Published, field: draft, pattern: false }
+    view_groups:
+      - { label: Set, field: set }
+    fields:
+      - { name: title, label: Title, widget: string, hint: 'Where it was taken, for example "Weyfest Festival, UK".' }
+      - { name: image, label: Photo, widget: image,
+          accept: 'image/jpeg,image/png,image/webp,image/heic,image/heif',
+          hint: 'Upload the best version you have; the site makes the web sizes.' }
+      - { name: alt, label: Image description, widget: string,
+          hint: 'For example "Sari Schorr live. Photo: Rob Blackham, Alford Rock and Blues, UK".' }
+      - { name: credit, label: Photographer, widget: string, required: false, hint: 'Name as it should appear in the caption.' }
+      - { name: year, label: Year, widget: number, value_type: int, min: 2000, max: 2100, required: false }
+      - { name: set, label: Set, widget: select, options: [Live, Studio, Press], default: Live,
+          hint: 'Only "Live" is shown on the Photos page today.' }
+      - { name: download_ok, label: Press may download, widget: boolean, default: false,
+          hint: 'For a later press download area. No effect on the site yet.' }
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - { name: publish_at, label: Publish at, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss',
+          input_timezone: America/New_York, output_utc: false, default: '{{now}}',
+          hint: 'New York time. Also the sort order on the Photos page (newest first).' }
+
+  - name: press
+    label: Press quotes
+    label_singular: Press quote
+    icon: format_quote
+    description: 'Reviews and quotes on the Press page; "Show on Home" ones in the quote band on Home and Press. Help: [How to update the site](/admin/how-to/).'
+    folder: src/content/press
+    create: true
+    identifier_field: source
+    slug: '{{slug}}'
+    editor: { preview: false }
+    summary: '{{source}}: {{title}}'
+    sortable_fields:
+      fields: [date, source]
+      default: { field: date, direction: descending }
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+      - { label: Published, field: draft, pattern: false }
+      - { label: On Home, field: featured_home, pattern: true }
+    fields:
+      - { name: source, label: Source, widget: string, hint: 'The magazine or site, for example "Blues Rock Review".' }
+      - { name: title, label: Card heading, widget: string, required: false,
+          hint: 'Headline of the review. If empty, the quote is used as the heading.' }
+      - { name: quote, label: Quote, widget: text, required: false,
+          hint: 'One sentence, without quotation marks. Needed for the quote band on Home.' }
+      - { name: author, label: Author, widget: string, required: false }
+      - { name: url, label: Link to the article, widget: string, required: false,
+          pattern: ['^https?://', 'Must start with http:// or https://'] }
+      - { name: date, label: Date, widget: datetime, type: date, format: 'YYYY-MM-DD',
+          hint: 'Date of the article. If you only know the month, use the 1st.' }
+      - { name: featured_home, label: Show on Home, widget: boolean, default: false,
+          hint: 'The three newest with a quote appear on Home and in the Press quote band.' }
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - { name: publish_at, label: Publish at, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss',
+          input_timezone: America/New_York, output_utc: false, default: '{{now}}',
+          hint: 'New York time.' }
+      - { name: body, label: Teaser, widget: markdown, required: false,
+          hint: 'One or two sentences shown on the card under the heading.' }
+
+  - divider: true
+
+  - name: pages
+    label: Pages
+    icon: description
+    description: 'The fixed pages. You can edit them; pages cannot be added or removed here. The two EPKs stay hidden. Help: [How to update the site](/admin/how-to/).'
+    files:
+      - name: bio
+        label: Bio
+        file: src/content/pages/bio.md
+        fields:
+          - { name: title, label: Page, widget: string, readonly: true }
+          - { name: seo_description, label: Search description, widget: text,
+              hint: 'Shown by Google under the link. Up to 160 characters.' }
+          - { name: hero_image, label: Hero photo, widget: image, required: false,
+              hint: 'A new photo gets a default crop. Ask Sophie to set the focal point.' }
+          - { name: draft, widget: hidden, default: false }
+          - { name: publish_at, widget: hidden, default: '2026-10-14T12:00:00' }
+          - { name: body, label: Text, widget: markdown,
+              hint: 'Paragraphs first, then the heading "Key facts" with the bullet list.' }
+
+      - name: behind-the-songs
+        label: Behind the Songs
+        file: src/content/pages/behind-the-songs.md
+        fields:
+          - { name: title, label: Page, widget: string, readonly: true }
+          - { name: seo_description, label: Search description, widget: text,
+              hint: 'Shown by Google under the link. Up to 160 characters.' }
+          - { name: draft, widget: hidden, default: false }
+          - { name: publish_at, widget: hidden, default: '2026-12-09T06:00:00' }
+          - { name: label, label: Small heading above the title, widget: string }
+          - { name: lede, label: Subtitle, widget: string }
+          - { name: body, label: Intro, widget: markdown,
+              hint: 'The paragraph above the songs.' }
+          - { name: songs_heading, label: Songs heading, widget: string }
+          - name: songs
+            label: Songs
+            label_singular: Song
+            widget: list
+            summary: '{{fields.track}} {{fields.title}}'
+            hint: 'One card per song, in this order.'
+            fields:
+              - { name: track, label: Track number, widget: string, hint: 'Two digits, for example 04.' }
+              - { name: title, label: Song title, widget: string }
+              - { name: text, label: Story, widget: text }
+
+      - name: contact
+        label: Contact
+        file: src/content/pages/contact.md
+        fields:
+          - { name: title, label: Page, widget: string, readonly: true }
+          - { name: seo_description, label: Search description, widget: text }
+          - { name: draft, widget: hidden, default: false }
+          - { name: publish_at, widget: hidden, default: '2026-10-14T12:00:00' }
+          - name: contacts
+            label: Contacts
+            label_singular: Contact
+            widget: list
+            summary: '{{fields.group}} | {{fields.company}} | {{fields.person}}'
+            hint: 'Management, label and press appear in the first row; every "Booking" entry in the booking grid.'
+            fields:
+              - { name: group, label: Group, widget: select,
+                  options: [Management, Record label, 'Press & media', Booking], default: Booking }
+              - { name: territory, label: Territory, widget: string, required: false,
+                  hint: 'Booking only, for example "United Kingdom".' }
+              - { name: company, label: Company, widget: string }
+              - { name: person, label: Person, widget: string, required: false }
+              - { name: email, label: Email, widget: string, required: false,
+                  pattern: ['^[^@\s]+@[^@\s]+\.[^@\s]+$', 'Not an email address'] }
+              - { name: phone, label: Phone, widget: string, required: false }
+              - { name: url, label: Website, widget: string, required: false,
+                  pattern: ['^https?://', 'Must start with http:// or https://'] }
+              - { name: url_label, label: Link text, widget: string, required: false,
+                  hint: 'Default: the website address.' }
+              - { name: address, label: Address, widget: text, required: false, hint: 'One line per row.' }
+              - { name: note, label: Note, widget: string, required: false }
+          - { name: body, label: Intro, widget: markdown, required: false,
+              hint: 'The short paragraph above the contacts.' }
+
+      - name: press
+        label: Press
+        file: src/content/pages/press.md
+        fields:
+          - { name: title, label: Page, widget: string, readonly: true }
+          - { name: seo_description, label: Search description, widget: text }
+          - { name: hero_image, label: Hero photo, widget: image, required: false,
+              hint: 'A new photo gets a default crop. Ask Sophie to set the focal point.' }
+          - { name: draft, widget: hidden, default: false }
+          - { name: publish_at, widget: hidden, default: '2026-10-14T12:00:00' }
+
+      - name: epk
+        label: EPK (hidden page)
+        file: src/content/pages/epk.md
+        fields:
+          - { name: title, label: Page, widget: string, readonly: true }
+          - { name: seo_description, label: Search description, widget: text }
+          - { name: noindex, widget: hidden, default: true }
+          - { name: hidden, widget: hidden, default: true }
+          - { name: draft, widget: hidden, default: false }
+          - { name: publish_at, widget: hidden, default: '2026-10-15T12:00:00' }
+          - { name: body, label: Text, widget: markdown,
+              hint: 'First the album paragraph, then one "##" heading per press kit box (Press release, Press photos, Logo, Quick links, ...). Keep the headings.' }
+
+      - name: epk-maximum-booking
+        label: Booking EPK (hidden page)
+        file: src/content/pages/epk-maximum-booking.md
+        fields:
+          - { name: title, label: Page, widget: string, readonly: true }
+          - { name: seo_description, label: Search description, widget: text }
+          - { name: hero_image, label: Hero photo, widget: image,
+              hint: 'A new photo gets a default crop. Ask Sophie to set the focal point.' }
+          - { name: noindex, widget: hidden, default: true }
+          - { name: hidden, widget: hidden, default: true }
+          - { name: draft, widget: hidden, default: false }
+          - { name: publish_at, widget: hidden, default: '2026-12-09T06:00:00' }
+          - name: hero
+            label: Hero
+            widget: object
+            collapsed: true
+            fields:
+              - { name: label, label: Small heading, widget: string }
+              - { name: h1, label: Title, widget: string }
+              - { name: lede, label: Subtitle, widget: string }
+              - { name: credit, label: Photo credit line, widget: string }
+              - { name: alt, label: Hero photo description, widget: string }
+          - name: stats
+            label: Figures
+            label_singular: Figure
+            widget: list
+            collapsed: true
+            summary: '{{fields.value}} {{fields.text}}'
+            fields:
+              - { name: value, label: Number, widget: string, hint: 'For example "Nearly 230,000".' }
+              - { name: text, label: Text, widget: string }
+          - name: lead_quote
+            label: Lead quote
+            widget: object
+            collapsed: true
+            fields:
+              - { name: text, label: Quote, widget: text, hint: 'Without quotation marks.' }
+              - { name: source, label: Source, widget: string }
+          - name: videos
+            label: Official videos
+            label_singular: Video
+            widget: list
+            collapsed: true
+            summary: '{{fields.title}}'
+            fields:
+              - { name: youtube_id, label: YouTube ID, widget: string,
+                  pattern: ['^[A-Za-z0-9_-]{11}$', 'The 11 characters after "v=" in the YouTube address'] }
+              - { name: title, label: Title, widget: string }
+          - name: album
+            label: Album
+            widget: object
+            collapsed: true
+            fields:
+              - { name: label, label: Small heading, widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text }
+              - name: links
+                label: Buttons
+                label_singular: Button
+                widget: list
+                summary: '{{fields.label}}'
+                fields:
+                  - { name: label, label: Button text, widget: string }
+                  - { name: url, label: Link, widget: string,
+                      pattern: ['^https?://', 'Must start with http:// or https://'] }
+              - { name: preview_label, label: Full album link text, widget: string }
+              - { name: preview_url, label: Full album link, widget: string,
+                  pattern: ['^https?://', 'Must start with http:// or https://'] }
+          - name: live
+            label: Live show
+            widget: object
+            collapsed: true
+            fields:
+              - { name: label, label: Small heading, widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text }
+              - { name: full_set_label, label: Button text, widget: string }
+              - { name: full_set_url, label: Button link, widget: string,
+                  pattern: ['^https?://', 'Must start with http:// or https://'] }
+              - { name: video_id, label: Video YouTube ID, widget: string,
+                  pattern: ['^[A-Za-z0-9_-]{11}$', 'The 11 characters after "v=" in the YouTube address'] }
+              - { name: video_title, label: Video title, widget: string }
+          - name: press_quotes
+            label: Press quotes
+            label_singular: Quote
+            widget: list
+            collapsed: true
+            summary: '{{fields.source}}'
+            fields:
+              - { name: text, label: Quote, widget: text, hint: 'Without quotation marks.' }
+              - { name: source, label: Source, widget: string }
+              - { name: url, label: Link, widget: string,
+                  pattern: ['^https?://', 'Must start with http:// or https://'] }
+          - name: press_features
+            label: Press features
+            label_singular: Feature
+            widget: list
+            collapsed: true
+            summary: '{{fields.kicker}}: {{fields.title}}'
+            fields:
+              - { name: kicker, label: Small line above, widget: string, hint: 'For example "MetalTalk · Interview".' }
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text }
+              - { name: url, label: Link, widget: string,
+                  pattern: ['^https?://', 'Must start with http:// or https://'] }
+          - { name: photos_download_label, label: Photo download button text, widget: string }
+          - { name: photos_download_url, label: Photo download link, widget: string,
+              pattern: ['^https?://', 'Must start with http:// or https://'] }
+          - name: photos
+            label: Press photos
+            label_singular: Photo
+            widget: list
+            collapsed: true
+            summary: '{{fields.credit}}'
+            fields:
+              - { name: image, label: Photo, widget: image }
+              - { name: credit, label: Photographer, widget: string }
+              - { name: alt, label: Image description, widget: string }
+          - name: booking
+            label: Booking contact
+            widget: object
+            collapsed: true
+            fields:
+              - { name: label, label: Small heading, widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: person, label: Person, widget: string }
+              - { name: company, label: Company, widget: string }
+              - { name: email, label: Email, widget: string,
+                  pattern: ['^[^@\s]+@[^@\s]+\.[^@\s]+$', 'Not an email address'] }
+              - { name: email_subject, label: Email subject, widget: string }
+              - { name: phone, label: Phone, widget: string }
+              - { name: url, label: Website, widget: string,
+                  pattern: ['^https?://', 'Must start with http:// or https://'] }
+              - { name: url_label, label: Website link text, widget: string }

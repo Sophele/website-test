@@ -28,6 +28,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Phase 3, S36: list the built news pages in the run summary (Summary
+      # tab of the run) and in the job log (gh run view <id> --log), so a
+      # scheduled post can be checked without Pages. The count includes
+      # news/tag/ (four old tag redirect pages): 36 posts = "news pages: 37".
+      - name: Build summary
+        run: |
+          {
+            echo "### Build $(date -u +%FT%TZ)"
+            echo "news pages: $(ls -d _site/news/*/ | wc -l)"
+            ls -d _site/news/*/ | sed 's#^_site##'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
