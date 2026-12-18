@@ -6,11 +6,7 @@
     <p class="lede">
       Release news, tour dates and studio notes. No more than a handful of emails a year.
     </p>
-    <form onsubmit="return false;">
-      <label class="visually-hidden" for="nl-email">Email address</label>
-      <input id="nl-email" type="email" name="email" placeholder="Your email address" required>
-      <button class="btn btn-primary" type="submit">Subscribe</button>
-    </form>
-    <p class="form-note">The sign-up form is not connected yet.</p>
+    {%- from "newsletter-form.njk" import nlForm with context %}
+    {{ nlForm("nl", "newsletter-form") }}
   </div>
 </section>

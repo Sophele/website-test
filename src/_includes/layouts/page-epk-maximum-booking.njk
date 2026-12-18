@@ -85,9 +85,23 @@
           <a class="btn {{ 'btn-primary' if loop.first else 'btn-outline' }}" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>
           {%- endfor %}
         </div>
-        <p class="epk-preview"><a href="{{ album.preview_url }}" target="_blank" rel="noopener">{{ album.preview_label }}</a> <span>(full album on Samply)</span></p>
+        {%- if album.preview_url and not album.preview_url.startsWith("https://samply.app/embed/") %}
+        <p class="epk-preview"><a href="{{ album.preview_url }}" target="_blank" rel="noopener">{{ album.preview_label }}</a></p>
+        {%- endif %}
       </div>
     </div>
+    {#- Testreif P5: the full album as a Samply player, loaded only after a
+        click (site.js section 5), like the YouTube cards. Before the click no
+        request goes to Samply. The address stays in album.preview_url. #}
+    {%- if album.preview_url and album.preview_url.startsWith("https://samply.app/embed/") %}
+    <div class="samply-card" data-samply="{{ album.preview_url }}" data-title="{{ album.preview_label or 'Running Wild' }}">
+      <div class="samply-frame">
+        <button type="button" class="btn btn-primary samply-play">Play the full album</button>
+        <p class="samply-hint">Loads the player from Samply</p>
+      </div>
+      <p class="epk-preview"><a href="{{ album.preview_url }}" target="_blank" rel="noopener">Open in a new tab</a></p>
+    </div>
+    {%- endif %}
   </div>
 </section>
 

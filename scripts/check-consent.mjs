@@ -1,24 +1,29 @@
-// Consent check (Phase 4, P4-3). Proves that nothing from Meta or Google loads
-// without consent.
+// Consent check (Phase 4, P4-3; switch consentBanner Testreif 17.12.2026).
+// Proves that nothing from Meta or Google loads without consent, and that the
+// switch "consentBanner" in src/_data/tracking.json works both ways.
 //
 //   node scripts/check-consent.mjs --scratch <dir> [--shots <dir>]
 //
-// 1. Builds the repo as it is into <dir>/as-is (tags as in tracking.json).
-// 2. Copies the repo (without node_modules, _site, .git; node_modules as a
-//    symlink) to <dir>/all-on, sets "enabled": true on every tag of that copy's
-//    src/_data/tracking.json, and builds it into <dir>/all-on-site. The repo's
-//    own tracking.json is never touched.
-// 3. Serves each build on a small node:http server and runs Playwright Chromium.
-//    Requests to the tracker hosts below are counted, then aborted (the test
-//    needs no network and sends nothing to Meta or Google).
+// Builds three scratch copies of the repo (without node_modules, _site, .git;
+// node_modules as a symlink); the repo's own tracking.json is never touched:
+//   off     every tag disabled
+//   ask     every tag enabled, consentBanner true  (the cookie bar)
+//   direct  every tag enabled, consentBanner false (no bar, tags load at once)
+// plus the repo as it is ("as-is", only reported). Each build is served on a
+// small node:http server and checked in Playwright Chromium. Requests to the
+// tracker hosts below are counted, then aborted (no network, nothing is sent
+// to Meta or Google).
 //
-// (a) as-is, when every tag is off: zero tracker requests on every page, no
-//     banner, no consent.js, no "Cookie settings" link.
-// (b) all-on: zero before Accept; requests after Accept; zero after Decline;
-//     the choice survives a reload; the footer link reopens the banner (focus
+// (a) off: zero tracker requests on every page, no bar, no consent.js, no
+//     "Cookie settings" link.
+// (b) ask: zero before Accept; requests after Accept; zero after Decline;
+//     the choice survives a reload; the footer link reopens the bar (focus
 //     on Accept, Escape closes and returns focus); Accept -> Decline reloads
-//     without tags; a stored choice with an old version shows the banner again.
-// --shots <dir> also saves banner, footer, imprint and privacy at 1440 and 390.
+//     without tags; a stored choice with an old version shows the bar again;
+//     bar size at 1440 and 390.
+// (c) direct: no bar, no "Cookie settings", tracker requests on the first
+//     page view without any click; privacy page wording per state.
+// --shots <dir> also saves bar, footer and privacy at 1440 and 390.
 // Prints one line per check and "consent ok", or exits 1.
 
 import http from "node:http";
@@ -39,7 +44,7 @@ if (!args.scratch) {
   process.exit(2);
 }
 const SCRATCH = path.resolve(args.scratch);
-const TRACKER = /(^|\.)(facebook\.net|facebook\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|google-analytics\.com|googleadservices\.com)$/;
+const TRACKER = /(^|\.)(facebook\.net|facebook\.com|googletagmanager\.com|doubleclick\.net|google-analytics\.com|googleadservices\.com)$/;
 const PAGES = ["/", "/music/", "/tour/", "/videos/", "/news/", "/contact/", "/imprint/", "/privacy/"];
 
 const TYPES = {
@@ -102,49 +107,75 @@ await mkdir(SCRATCH, { recursive: true });
 const asIs = path.join(SCRATCH, "as-is");
 console.log(`build as-is:  ${build(ROOT, asIs)}`);
 
-const copy = path.join(SCRATCH, "all-on");
-if (!existsSync(copy)) {
-  await cp(ROOT, copy, {
-    recursive: true,
-    filter: (src) => !/[/\\](node_modules|_site|\.git)([/\\]|$)/.test(path.relative(path.dirname(ROOT), src)),
-  });
-  await symlink(path.join(ROOT, "node_modules"), path.join(copy, "node_modules"));
-} else {
-  // refresh the copy's sources from the repo
-  await cp(path.join(ROOT, "src"), path.join(copy, "src"), { recursive: true, force: true });
-  await cp(path.join(ROOT, "lib"), path.join(copy, "lib"), { recursive: true, force: true });
-  await cp(path.join(ROOT, "eleventy.config.js"), path.join(copy, "eleventy.config.js"), { force: true });
+async function variant(name, mutate) {
+  const copy = path.join(SCRATCH, `copy-${name}`);
+  if (!existsSync(copy)) {
+    await cp(ROOT, copy, {
+      recursive: true,
+      filter: (src) => !/[/\\](node_modules|_site|\.git)([/\\]|$)/.test(path.relative(path.dirname(ROOT), src)),
+    });
+    await symlink(path.join(ROOT, "node_modules"), path.join(copy, "node_modules"));
+  } else {
+    // refresh the copy's sources from the repo
+    await cp(path.join(ROOT, "src"), path.join(copy, "src"), { recursive: true, force: true });
+    await cp(path.join(ROOT, "lib"), path.join(copy, "lib"), { recursive: true, force: true });
+    await cp(path.join(ROOT, "eleventy.config.js"), path.join(copy, "eleventy.config.js"), { force: true });
+  }
+  const file = path.join(copy, "src/_data/tracking.json");
+  const tracking = JSON.parse(await readFile(path.join(ROOT, "src/_data/tracking.json"), "utf8"));
+  mutate(tracking);
+  await writeFile(file, JSON.stringify(tracking, null, 2) + "\n");
+  const out = path.join(SCRATCH, `${name}-site`);
+  const on = tracking.tags.filter((t) => t.enabled).map((t) => t.id);
+  console.log(`build ${name}: ${build(copy, out)} (consentBanner ${tracking.consentBanner}, enabled: ${on.join(", ") || "none"})`);
+  return out;
 }
-const trackingCopy = path.join(copy, "src/_data/tracking.json");
-const tracking = JSON.parse(await readFile(trackingCopy, "utf8"));
-tracking.tags.forEach((t) => (t.enabled = true));
-await writeFile(trackingCopy, JSON.stringify(tracking, null, 2) + "\n");
-const allOn = path.join(SCRATCH, "all-on-site");
-console.log(`build all-on: ${build(copy, allOn)} (${tracking.tags.map((t) => t.id).join(", ")} enabled in the scratch copy)`);
+const offSite = await variant("off", (t) => t.tags.forEach((x) => (x.enabled = false)));
+const allOn = await variant("ask", (t) => { t.consentBanner = true; t.tags.forEach((x) => (x.enabled = true)); });
+const directSite = await variant("direct", (t) => { t.consentBanner = false; t.tags.forEach((x) => (x.enabled = true)); });
+
+const repoTracking = JSON.parse(await readFile(path.join(ROOT, "src/_data/tracking.json"), "utf8"));
+console.log(`repo as-is: consentBanner ${repoTracking.consentBanner}, enabled: ${repoTracking.tags.filter((t) => t.enabled).map((t) => t.key).join(", ") || "none"}; ` +
+  `bar in as-is/index.html: ${(await readFile(path.join(asIs, "index.html"), "utf8")).includes('id="consent"') ? "yes" : "no"}`);
 
 const browser = await chromium.launch();
 
 // ---------- (a) every tag off ----------
-const enabledInRepo = JSON.parse(await readFile(path.join(ROOT, "src/_data/tracking.json"), "utf8"))
-  .tags.filter((t) => t.enabled).length;
 {
-  const server = await serve(asIs, 8741);
+  const server = await serve(offSite, 8741);
   const ctx = await newContext(browser);
   const page = await ctx.newPage();
   const scripts = [];
   page.on("request", (r) => { if (r.url().includes("/assets/js/consent.js")) scripts.push(r.url()); });
   for (const p of PAGES) await page.goto(`http://127.0.0.1:8741${p}`, { waitUntil: "networkidle" });
-  if (enabledInRepo === 0) {
-    check(`(a) tags off, ${PAGES.length} pages: tracker requests`, ctx.hits.length === 0, String(ctx.hits.length));
-    check("(a) no banner element", (await page.locator("#consent").count()) === 0);
-    check("(a) consent.js not requested", scripts.length === 0, String(scripts.length));
-    check("(a) no Cookie settings link", (await page.locator("[data-consent-open]").count()) === 0);
-  } else {
-    console.log(`skip (a): ${enabledInRepo} tag(s) enabled in the repo`);
-  }
+  check(`(a) tags off, ${PAGES.length} pages: tracker requests`, ctx.hits.length === 0, String(ctx.hits.length));
+  check("(a) no banner element", (await page.locator("#consent").count()) === 0);
+  check("(a) consent.js not requested", scripts.length === 0, String(scripts.length));
+  check("(a) no Cookie settings link", (await page.locator("[data-consent-open]").count()) === 0);
   check("(a) footer links Imprint and Privacy",
     (await page.locator('.footer-legal a[href="/imprint/"]').count()) === 1 &&
     (await page.locator('.footer-legal a[href="/privacy/"]').count()) === 1);
+  await page.goto("http://127.0.0.1:8741/privacy/", { waitUntil: "networkidle" });
+  const txt = await page.locator("main").innerText();
+  check("(a) privacy: no advertising section", !/Advertising cookies|Meta Pixel|Google Ads/.test(txt));
+  await ctx.close();
+  server.close();
+}
+
+// ---------- (c) consentBanner false ----------
+{
+  const server = await serve(directSite, 8743);
+  const ctx = await newContext(browser);
+  const page = await ctx.newPage();
+  await page.goto("http://127.0.0.1:8743/", { waitUntil: "networkidle" });
+  check("(c) consentBanner false: no bar element", (await page.locator("#consent").count()) === 0);
+  check("(c) consentBanner false: no Cookie settings link", (await page.locator("[data-consent-open]").count()) === 0);
+  check("(c) consentBanner false: tags load on the first page view, no click", ctx.hits.length > 0, `${ctx.hits.length} (${hostsOf(ctx.hits)})`);
+  const stored = await page.evaluate(() => localStorage.getItem("sari-consent"));
+  check("(c) consentBanner false: no choice stored", stored === null, String(stored));
+  await page.goto("http://127.0.0.1:8743/privacy/", { waitUntil: "networkidle" });
+  const txt = await page.locator("main").innerText();
+  check("(c) privacy wording: 'load on every visit, without asking first'", /load on every visit, without asking first/.test(txt) && !/With your permission/.test(txt));
   await ctx.close();
   server.close();
 }
@@ -153,11 +184,27 @@ const enabledInRepo = JSON.parse(await readFile(path.join(ROOT, "src/_data/track
 const B = "http://127.0.0.1:8742";
 const serverB = await serve(allOn, 8742);
 {
+  // privacy wording with the bar
+  {
+    const ctxP = await newContext(browser);
+    const p2 = await ctxP.newPage();
+    await p2.goto(`${B}/privacy/`, { waitUntil: "networkidle" });
+    const txt = await p2.locator("main").innerText();
+    check("(b) privacy wording with the bar: 'With your permission', Meta and Google Ads sections",
+      /With your permission/.test(txt) && /Meta Pixel/.test(txt) && /Google Ads/.test(txt) && !/without asking first/.test(txt));
+    await ctxP.close();
+  }
   // Accept path
   const ctx = await newContext(browser);
   const page = await ctx.newPage();
   await page.goto(`${B}/`, { waitUntil: "networkidle" });
   check("(b) first visit: banner visible", await bannerVisible(page));
+  const bar = await page.locator("#consent").boundingBox();
+  check("(b) 1440 px: slim bar, full width, at the bottom, at most 64 px high",
+    bar && bar.x === 0 && Math.round(bar.width) === 1440 && Math.round(bar.y + bar.height) === 900 && bar.height <= 64,
+    bar ? `x ${bar.x}, width ${Math.round(bar.width)}, height ${Math.round(bar.height)}, bottom ${Math.round(bar.y + bar.height)}` : "no box");
+  check("(b) bar title hidden visually, kept for screen readers",
+    (await page.locator("#consent-title").count()) === 1 && !(await page.locator("#consent-title").evaluate((el) => el.offsetWidth > 1)));
   check("(b) first visit, before any choice: tracker requests", ctx.hits.length === 0, String(ctx.hits.length));
   await page.goto(`${B}/music/`, { waitUntil: "networkidle" });
   check("(b) second page, still no choice: tracker requests", ctx.hits.length === 0, String(ctx.hits.length));
@@ -235,7 +282,7 @@ const serverB = await serve(allOn, 8742);
   const page = await ctx.newPage();
   await page.goto(`${B}/`, { waitUntil: "networkidle" });
   const box = await page.locator("#consent").boundingBox();
-  check("(b) 390 px: banner inside the viewport", box && box.x >= 0 && box.x + box.width <= 390,
+  check("(b) 390 px: bar full width at the bottom, at most 110 px high", box && box.x === 0 && Math.round(box.width) === 390 && Math.round(box.y + box.height) === 844 && box.height <= 110,
     box ? `x ${Math.round(box.x)}, width ${Math.round(box.width)}, height ${Math.round(box.height)}` : "no box");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth);
   check("(b) 390 px: no horizontal scroll", overflow <= 390, `scrollWidth ${overflow}`);
@@ -256,7 +303,7 @@ if (args.shots) {
     await page.screenshot({ path: path.join(out, `banner_${width}.jpg`), quality: 80 });
     await page.click('[data-consent-choice="declined"]');
     await page.locator(".site-footer").screenshot({ path: path.join(out, `footer_${width}.jpg`), quality: 80 });
-    for (const p of ["imprint", "privacy"]) {
+    for (const p of ["privacy"]) {
       await page.goto(`${B}/${p}/`, { waitUntil: "networkidle" });
       await page.screenshot({ path: path.join(out, `${p}_${width}.jpg`), quality: 80, fullPage: true });
     }

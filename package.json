@@ -16,12 +16,17 @@
     "test:publish": "node scripts/test-publish.mjs",
     "migrate:news": "node scripts/migrate-news.mjs",
     "check:redirects": "node scripts/check-redirects.mjs",
-    "admin:smoke": "node scripts/admin-smoke.mjs",
+    "admin:smoke": "CMS=1 eleventy --output=.cms-site --quiet && node scripts/admin-smoke.mjs --site .cms-site",
     "admin:local": "node scripts/admin-local.mjs",
     "admin:logo-shots": "node scripts/admin-logo-shots.mjs",
     "check:consent": "node scripts/check-consent.mjs",
     "design:shots": "node scripts/design-shots.mjs",
-    "check:design": "node scripts/check-design.mjs"
+    "check:design": "node scripts/check-design.mjs",
+    "check:content": "node scripts/check-content.mjs",
+    "test:content": "node scripts/test-content.mjs",
+    "check:golive": "node scripts/check-golive.mjs",
+    "favicons": "node scripts/make-favicons.mjs",
+    "test:newsletter": "node scripts/test-newsletter.mjs"
   },
   "repository": {
     "type": "git",

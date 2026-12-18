@@ -1,0 +1,17 @@
+{
+  "_readme": [
+    "Newsletter sign-up (Testreif P4). One place for both forms (Home section and footer). Full note: docs/NEWSLETTER.md",
+    "CONFIG SPOT, to fill in on Sunday with Sari's MailerLite HTML embed code: action = the form's action address, email_field = the name of the email input, hidden_fields = the hidden inputs of the embed code. Then set connected to true.",
+    "connected false: both forms stay visible, the Subscribe button is off, the note says 'The sign-up form is not connected yet.' The go-live check warns (blocks on sarischorr.com).",
+    "fallback_url: if MailerLite does not accept the plain form, put the address of a MailerLite hosted sign-up page here. Both forms then become a 'Join the mailing list' button to that page (connected is ignored).",
+    "The defaults below for email_field and hidden_fields are what MailerLite's embed code usually contains (unverified for Sari's form 195718468832593745); replace them with the real code."
+  ],
+  "connected": false,
+  "action": "",
+  "email_field": "fields[email]",
+  "hidden_fields": [
+    { "name": "ml-submit", "value": "1" },
+    { "name": "anticsrf", "value": "true" }
+  ],
+  "fallback_url": ""
+}

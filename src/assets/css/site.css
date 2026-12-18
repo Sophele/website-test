@@ -1028,7 +1028,7 @@ p { margin: 0 0 var(--s4); }
   background: var(--ink-2);
   color: var(--white);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;  /* 16 px or more, or the iPhone zooms into the field */
 }
 
 .newsletter input::placeholder { color: var(--muted-on-ink); }
@@ -1085,9 +1085,19 @@ p { margin: 0 0 var(--s4); }
   background: var(--ink-2);
   color: var(--white);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;  /* 16 px or more, or the iPhone zooms into the field */
 }
 .footer-form input::placeholder { color: var(--muted-on-ink); }
+
+/* Newsletter forms (Testreif P4): message line under the fields, bot trap
+   off screen, Subscribe greyed out while the form is not connected. */
+form[data-newsletter] .form-note { flex-basis: 100%; }
+.footer-form .form-note { font-size: 12px; color: var(--muted-on-ink); margin: 0; }
+.form-note:empty { display: none; }
+form[data-newsletter] .btn[disabled] { opacity: .5; cursor: not-allowed; }
+.nl-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.newsletter-fallback { margin-top: var(--s4); }
+.newsletter .newsletter-fallback { margin-top: var(--s5); }
 
 .footer-bottom {
   margin-top: var(--s7);
@@ -1306,6 +1316,25 @@ p { margin: 0 0 var(--s4); }
 .epk-album-booking .label { margin-bottom: var(--s3); }
 .epk-preview { margin: var(--s5) 0 0; font-size: 14px; color: var(--muted-on-ink); }
 .epk-preview a { color: var(--gold-2); }
+/* Samply album player on the booking EPK (Testreif P5). Same height as the
+   live site's player (600 px); before the click only a button. */
+.samply-card { margin-top: var(--s6); }
+.samply-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  min-height: 180px;
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+}
+.samply-hint { margin: 0; font-size: 13px; color: var(--muted-on-ink); }
+.samply-card.is-loaded .samply-frame { display: block; padding: 0; min-height: 0; height: 600px; overflow: hidden; }
+.samply-frame iframe { display: block; width: 100%; height: 600px; border: 0; }
+.samply-card .epk-preview { margin-top: var(--s3); }
 .epk-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: center; }
 .quote cite a { color: inherit; text-decoration: none; }
 .quote cite a:hover { color: var(--gold-2); }
@@ -1362,45 +1391,54 @@ p { margin: 0 0 var(--s4); }
 .footer-legal a:hover,
 .footer-consent:hover { color: var(--gold-2); }
 
+/* Cookie bar (Testreif 17.12.2026): slim, full width, fixed at the bottom
+   edge. Desktop: one line, about 50 px. Phones: text above, two equal
+   buttons below, about 95 px. Not an overlay: the page stays usable. */
 .consent {
   position: fixed;
   z-index: 1000;
-  left: var(--s5);
-  bottom: var(--s5);
-  width: min(440px, calc(100% - 2 * var(--s5)));
-  padding: var(--s5);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3) var(--s5);
+  padding: 8px var(--s5);
   background: var(--ink);
   color: var(--text-on-ink);
-  border-top: 2px solid var(--gold);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-dark);
+  border-top: 1px solid var(--gold);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, .25);
 }
 .consent[hidden] { display: none; }
-.consent-title {
-  font-size: 18px;
-  color: var(--white);
-  margin-bottom: var(--s3);
-}
 .consent-text {
+  margin: 0;
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.4;
   color: var(--muted-on-ink);
-  margin-bottom: var(--s4);
 }
 .consent-text a { color: var(--gold-2); }
 .consent-actions {
   display: flex;
   gap: var(--s3);
+  flex: none;
 }
-.consent-actions .btn { flex: 1 1 0; background: transparent; }  /* <button> has a UA background */
+.consent-actions .btn {
+  flex: 1 1 0;
+  min-width: 96px;
+  padding: 7px 18px;
+  font-size: 12px;
+  background: transparent;  /* <button> has a UA background */
+}
 .consent-actions .btn:hover { background: var(--gold); color: var(--ink); }
-@media (max-width: 480px) {
+@media (max-width: 760px) {
   .consent {
-    left: var(--s3);
-    bottom: var(--s3);
-    width: calc(100% - 2 * var(--s3));
-    padding: var(--s4);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px var(--s4) 10px;
   }
+  .consent-actions .btn { padding: 7px 12px; }
 }
 
 /* Legal pages: [[TO FILL]] placeholders (toFill filter). Deliberately loud,
@@ -1698,4 +1736,18 @@ p { margin: 0 0 var(--s4); }
   .nav-sub::before { display: none; }
   .site-header.open .site-nav .nav-item > a { display: block; }
   .site-header.open .site-nav .nav-sub a { padding: 8px 0; font-size: 11px; }
+}
+
+/* ---- Mobile type (Testreif P6, 17.12.2026). Sophie 16.12.: "on the phone
+   partly a bit too big". Only phone values change; above 700 px nothing
+   changes. Proposal per the plan's table, to be judged on the iPhone. ---- */
+@media (max-width: 700px) {
+  .hero-photo h1 { font-size: 32px; }                   /* was 38 */
+  .hero-page h1 { font-size: 28px; }                    /* was 32 */
+  .hero-home-live h1 { font-size: 44px; }               /* was 52; after .hero-photo (home hero has both) */
+  .album-band-title { font-size: 26px; }                /* was 30 (class unused today) */
+  .home-split-text .section-title { font-size: 24px; }  /* was 28 */
+  .title-row h1 { font-size: 26px; }                    /* was 28 */
+  .hero-page--side .lede { font-size: 17px; }           /* was 19 */
+  .next-show-day { font-size: 34px; }                   /* was 40 */
 }
