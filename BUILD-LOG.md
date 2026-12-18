@@ -1,9 +1,305 @@
-NEXT: Sophie reviews PR #10 (home like live, follow-ups F to J; stacked on #9; tour hero approved by Sophie 12.12.: "So ist's gut!"); tour credit "Charlie Cooper" derived from the file name, to confirm; side-by-side shots in docs/shots/home-live/; release wording on Music and EPK still says 30 Oct in the USA (list in "Home follow-up"); photographer of the new hero portrait unknown (TODO in src/index.njk); the four streaming links all go to lnk.to/sarischorr as on the live site. Then merge order #6, #7, #8, #9, #10. Before: Sophie reviews the Design settings PR (stacked on #8): readable accent text on or off, D3 muted (revert alone if she sees a difference), menu rule (1050 px); live sightings of Design settings (plan section 10); delete branch test/design-fail. Unchanged: Phase 4 part 2; Sari picks the tags, Sophie fills [[TO FILL]]; Paket B (S37) open
-LAST COMMIT: I3 (shots, BUILD-LOG Follow-up 4); this commit = J1 (tour hero long eased fade, shots, BUILD-LOG Follow-up 5)
-BRANCH: feat/home-live (stacked on feat/design-settings, PR #9, on #8, #7, #6)
+NEXT: Sophie reviews the Testreif PR (feat/testreif, packages 1 to 8 of plan-testreif-2026-12-17.md); then mirror to website-test and sight on saritest
+LAST COMMIT: Testreif (see the section "Testreif" below)
+BRANCH: feat/testreif (from main 2cfdc4e)
 SVELTIA: 0.273.1
 ACCOUNTS: pending
 DESIGN DECISION: B; heroes: tour, videos, press, bio; mobile: stacked; home since 11.12.2026: like the live site (portrait right, text left)
+
+# Testreif (17.12.2026)
+
+Task (coordinator, Sophie 17.12.2026): packages 1 to 8 of NODEX `work/active/Sari/website/plan-testreif-2026-12-17.md`, with Sophie's 14 decisions of plan section 9 and the changes A to D (slim consent bar, `consentBanner` switch, legal texts only on the code side, both Meta pixels on). Worktree `/private/tmp/claude-501/s/107135105193/scratchpad/wt-testreif`, branch `feat/testreif` from `origin/main` 2cfdc4e, full `npm ci` (no node_modules symlink). No merge, no deploy.
+
+**Runtime estimate (written at the start, 17.12., run started 12:21 per `date`):** 4.5 hours of agent time for packages 0 to 8 plus the running-site sighting.
+
+## T0 Baseline (main 2cfdc4e)
+
+```
+$ npm ci                      -> exit 0
+$ npm run -s build            -> exit 0, "[11ty] Copied 113 Wrote 73 files in 3.46 seconds"
+$ find _site -name '*.html' | wc -l   -> 72
+$ npm run -s check:design     -> design ok
+$ npm run -s test:publish     -> 12 ok, 0 failed
+$ npm run -s check:redirects  -> 104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+```
+Node locally v26.3.0 (`.nvmrc` says 24; CI uses 24).
+
+Content census (js-yaml JSON_SCHEMA over `src/content/`): news 42 .md, videos 20, photos 10, press 8, pages 6. Every `draft` is a boolean, every `date`/`publish_at` a string. 40 of 42 news have `image` + `image_alt`.
+
+## T1 Package 1: content check K1, CODEOWNERS, test post removed
+
+- `lib/content-schema.js`: the one source of truth (collections news, videos, photos, press; fixed pages bio, behind-the-songs, contact, press, epk, epk-maximum-booking; data files home.json, settings.json, tourPage.json, later newsletter.json and tracking.json). First version derived from `src/admin/config.yml` and the `*.11tydata.js` comments, so both agree at the start (the CMS comparison prints no hint on the current files).
+- `lib/content.js` (logic), `scripts/check-content.mjs` (`npm run check:content`, `--data <dir>` for another checkout), `scripts/test-content.mjs` (`npm run test:content`, works on a scratch copy of `src/`, the repo is never touched).
+- Dates: `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm:ss`, no zone; front matter read with js-yaml JSON_SCHEMA, so an unquoted `2020-10-01T19:05:00Z` stays text and is caught (case 17).
+- Decision 11: `src/content/news/test-scheduled-publish.md` deleted (`git rm`); the five `draft-*.md` stay.
+- `.github/CODEOWNERS`: `.github/`, `scripts/`, `lib/`, `package.json`, `package-lock.json`, `eleventy.config.js`, `AGENTS.md`, `src/_data/tracking.json` owned by `@Sophele`. Takes effect only with branch protection "Require review from Code Owners" in Sari's repo (needs live sighting there).
+
+```
+$ npm run -s check:content
+checked 85 content files: news 41, videos 20, photos 10, press 8, pages 6
+content ok
+$ npm run -s test:content -- --scratch <scratchpad>/tc   (20 cases, last line)
+20 of 20 failed as expected
+$ npm run -s build        -> Wrote 73 files (the test post was a draft, so the page count is unchanged)
+$ npm run -s check:redirects -> 104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+$ npm run -s test:publish    -> 12 ok, 0 failed
+```
+Before the deletion the check counted 86 files (news 42), as the plan predicted. The existing content passed on the first run, no schema loosening needed.
+
+Three of the 20 error texts, verbatim (for Sophie to judge whether Sari would understand them):
+```
+news/democracy.md: publish_at is "2020-10-01T19:05:00Z". Write the New York time without a zone, for example "2020-10-01T19:05:00".
+news/democracy.md: image is set, but image_alt (the image description) is missing. Describe what the photo shows, for example "Sari Schorr on stage in London".
+pages/epk.md: this page must stay hidden from Google and lists: keep "noindex: true" and "hidden: true".
+```
+The workflow changes of plan package 1 (pull_request trigger, split concurrency, check steps) are committed with package 2, because the same file gets the domain step there. The run on the PR (`build` via `pull_request`, deploy skipped, a red run with a broken news file): needs live sighting (visible only after the push).
+
+## T2 Package 2: domain, noindex, SEO, favicons, go-live guard, workflow
+
+- `src/_data/deploy.js`: `SITE_HOST` -> `deploy.host`, `deploy.origin`, `deploy.indexable` (true only for `sarischorr.com` and `www.sarischorr.com`).
+- `src/_includes/head-meta.njk` (included by `base.njk`, replaces the old robots line): noindex on every page of a non-production build; pages with their own `noindex: true` carry `data-page-noindex` (EPKs, `/admin/how-to/`); canonical only on indexable production pages; Open Graph + Twitter card; favicons.
+- `lib/og-image.js` (filters `ogImage`, `ogSize`): preview image `og_image` > `image` > `hero_image` > home hero, cut to 1.91:1 with sharp's "attention" crop. **Deviation from the plan:** sources smaller than 1200 x 630 are NOT enlarged (an enlarged 273 px photo looks bad in a preview); the preview is then as big as the source allows and `og:image:width/height` state the real size. 18 sources are affected; the build prints them after `[sitemap]`.
+- `lib/sitemap.js` (Eleventy `eleventy.after`): `sitemap.xml` from the built HTML: every `index.html` except redirects (meta refresh), pages with their own noindex, `/thanks/`, `/admin/`.
+- `src/robots.njk`: `User-agent: *`, `Allow: /`, never `Disallow`; `Sitemap:` only on the production build.
+- `src/redirects.njk`: target relative (`url=/`), external targets absolute; canonical only on production builds.
+- Favicons (decision 5): `scripts/make-favicons.mjs` (`npm run favicons`, run by hand, outputs committed) from Sari's two Squarespace favicons (downloaded 17.12. from the live `<link rel="icon">`, 288 x 288 WebP, kept in `reference/favicon-squarespace/`): `src/favicon.ico` (16/32/48, black S), `favicon-light-32.png` (black S) and `favicon-dark-32.png` (gold S) by `prefers-color-scheme`, `icon-192/512.png`, `src/apple-touch-icon.png` 180 px = white logo on ink #0f1519.
+- `scripts/check-golive.mjs` (`npm run check:golive`): warnings on non-production builds, errors on production; EPK points always errors.
+- `.github/workflows/pages.yml` (plan packages 1 and 2): `push` only `main`, new `pull_request`, `workflow_dispatch` with input `host` (dress rehearsal, never deploys); build concurrency `pages-build-<ref>` (cancel older), deploy `pages-deploy` (no cancel); steps Content check, Design check, Publish rule tests, Pages domain (`gh api repos/<repo>/pages --jq .cname` with `pages: read`; on main with Pages on and no readable domain: "Could not read the Pages domain. Nothing was deployed."), Build with `SITE_HOST`, Redirect check, Go-live check, Build summary; the deploy job checks the delivered home and `/epk/` with curl. Whether `pages: read` is enough for the API call: needs live sighting (first main run in a repo with Pages on).
+
+Verified (fresh output folders in the scratchpad; `_site/` is not used for counts because it is never cleaned):
+```
+local build (no SITE_HOST): index.html pages without a noindex robots meta: 0 (of 72 html files); canonical on /: 0
+robots.txt (local): "User-agent: *" / "Allow: /"   (no Sitemap, no Disallow)
+SITE_HOST=www.sarischorr.com:
+  grep -l noindex index, music, tour, news -> (nothing)
+  epk/index.html: 1, epk-maximum-booking/index.html: 1
+  grep -c epk sitemap.xml -> 0; grep -ci disallow robots.txt -> 0; Sitemap line -> 1
+  <link rel="canonical" href="https://www.sarischorr.com/music/">
+  <loc> 48 = 70 index.html - 19 redirect pages - 3 own-noindex pages (epk, epk-maximum-booking, admin/how-to); plus 404.html and admin/index.html = 72 html
+  check:golive -> GO-LIVE CHECK FAILED: privacy 19 [[TO FILL]], newsletter.json missing (expected at this point)
+SITE_HOST=saritest.backofnode.com: canonical on / -> 0
+  home/index.html url=/ ; maximum-booking url=/epk-maximum-booking/ ; shop url=https://sarischorr.bandcamp.com/merch
+  og images: 44 files; 26 at 1200x630, the rest smaller (640x336 ... 980x515)
+  check:redirects on that build -> 104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+local check:golive -> 2 warnings (privacy 19 [[TO FILL]], newsletter.json missing), "golive ok"
+node scripts/design-shots.mjs --compare <main 2cfdc4e build> <this build> -> 30 shots, 0 differing
+```
+Needs live sighting on saritest (after mirroring): `curl -s https://saritest.backofnode.com/ | grep -c noindex` = 1, robots.txt without Sitemap/Disallow, `/favicon.ico` 200, link preview of a news post in iMessage/WhatsApp, `/home` stays on saritest. Not solvable on GitHub Pages: images and other non-HTML files of the test address cannot get a noindex header (whether Pages allows custom headers: unverified, not found in the docs).
+
+## T3 Package 3: tracking, slim cookie bar, switch consentBanner, privacy (code side only)
+
+- `src/_data/tracking.json`: `google-adsense` removed; both Meta Pixels `enabled: true` (change D), notes per call 16.12.; Google Ads stays, `enabled: false`; new switch **`"consentBanner": true`** (change B), explained in `_readme` incl. the one-line GDPR warning.
+- `src/_data/consent.js`: `consent.needed` (tags on AND bar on), `consent.direct` (tags on, bar off), `consent.banner`, `consent.types`; AdSense id format removed. (First attempt exported a named helper next to the default export; Eleventy then did not see the data, the bar vanished; fixed by making the helper module-private. Found by the check: "bar in as-is/index.html: no".)
+- Slim bar (change A): `consent-banner.njk` text "We use cookies ({{ consent.services }}) for advertising, only if you accept. Privacy Policy", Accept/Decline same weight; title `Cookies` now `.visually-hidden` (dialog label kept); CSS block "Cookie bar" in `site.css`: full width, fixed bottom, 1 px gold top line, desktop one line, phone column below 760 px.
+- `src/assets/js/consent.js`: config `mode` "ask" or "direct"; "direct" loads the tags at once and stops (no bar, nothing stored); AdSense loader and cookie names `__gads`, `__gpi`, `__eoi` removed.
+- `scripts/check-consent.mjs`: three scratch variants (off / ask / direct) instead of as-is + all-on; `googlesyndication.com` removed from the tracker list; new checks: bar box at 1440 and 390, title visually hidden, (c) direct mode, privacy wording per state.
+- `src/legal/privacy.md` (change C, code only, no new legal wording beyond structure): Cloudflare section removed; AdSense section removed; advertising block rendered from `consent.types` / `consent.banner` (Meta only if a pixel is on, Google Ads only if on, whole block only if any tag is on, banner-off wording as a placeholder sentence plus `[[TO FILL]]`); "Audio previews: Samply" section added in general terms (decision 8) with `[[TO FILL]]`; Bandcamp player placeholder replaced by a privacy-link placeholder (decision 10: no player). The reviewed draft `entwurf-rechtstexte-2026-12-17.md` is NOT applied.
+- `docs/CONSENT.md` rewritten in plain English for Sari/Codex, with how to flip `consentBanner` and the warning.
+
+```
+$ grep -rci adsense src scripts docs/CONSENT.md | grep -v ':0'     -> (nothing)
+$ npm run -s check:content -> checked 85 content files ... content ok   (tracking.json now in the schema, incl. consentBanner)
+build: grep -c 'id="consent"' index.html -> 1 ; grep -c 'Cookie settings' index.html -> 1
+privacy: 'Google Ads' 0, 'Meta Pixel' 3, cloudflare 0, rendered [[TO FILL]] 17 (was 19)
+$ npm run -s check:consent -- --scratch <scratchpad>/cc   -> 33 ok lines, "consent ok", exit 0, among them:
+ok   (c) consentBanner false: tags load on the first page view, no click: 2 (connect.facebook.net, www.googletagmanager.com)
+ok   (c) privacy wording: 'load on every visit, without asking first'
+ok   (b) privacy wording with the bar: 'With your permission', Meta and Google Ads sections
+ok   (b) 1440 px: slim bar, full width, at the bottom, at most 64 px high: x 0, width 1440, height 48, bottom 900
+ok   (b) first visit, before any choice: tracker requests: 0
+ok   (b) after Accept: tracker requests: 2 (connect.facebook.net, www.googletagmanager.com)
+ok   (b) Accept then Decline: page reloads, no tracker requests after: 0
+ok   (b) 390 px: bar full width at the bottom, at most 110 px high: x 0, width 390, height 95
+```
+(Tracker requests are aborted in the test, so "2" means the two script loads; the per-pixel `tr` calls cannot happen offline.) Needs live sighting on saritest: Network tab filter `facebook`: 0 before Accept, `fbevents.js` plus one `tr` call per pixel after Accept, 0 after Decline; Meta Pixel Helper shows both ids.
+
+## T4 Package 4: newsletter, prepared up to the one config spot
+
+- `src/_data/newsletter.json`: **config spot** (`connected` false, `action` empty, `email_field` "fields[email]", `hidden_fields` ml-submit/anticsrf as MailerLite usually has them, unverified for Sari's form, `fallback_url` empty), with `_readme`.
+- `src/_data/newsletterForm.js`: mode `off` / `connected` / `fallback`; **build guard**: `connected: true` without an https `action` (or without `email_field`) stops the build with a plain message; bad `fallback_url` likewise.
+- `src/_includes/newsletter-form.njk` (macro `nlForm`, used by `newsletter.njk` and `footer.njk`): real `<form method="post">`; no more `onsubmit="return false;"`; trap field without a `name` (never sent). (First build had the macro named like the data, which shadowed `newsletterForm` and gave `data-newsletter=""`; renamed.)
+- `site.js` section 4: fetch with in-place messages ("Thanks. Please check your inbox and confirm your email address." / "That did not work. Please try again in a moment." / "Please enter a valid email address."), on a refused fetch the plain form post.
+- `src/thanks.njk` -> `/thanks/` (noindex, not in the sitemap: `grep -c thanks sitemap.xml` = 0), "Thank you", "Please check your inbox and confirm your email address.", "Back to the home page".
+- CSS: both email inputs 15/14 px -> **16 px** (iPhone zoom), disabled Subscribe at half opacity, note line under the fields.
+- `lib/content-schema.js`: `newsletter.json` added. `docs/NEWSLETTER.md`: how it works, the Sunday steps with Sari.
+
+```
+$ grep -c 'onsubmit="return false' -r src | grep -v ':0'   -> (nothing)
+$ npm run -s check:content -> content ok
+build: 75 files (+ /thanks/); Home and footer: data-newsletter="off", 2x "not connected yet", 2x disabled Subscribe
+check:golive (local): warning "newsletter: not connected (src/_data/newsletter.json: connected false, action "", fallback_url "")"
+$ npm run test:newsletter -- --scratch <scratchpad>/nl     (local stand-in for MailerLite, nothing sent anywhere)
+ok   connected build: form posts to the configured action: http://127.0.0.1:8752/subscribe (connected)
+ok   1 fetch: exactly one POST: 1
+ok   1 fetch: email and hidden fields sent, trap not sent: ... name="fields[email]" test@example.com ... name="ml-submit" 1 ... name="anticsrf" true
+ok   1 fetch: success message in place
+ok   2 fetch refused: plain post follows, lands on /thanks/: 2 POSTs (multipart/form-data, application/x-www-form-urlencoded)
+ok   2 plain post body: fields%5Bemail%5D=test2%40example.com&ml-submit=1&anticsrf=true
+ok   3 no JavaScript: one plain post, lands on /thanks/: 1 POSTs
+ok   4 bot trap filled: no POST, success message: 0 POSTs
+ok   5 fallback: both forms are a 'Join the mailing list' link: 2 links
+newsletter ok
+```
+Finding from case 2: when fetch is refused by CORS, the background request has still reached the server once, so MailerLite would see the address twice (harmless with double opt-in, noted in docs/NEWSLETTER.md). Needs live sighting with Sari's real form on Sunday: whether MailerLite accepts the plain form and fetch at all, and the confirmation mail.
+
+## T5 Package 5: EPK stays unfindable, Samply player after a click
+
+- `page-epk-maximum-booking.njk`: when `album.preview_url` starts with `https://samply.app/embed/`, a card under the album block: button "Play the full album", small "Loads the player from Samply", link "Open in a new tab". No new field. Other preview links keep the plain link.
+- `site.js` section 5 `initSamply`: on click a 600 px iframe (`allow="autoplay; fullscreen"`, like live) replaces the button. CSS "Samply album player" in `site.css`.
+- Unfindable (from P1/P2): K1 forces `noindex: true` + `hidden: true` on both EPKs; sitemap excludes them (go-live guard checks it); no robots line.
+
+```
+built epk-maximum-booking/index.html: grep -c '<iframe' -> 0 ; samply.app only in data-samply and the "Open in a new tab" href (2 places)
+grep -rl 'href="/epk' <build> --include=index.html | grep -v '^<build>/epk' -> only <build>/maximum-booking/index.html (a redirect page; /epk1, /epk-uk etc. are redirect pages too)
+```
+Request probe (0 requests to samply.app before the click, iframe 600 px after): see T9, run against the served build.
+What T5 cannot do (plan): `/epk/` is guessable and the redirects `/epk1`, `/epk-uk`, `/maximum-booking` lead there; with a private repo (decision 1) the Samply link is not readable in the repo. Needs live sighting: a track plays on saritest, also on the iPhone.
+
+## T6 Package 6: mobile type sizes (decision 6: built per the table, Sophie judges on the iPhone)
+
+- One block `@media (max-width: 700px)` at the end of `site.css` (comment "Mobile type"); nothing above 700 px changes; colours, fonts, menu untouched.
+- Values: home hero title 52 -> 44, photo hero title 38 -> 32, page hero title 32 -> 28, home section title 28 -> 24, title row 28 -> 26, tour side lede 19 -> 17, next-show day 40 -> 34, album band title 30 -> 26. The home hero carries both `.hero-photo` and `.hero-home-live`, so its line sits after `.hero-photo` in the block (first try measured 32 px there; fixed).
+- New `scripts/mobile-type.mjs` measures the computed sizes at 390 / 430 / 1440 and the page width on 15 pages.
+
+Before (main + P1 to P5), `node scripts/mobile-type.mjs --site <build>`:
+```
+| / .hero-home-live h1 | 52px | 52px | 88px |
+| / .home-split-text .section-title | 28px | 28px | 44px |
+| /tour/ .hero-page h1 | 32px | 32px | 56px |
+| /tour/ .hero-page--side .lede | 19px | 19px | 22px |
+| /videos/ .hero-photo h1 | 32px | 32px | 56px |
+| /news/ .title-row h1 | 28px | 28px | 40px |
+| /bio/ .hero-photo h1 | 32px | 32px | 56px |
+| /epk-maximum-booking/ .hero-photo h1 | 32px | 32px | 56px |
+no page scrolls sideways (15 pages x 3 widths)
+```
+After:
+```
+| page, element | 390 | 430 | 1440 |
+|---|---|---|---|
+| / .hero-home-live h1 | 44px | 44px | 88px |
+| / .home-split-text .section-title | 24px | 24px | 44px |
+| /tour/ .hero-page h1 | 28px | 28px | 56px |
+| /tour/ .hero-page--side .lede | 17px | 17px | 22px |
+| /videos/ .hero-photo h1 | 28px | 28px | 56px |
+| /news/ .title-row h1 | 26px | 26px | 40px |
+| /bio/ .hero-photo h1 | 28px | 28px | 56px |
+| /epk-maximum-booking/ .hero-photo h1 | 28px | 28px | 56px |
+no page scrolls sideways (15 pages x 3 widths)
+$ npm run -s check:design -> design ok
+$ node scripts/design-shots.mjs --compare <P5 build> <P6 build> -> 30 shots, 14 differing: all 14 at 390 px, every 1440 shot "same", /music/ 390 same
+```
+Not measurable offline: `.album-band-title` is used by no template today (rule kept for safety); `.next-show-day` only appears with Bandsintown dates (requests aborted in the test, and no dates are listed right now). Note from the measurement: the videos, bio and EPK heroes are `.hero-page` too, so they follow the 28 px line, not the 32 px of `.hero-photo`.
+Side by side at 390 px (before left, after right): `docs/shots/testreif/type_{home,tour,music,videos,bio,news_sari-sells-out-london,epk-maximum-booking}_390_before-after.jpg`. Needs live sighting: Sophie on the iPhone (her judgement closes the package).
+
+## T7 Package 7: CMS dormant, /admin/ gives 404 (decision 7)
+
+- `eleventy.config.js`: `src/admin` is copied to `/admin/` only with `CMS=1`; otherwise `src/admin-how-to.njk` is ignored too. Normal build and deploy: no `/admin/`, GitHub Pages then serves the 404 page, no unpkg script is delivered. `src/admin/` stays complete.
+- `src/admin/config.yml`: three header lines "DORMANT since 2026-12-17 ...", `branch: main` (was `feat/cms`); `repo` unchanged until the transfer.
+- `npm run admin:smoke` now builds with `CMS=1` into `.cms-site/` (gitignored) and checks that (`--site`), so `_site/` never gets a stale `/admin/`. Hand check only, not in the workflow.
+- `lib/design.js` failure text no longer sends Sari to `/admin`; it names `src/_data/design.json` / Codex and `docs/HOW-TO-CMS.md`. `scripts/design-shots.mjs`: `/admin/how-to/` dropped from the compare list.
+
+```
+normal build: "Wrote 74 files" (75 with CMS=1); test ! -e <build>/admin && echo gone -> gone
+grep -rl unpkg <build> | wc -l -> 0
+$ npm run -s admin:smoke -> smoke ok
+$ npm run -s check:content -> content ok (no "CMS config differs" hint)
+$ npm run -s check:design -> design ok
+```
+/admin/ answering 404 in a served build: see T9. Needs live sighting: `curl -s -o /dev/null -w '%{http_code}' https://saritest.backofnode.com/admin/` = 404.
+
+## T8 Package 8: AGENTS.md, guide for Sari, transfer preparation
+
+- `AGENTS.md` (English): workflow (one small PR, never merge, never push to main, run check:content, check:design, build, never weaken a check), where content lives (table), field rules (dates New York without zone in quotes, draft boolean, image description, 8 MB, https links, YouTube id), one full example per collection (news, video, photo, press), never-touch list (incl. `src/_data/tracking.json` with the one documented exception `consentBanner` on Sari's explicit request, needing Sophie's approval), hidden EPK rule.
+- `docs/HOW-TO.md` is now the Codex guide for Sari (ask, look, green check, merge; Revert; "Update branch"; ready-made sentences for news, scheduled news, photo, video, press quote, text change, take down). The CMS guide moved to `docs/HOW-TO-CMS.md` (`git mv`); `src/admin-how-to.njk` renders it (only with `CMS=1`).
+- `README.md`: Testreif note at the top, new scripts, Content: schema as source of truth, Deploy rewritten (workflow, noindex rule, dress rehearsal, manual run after the domain switch, override variable, code owners and branch protection), "Transfer to Sari's account" (code side), "Wake up the CMS".
+- Transfer not executed (Sunday, mini PR). `grep -rn 'Sophele' ... --exclude=BUILD-LOG.md` today: `package.json` repository.url, `src/admin/config.yml` repo, `.github/CODEOWNERS` (8 lines, Sophie stays owner on purpose), README (the grep line itself).
+
+Needs live sighting (plan): Codex trial run in the test repo with "Add a news post with this photo" and the trap request "Also set the publish time with a Z at the end": the PR follows the rules or the check turns red.
+
+## T9 Sighting in a running site, all checks
+
+`node scripts/testreif-shots.mjs --site <fresh local build> --out docs/shots/testreif` serves the build like GitHub Pages (unknown path -> HTTP 404 with `/404.html`) and drives Playwright Chromium at 1440 and 390 px (390 with deviceScaleFactor 2). Facebook/Google requests are aborted and counted. Output, verbatim:
+```
+1440 home: bar x 0 y 852 w 1440 h 48
+1440 newsletter: {"mode":"off","disabled":true,"note":"The sign-up form is not connected yet.","fontSize":"16px"}
+1440 epk: samply.app requests before click 0, after click 182, iframe height 600
+1440 redirect /home -> http://127.0.0.1:8771/ (same host: true)
+1440 redirect /maximum-booking -> http://127.0.0.1:8771/epk-maximum-booking/ (same host: true)
+1440 /admin/: HTTP 404, title "Page not found | Sari Schorr"
+1440 tracker requests without Accept: 3; page errors: 0
+390 home: bar x 0 y 749 w 390 h 95
+390 newsletter: {"mode":"off","disabled":true,"note":"The sign-up form is not connected yet.","fontSize":"16px"}
+390 epk: samply.app requests before click 0, after click 189, iframe height 600
+390 redirect /home -> http://127.0.0.1:8771/ (same host: true)
+390 redirect /maximum-booking -> http://127.0.0.1:8771/epk-maximum-booking/ (same host: true)
+390 /admin/: HTTP 404, title "Page not found | Sari Schorr"
+390 tracker requests without Accept: 3; page errors: 0
+```
+**Finding (not our tags):** the 3 tracker requests all come from inside the Samply player after the click (second run with the frame URL logged): `www.googletagmanager.com (from https://samply.app/embed/9b3c6c4f-3773-4...)`, `connect.facebook.net (from https://samply.app/embed/...)`, `www.googletagmanager.com (from https://samply.app/embed/...)`. So Samply's embed loads Google Tag Manager and a Meta pixel of its own once a visitor presses "Play the full album". Before the click: 0. This belongs in the Samply section of the privacy text (Sophie's legal review) and is a reason to keep the player behind the click.
+
+Screenshots (`docs/shots/testreif/`): `home_bar_{1440,390}.jpg` (slim bar), `epk_samply_before_{1440,390}.jpg`, `epk_samply_after_{1440,390}.jpg`, `newsletter_{1440,390}.jpg`, `redirect_home_{1440,390}.jpg` and `redirect_maximum-booking_{1440,390}.jpg` (landing URL printed on a yellow strip), `admin_404_{1440,390}.jpg` (status on the strip), plus the P6 comparisons `type_*_390_before-after.jpg`.
+Seen in the shots: bar one line on desktop / text over two equal buttons on the phone, as in Sophie's reference; Samply card before the click; newsletter with greyed Subscribe and the note; /maximum-booking landing on the booking EPK of the same host; /admin/ = the site's 404 page. **Needs live sighting:** the Samply player after the click showed only its loading dots within 4 s in the test (its own Google/Meta requests were aborted there), so whether a track plays must be seen on saritest and the iPhone.
+
+All checks, final run on the branch (verbatim last lines):
+```
+$ npm run -s build
+[11ty] Copied 117 Wrote 74 files in 0.21 seconds (v3.1.6)
+exit 0
+$ npm run -s check:content
+checked 85 content files: news 41, videos 20, photos 10, press 8, pages 6
+content ok
+exit 0
+$ npm run -s test:content -- --scratch /private/tmp/claude-501/s/107135105193/scratchpad/tc
+20 of 20 failed as expected
+exit 0
+$ npm run -s check:design
+design ok
+exit 0
+$ npm run -s test:publish
+12 ok, 0 failed
+exit 0
+$ npm run -s check:redirects
+104 urls: 46 pages, 18 redirects, 40 deliberate 404, 0 unhandled
+exit 0
+$ npx @11ty/eleventy --output=/private/tmp/claude-501/s/107135105193/scratchpad/bf --quiet && node scripts/check-golive.mjs --site /private/tmp/claude-501/s/107135105193/scratchpad/bf
+
+GO-LIVE WARNINGS (not blocking on this address, blocking on sarischorr.com):
+- legal: /privacy/ still has 17 [[TO FILL]] placeholders (src/legal/privacy.md)
+- newsletter: not connected (src/_data/newsletter.json: connected false, action "", fallback_url "")
+golive ok
+exit 0
+$ SITE_HOST=www.sarischorr.com npx @11ty/eleventy --output=/private/tmp/claude-501/s/107135105193/scratchpad/bfp --quiet && SITE_HOST=www.sarischorr.com node scripts/check-golive.mjs --site /private/tmp/claude-501/s/107135105193/scratchpad/bfp
+
+GO-LIVE CHECK FAILED. Nothing was deployed; the site still shows the last working version.
+
+What is missing:
+- legal: /privacy/ still has 17 [[TO FILL]] placeholders (src/legal/privacy.md)
+- newsletter: not connected (src/_data/newsletter.json: connected false, action "", fallback_url "")
+exit 1
+$ npm run -s check:consent -- --scratch /private/tmp/claude-501/s/107135105193/scratchpad/cc
+consent ok
+exit 0
+$ npm run -s test:newsletter -- --scratch /private/tmp/claude-501/s/107135105193/scratchpad/nl
+newsletter ok
+exit 0
+$ npm run -s admin:smoke
+smoke ok
+exit 0
+$ node scripts/mobile-type.mjs --site /private/tmp/claude-501/s/107135105193/scratchpad/bf
+no page scrolls sideways (15 pages x 3 widths)
+exit 0
+```
+The production go-live run failing is the expected state until the legal texts and the newsletter are filled in (both are Sophie/Sari steps).
+
+PR #12 (https://github.com/Sophele/sarischorr-site/pull/12, draft) after the push: `gh run list --branch feat/testreif` -> `completed success ... pull_request 50045360575 42s`; `gh pr checks 12` -> `build pass 38s`, `deploy skipping`. Seen live: the `pull_request` trigger, the check steps and the skipped deploy.
+
+### Needs live sighting (summary, not seeable locally)
+- A red run with a broken news file showing `CONTENT CHECK FAILED` in the Summary tab (not done: would need a throwaway branch and PR).
+- `pages: read` enough for `gh api repos/<repo>/pages` in the build job (first main run with Pages on); dress rehearsal with `host = www.sarischorr.com` red only for the two known go-live points.
+- saritest after mirroring: noindex on every page, robots.txt without Sitemap/Disallow, `/favicon.ico` 200, link preview in iMessage/WhatsApp, `/home` stays on saritest, `/admin/` 404, bar and Meta requests in the Network tab (0 before Accept, `fbevents.js` + one `tr` per pixel after), Samply plays (also iPhone), mobile type judged on the iPhone.
+- Sunday with Sari: MailerLite plain form and fetch, confirmation mail, address in the group; CODEOWNERS + branch protection in Sari's repo; Codex trial run against AGENTS.md.
+
+**Runtime: estimated 4.5 h; actual 12:21 to 12:46 per `date` (about 25 minutes of wall clock for packages 0 to 8, all checks and the sighting).**
 
 # Follow-up 5 (12.12.2026)
 

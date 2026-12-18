@@ -1,0 +1,31 @@
+{#- Search engines and link previews (Testreif P2). Included by base.njk.
+    noindex: every page of a build that is not for sarischorr.com
+    (src/_data/deploy.js), plus pages with `noindex: true` (EPKs).
+    canonical: only on indexable pages of the production build.
+    Preview image: og_image, else image (news), else hero_image, else the home
+    hero photo; cut to 1200 x 630 (or smaller, never enlarged) by the
+    ogImage filter (lib/og-image.js). -#}
+{%- set robotsNoindex = noindex or not deploy.indexable -%}
+{%- if robotsNoindex %}
+  <meta name="robots" content="noindex, nofollow"{% if noindex %} data-page-noindex{% endif %}>
+{%- else %}
+  <link rel="canonical" href="{{ deploy.origin }}{{ page.url }}">
+{%- endif %}
+{%- set ogSrc = og_image or image or hero_image or home.hero.image -%}
+{%- set ogAlt = og_image_alt or image_alt or (hero.alt if hero) or ("" if (og_image or image or hero_image) else home.hero.image_alt) or site.name -%}
+{%- set ogTitle = (title if (title and page.url != "/") else site.name) -%}
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:title" content="{{ ogTitle }}">
+  <meta property="og:description" content="{{ description or site.description }}">
+  <meta property="og:type" content="{{ 'article' if (page.url and page.url.startsWith('/news/') and page.url != '/news/') else 'website' }}">
+  <meta property="og:url" content="{{ deploy.origin }}{{ page.url }}">
+  {%- set ogUrl = ogSrc | ogImage %}{% set ogDim = ogUrl | ogSize %}
+  <meta property="og:image" content="{{ deploy.origin }}{{ ogUrl }}">
+  <meta property="og:image:width" content="{{ ogDim.width }}">
+  <meta property="og:image:height" content="{{ ogDim.height }}">
+  <meta property="og:image:alt" content="{{ ogAlt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" href="/assets/img/icons/favicon-light-32.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" href="/assets/img/icons/favicon-dark-32.png" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">

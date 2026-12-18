@@ -5,7 +5,8 @@ permalink: /admin/how-to/
 noindex: true
 eleventyExcludeFromCollections: true
 ---
-{#- Help page for Sari (Phase 3, S35). Source: docs/HOW-TO.md (edit it there).
+{#- Built only with CMS=1 (Testreif P7, CMS dormant; eleventy.config.js
+    ignores this file otherwise). Help page for Sari (Phase 3, S35). Source: docs/HOW-TO-CMS.md (edit it there).
     Linked only from the CMS (toolbar button via CMS.registerCustomPage in
     src/admin/index.html, and the description of each collection); not in the
     nav, not in any collection, noindex. -#}
@@ -15,7 +16,7 @@ eleventyExcludeFromCollections: true
 <section class="band">
   <div class="wrap">
     <div class="prose">
-      {% renderFile "./docs/HOW-TO.md" %}
+      {% renderFile "./docs/HOW-TO-CMS.md" %}
     </div>
   </div>
 </section>

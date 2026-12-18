@@ -1,0 +1,24 @@
+{#- Newsletter form (Testreif P4), used by newsletter.njk (Home section) and
+    footer.njk. State from src/_data/newsletterForm.js (newsletter.json).
+    Connected: a real POST form to MailerLite. site.js sends it with fetch and
+    shows the message in place; without JavaScript (or if MailerLite refuses
+    fetch) the browser submits it normally and MailerLite shows /thanks/.
+    The "website" field is a trap for simple bots: it has no name, so it is
+    never sent; site.js drops the sign-up when it is filled in.
+    Input font size stays at 16 px or more, or the iPhone zooms in. -#}
+{%- macro nlForm(prefix, cls) -%}
+{%- if newsletterForm.mode == "fallback" %}
+<p class="{{ cls }} newsletter-fallback"><a class="btn btn-primary" href="{{ newsletterForm.fallbackUrl }}" rel="noopener">Join the mailing list</a></p>
+{%- else %}
+<form class="{{ cls }}" method="post" action="{{ newsletterForm.action or '#' }}" data-newsletter="{{ newsletterForm.mode }}" novalidate>
+  <label class="visually-hidden" for="{{ prefix }}-email">Email address</label>
+  <input id="{{ prefix }}-email" type="email" name="{{ newsletterForm.emailField }}" placeholder="Your email address" autocomplete="email" required>
+  {%- for h in newsletterForm.hidden %}
+  <input type="hidden" name="{{ h.name }}" value="{{ h.value }}">
+  {%- endfor %}
+  <div class="nl-trap" aria-hidden="true"><label for="{{ prefix }}-website">Website</label><input id="{{ prefix }}-website" type="text" tabindex="-1" autocomplete="off" data-trap></div>
+  <button class="btn btn-primary" type="submit"{% if newsletterForm.mode == "off" %} disabled{% endif %}>Subscribe</button>
+  <p class="form-note" role="status" aria-live="polite" data-newsletter-note>{% if newsletterForm.mode == "off" %}The sign-up form is not connected yet.{% endif %}</p>
+</form>
+{%- endif %}
+{%- endmacro -%}

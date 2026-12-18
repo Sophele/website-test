@@ -1,7 +1,9 @@
 /* =========================================================
-   SARI SCHORR - CONSENT (Phase 4)
+   SARI SCHORR - CONSENT (Phase 4, switch Testreif 17.12.2026)
    Only included when at least one tag in src/_data/tracking.json
-   is enabled. Nothing from Meta or Google loads before Accept.
+   is enabled. Config mode "ask" (consentBanner true): nothing from
+   Meta or Google loads before Accept. Mode "direct" (consentBanner
+   false): no bar, the enabled tags load right away.
    - Choice in localStorage "sari-consent" as
      {"version": "...", "choice": "accepted"|"declined", "at": ISO}.
      A different version (tags changed) counts as no choice.
@@ -18,11 +20,13 @@
   var KEY = "sari-consent";
   var cfgEl = document.getElementById("consent-config");
   var banner = document.getElementById("consent");
-  if (!cfgEl || !banner) return;
+  if (!cfgEl) return;
 
   var cfg;
   try { cfg = JSON.parse(cfgEl.textContent); } catch (e) { return; }
   var tags = Array.isArray(cfg.tags) ? cfg.tags : [];
+  var direct = cfg.mode === "direct";
+  if (!direct && !banner) return;
   var opener = null;
   var loaded = false;
 
@@ -52,7 +56,7 @@
     document.head.appendChild(s);
   }
 
-  /* ---- the three tag types ---- */
+  /* ---- the tag types ---- */
 
   function loadMetaPixels(ids) {
     if (!ids.length) return;
@@ -78,12 +82,6 @@
     addScript("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ids[0]));
   }
 
-  function loadAdSense(ids) {
-    if (!ids.length) return;
-    addScript("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
-      encodeURIComponent(ids[0]), true);
-  }
-
   function idsOf(type) {
     return tags.filter(function (t) { return t.type === type; })
       .map(function (t) { return String(t.id); });
@@ -94,12 +92,11 @@
     loaded = true;
     loadMetaPixels(idsOf("meta-pixel"));
     loadGoogleAds(idsOf("google-ads"));
-    loadAdSense(idsOf("google-adsense"));
   }
 
   /* First-party cookies the tags set; removed on Decline after Accept. */
   function clearTagCookies() {
-    var names = ["_fbp", "_fbc", "_gcl_au", "_gcl_aw", "_gcl_dc", "_gcl_gb", "__gads", "__gpi", "__eoi"];
+    var names = ["_fbp", "_fbc", "_gcl_au", "_gcl_aw", "_gcl_dc", "_gcl_gb"];
     var host = location.hostname;
     var parts = host.split(".");
     var domains = ["", host];
@@ -109,6 +106,12 @@
         document.cookie = name + "=; Max-Age=0; path=/" + (d ? "; domain=" + d : "");
       });
     });
+  }
+
+  /* ---- consentBanner false: load and stop, no bar, no stored choice ---- */
+  if (direct) {
+    loadTags();
+    return;
   }
 
   /* ---- banner ---- */

@@ -49,7 +49,6 @@ const { values: args, positionals } = parseArgs({
 const COMPARE_PAGES = [
   "/", "/music/", "/tour/", "/videos/", "/photos/", "/press/", "/news/", "/contact/", "/bio/",
   "/behind-the-songs/", "/epk/", "/epk-maximum-booking/", "/imprint/", "/news/sari-sells-out-london/",
-  "/admin/how-to/",
 ];
 const MATRIX_PAGES = { fonts: ["/", "/news/", "/music/"], colors: ["/", "/news/", "/contact/", "/tour/"] };
 const WIDTHS = args.widths ? args.widths.split(",").map(Number) : [1440, 390];

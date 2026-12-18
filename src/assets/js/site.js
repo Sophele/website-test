@@ -3,6 +3,8 @@
    1. Mobile nav toggle
    2. Bandsintown loader (tour table + home tour strip)
    3. Click to play YouTube (videos page, music page)
+   4. Newsletter forms (Testreif P4)
+   5. Samply player on the booking EPK (Testreif P5)
    No dependencies, no build step.
    ========================================================= */
 
@@ -334,12 +336,91 @@
     });
   }
 
+  /* ============ 4. NEWSLETTER ============ */
+  /* Connected forms (data-newsletter="connected") are sent with fetch and the
+     message is shown in place. If fetch fails (MailerLite refuses it, network)
+     the form is submitted normally; MailerLite then shows its own page or
+     /thanks/. A filled-in bot trap ends quietly with the success message. */
+
+  var NL_OK = "Thanks. Please check your inbox and confirm your email address.";
+  var NL_FAIL = "That did not work. Please try again in a moment.";
+  var NL_EMAIL = "Please enter a valid email address.";
+
+  function initNewsletter() {
+    var forms = document.querySelectorAll('form[data-newsletter="connected"]');
+    Array.prototype.forEach.call(forms, function (form) {
+      var note = form.querySelector("[data-newsletter-note]");
+      var button = form.querySelector('button[type="submit"]');
+      var email = form.querySelector('input[type="email"]');
+      var trap = form.querySelector("[data-trap]");
+      function say(text) { if (note) note.textContent = text; }
+
+      form.addEventListener("submit", function (event) {
+        if (form.getAttribute("data-native") === "1") return; /* fallback path */
+        event.preventDefault();
+        if (trap && trap.value) { say(NL_OK); form.reset(); return; }
+        if (!email || !email.value || (email.checkValidity && !email.checkValidity())) {
+          say(NL_EMAIL);
+          if (email) email.focus();
+          return;
+        }
+        if (!window.fetch || !window.FormData) { form.setAttribute("data-native", "1"); form.submit(); return; }
+        if (button) button.disabled = true;
+        say("Sending...");
+        fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (res.ok && data && data.success !== false) {
+                say(NL_OK);
+                form.reset();
+              } else {
+                say(NL_FAIL);
+              }
+            });
+          })
+          .catch(function () {
+            /* MailerLite did not allow fetch (or no network): send it the plain way. */
+            form.setAttribute("data-native", "1");
+            HTMLFormElement.prototype.submit.call(form);
+          })
+          .then(function () { if (button) button.disabled = false; });
+      });
+    });
+  }
+
+  /* ============ 5. SAMPLY ============ */
+  /* The album player loads only after a click on "Play the full album";
+     before that the page sends nothing to Samply. */
+
+  function initSamply() {
+    document.addEventListener("click", function (event) {
+      var btn = event.target.closest ? event.target.closest(".samply-play") : null;
+      if (!btn) return;
+      var card = btn.closest("[data-samply]");
+      var frame = card && card.querySelector(".samply-frame");
+      var url = card && card.getAttribute("data-samply");
+      if (!frame || !url || url.indexOf("https://samply.app/embed/") !== 0) return;
+      var iframe = document.createElement("iframe");
+      iframe.src = url;
+      iframe.title = card.getAttribute("data-title") || "Album player";
+      iframe.allow = "autoplay; fullscreen";
+      iframe.setAttribute("frameborder", "0");
+      frame.innerHTML = "";
+      frame.appendChild(iframe);
+      card.classList.add("is-loaded");
+      card.removeAttribute("data-samply");
+      iframe.focus();
+    });
+  }
+
   /* ============ BOOT ============ */
 
   function boot() {
     initNav();
     initBandsintown();
     initVideos();
+    initNewsletter();
+    initSamply();
   }
 
   if (document.readyState === "loading") {

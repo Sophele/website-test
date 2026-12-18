@@ -1,0 +1,13 @@
+---
+permalink: /robots.txt
+eleventyExcludeFromCollections: true
+---
+{#- Testreif P2. Never a Disallow line: it would name hidden paths, and a
+    blocked page can still show up in Google, because the crawler may then not
+    read its noindex. The Sitemap line only on the production build. -#}
+User-agent: *
+Allow: /
+{%- if deploy.indexable %}
+
+Sitemap: {{ deploy.origin }}/sitemap.xml
+{%- endif %}
