@@ -1,28 +1,40 @@
 name: Build and deploy (GitHub Pages)
 
+# Testreif (17.12.2026): every pull request gets the job "build" (the required
+# check for Sari's PRs); pushes build only on main. feat/** no longer triggers
+# a push build (a branch with a PR would otherwise build twice); open a draft
+# PR to get a build for a branch.
 on:
   push:
-    branches: [main, 'feat/**']
-  # Every pull request gets the build check, whatever its branch is called
-  # (codex/..., revert-...). Deploy stays main-only (see the deploy job).
+    branches: [main]
   pull_request:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
+    inputs:
+      host:
+        description: 'Dress rehearsal: build as if the site ran on this domain (for example www.sarischorr.com). Nothing is deployed when this is set.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
-    # Push and manual runs always build. The hourly schedule only builds
+    # Push, PR and manual runs always build. The hourly schedule only builds
     # once Pages is switched on (repository variable PAGES_ENABLED = true).
     if: github.event_name != 'schedule' || vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
+    # One build per branch/PR at a time; a newer push cancels the older build.
+    concurrency:
+      group: pages-build-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      host: ${{ steps.domain.outputs.host }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -30,11 +42,18 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Design settings (D4): colours and fonts (from D6/D7 also the home
-      # sections and the menu) are checked before anything is built. On a
-      # failure the plain English block goes to the log and to the Summary tab
-      # of the run, and the job stops here: no artifact, no deploy, the live
-      # site stays as it is.
+      # Each check below stops the job on a failure. Its plain English block
+      # goes to the log and to the Summary tab of the run: no artifact, no
+      # deploy, the live site stays as it is.
+      - name: Content check
+        run: |
+          if npm run -s check:content > content-check.txt 2>&1; then
+            cat content-check.txt
+          else
+            cat content-check.txt
+            sed -n '/^CONTENT CHECK FAILED/,$p' content-check.txt | tee -a "$GITHUB_STEP_SUMMARY" > /dev/null
+            exit 1
+          fi
       - name: Design check
         run: |
           if npm run -s check:design > design-check.txt 2>&1; then
@@ -44,15 +63,65 @@ jobs:
             sed -n '/^DESIGN CHECK FAILED/,$p' design-check.txt | tee -a "$GITHUB_STEP_SUMMARY" > /dev/null
             exit 1
           fi
-      - run: npm run build
+      - name: Publish rule tests
+        run: npm run -s test:publish
+      # Testreif P2: which domain is this build for? Only a build for
+      # sarischorr.com or www.sarischorr.com may be indexed by search engines
+      # (src/_data/deploy.js); everything else gets noindex on every page.
+      # PR builds are always noindex. On main with Pages on, the domain must
+      # be readable, otherwise the run stops and nothing is deployed.
+      - name: Pages domain
+        id: domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_HOST: ${{ github.event.inputs.host }}
+          OVERRIDE: ${{ vars.SITE_HOST_OVERRIDE }}
+        run: |
+          host=""
+          if [ -n "$INPUT_HOST" ]; then
+            host="$INPUT_HOST"; echo "dress rehearsal for $host (no deploy)"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "pull request: built with noindex"
+          elif [ -n "$OVERRIDE" ]; then
+            host="$OVERRIDE"; echo "SITE_HOST_OVERRIDE is set: $host"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ] && [ "${{ vars.PAGES_ENABLED }}" = "true" ]; then
+            host=$(gh api "repos/${{ github.repository }}/pages" --jq '.cname // ""' 2>/dev/null || echo "__error__")
+            if [ "$host" = "__error__" ] || [ -z "$host" ]; then
+              echo "Could not read the Pages domain. Nothing was deployed." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            echo "Pages domain: $host"
+          else
+            echo "no domain (Pages off or not main): built with noindex"
+          fi
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+      - name: Build
+        env:
+          SITE_HOST: ${{ steps.domain.outputs.host }}
+        run: npm run build
+      - name: Redirect check
+        run: npm run -s check:redirects
+      - name: Go-live check
+        env:
+          SITE_HOST: ${{ steps.domain.outputs.host }}
+        run: |
+          if npm run -s check:golive > golive.txt 2>&1; then
+            cat golive.txt
+            sed -n '/^GO-LIVE/,$p' golive.txt | tee -a "$GITHUB_STEP_SUMMARY" > /dev/null
+          else
+            cat golive.txt
+            sed -n '/^GO-LIVE/,$p' golive.txt | tee -a "$GITHUB_STEP_SUMMARY" > /dev/null
+            exit 1
+          fi
       # Phase 3, S36: list the built news pages in the run summary (Summary
       # tab of the run) and in the job log (gh run view <id> --log), so a
       # scheduled post can be checked without Pages. The count includes
-      # news/tag/ (four old tag redirect pages): 36 posts = "news pages: 37".
+      # news/tag/ (four old tag redirect pages).
       - name: Build summary
         run: |
           {
             echo "### Build $(date -u +%FT%TZ)"
+            echo "domain: ${{ steps.domain.outputs.host || '(none, noindex)' }}"
             echo "news pages: $(ls -d _site/news/*/ | wc -l)"
             ls -d _site/news/*/ | sed 's#^_site##'
           } | tee -a "$GITHUB_STEP_SUMMARY"
@@ -61,11 +130,16 @@ jobs:
           path: _site
 
   deploy:
-    # Gated: only main, and only when PAGES_ENABLED = true.
-    # configure-pages fails while Pages is off, so it lives here only.
+    # Gated: only main, only when PAGES_ENABLED = true, never for a dress
+    # rehearsal (manual run with a host). configure-pages fails while Pages is
+    # off, so it lives here only.
     needs: build
-    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true' && github.event_name != 'pull_request' && (github.event.inputs.host || '') == ''
     runs-on: ubuntu-latest
+    # Deploys never cancel each other and never wait behind PR builds.
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
@@ -76,3 +150,20 @@ jobs:
       - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Testreif P2: look at what was really delivered. Production domain:
+      # home without noindex, /epk/ with noindex. Any other domain: noindex on
+      # both. A mismatch turns the run red (the site is already out, but it
+      # shows within minutes instead of weeks).
+      - name: Check the delivered site
+        env:
+          HOST: ${{ needs.build.outputs.host }}
+        run: |
+          sleep 20
+          base="https://$HOST"
+          home=$(curl -fsSL "$base/" | grep -c 'name="robots" content="noindex' || true)
+          epk=$(curl -fsSL "$base/epk/" | grep -c 'name="robots" content="noindex' || true)
+          echo "home noindex: $home, epk noindex: $epk"
+          case "$HOST" in
+            sarischorr.com|www.sarischorr.com) [ "$home" = "0" ] && [ "$epk" -ge 1 ] ;;
+            *) [ "$home" -ge 1 ] && [ "$epk" -ge 1 ] ;;
+          esac

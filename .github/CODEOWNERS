@@ -1,0 +1,15 @@
+# Testreif (17.12.2026). The "engine room" of the site belongs to Sophie.
+# Takes effect only when branch protection on main has "Require review from
+# Code Owners" switched on (Sari's repo after the transfer). Then content PRs
+# (src/content/, images, texts) can be merged by Sari alone, while a PR that
+# touches any path below waits for Sophie's approval.
+# GitHub reads this file from the base branch (main), not from the PR.
+
+/.github/            @Sophele
+/scripts/            @Sophele
+/lib/                @Sophele
+/package.json        @Sophele
+/package-lock.json   @Sophele
+/eleventy.config.js  @Sophele
+/AGENTS.md           @Sophele
+/src/_data/tracking.json @Sophele

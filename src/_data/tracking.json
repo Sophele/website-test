@@ -1,12 +1,13 @@
 {
   "_readme": [
-    "Third-party tags that need consent (Phase 4). This is the ONE place to switch them.",
-    "To switch a tag on: set its \"enabled\" to true, commit, push. The build adds the consent banner and the tag loads only after a visitor clicks Accept.",
-    "To switch a tag off: set \"enabled\" to false. With every tag off the site has no banner, no consent script and no 'Cookie settings' link.",
-    "Visitors are asked again automatically whenever the set of enabled tags changes (the stored choice is tied to consentVersion plus the enabled ids). Raise consentVersion by 1 to ask everyone again without changing tags, for example after a change to the privacy policy.",
-    "Keep /privacy/ in step: every enabled tag needs its section there (the sections are marked 'only if enabled').",
-    "Full note: docs/CONSENT.md"
+    "Third-party advertising tags. This is the ONE place to switch them. Full note: docs/CONSENT.md",
+    "consentBanner (the switch for Sari): true = a slim cookie bar at the bottom asks every visitor first; the enabled tags load only after Accept, Decline loads nothing, 'Cookie settings' in the footer reopens the bar. false = no bar and no 'Cookie settings' link; the enabled tags load on every page view without asking.",
+    "WARNING: switching consentBanner off is likely not GDPR-compliant for visitors from the EU and the UK (Meta Pixel sets advertising cookies).",
+    "To switch a tag on or off: set its \"enabled\" to true or false. With every tag off the site has no bar, no consent script and no 'Cookie settings' link, whatever consentBanner says.",
+    "Visitors are asked again automatically whenever the set of enabled tags changes. Raise consentVersion by 1 to ask everyone again without changing tags, for example after a change to the privacy policy.",
+    "The privacy page (/privacy/) follows this file by itself: it shows the Meta and Google Ads sections only for enabled tags, and the wording for banner on or off."
   ],
+  "consentBanner": true,
   "consentVersion": 1,
   "tags": [
     {
@@ -14,16 +15,16 @@
       "type": "meta-pixel",
       "label": "Meta Pixel",
       "id": "1526462504068824",
-      "enabled": false,
-      "note": "Found live on sarischorr.com (Squarespace, 09.12.2026). Open question to Sari: which pixel is hers, or both?"
+      "enabled": true,
+      "note": "Sari's ('the Facebook pixel'). Sari has two pixels because of two currencies (call 16.12.2026). A third pixel (ending 6261) is not on the live site and not added."
     },
     {
       "key": "meta-pixel-b",
       "type": "meta-pixel",
       "label": "Meta Pixel",
       "id": "1539743972885048",
-      "enabled": false,
-      "note": "Second pixel found live 09.12.2026, possibly the label's. Open question to Sari."
+      "enabled": true,
+      "note": "Sari's second pixel, the other currency (call 16.12.2026)."
     },
     {
       "key": "google-ads",
@@ -31,15 +32,7 @@
       "label": "Google Ads",
       "id": "AW-734218669",
       "enabled": false,
-      "note": "gtag.js. Plan: off unless Sari confirms a running Google Ads campaign."
-    },
-    {
-      "key": "google-adsense",
-      "type": "google-adsense",
-      "label": "Google AdSense",
-      "id": "ca-pub-7102065386923041",
-      "enabled": false,
-      "note": "AdSense script found live 09.12.2026. Plan: off unless Sari says yes. Loading the script alone shows no ads on this site (no ad slots are placed)."
+      "note": "gtag.js. Off: Sari runs no Google Ads campaigns (call 16.12.2026). Kept in the file on purpose (Sophie 16.12.)."
     }
   ]
 }

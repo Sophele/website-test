@@ -9,15 +9,19 @@ eleventyExcludeFromCollections: true
 {#- Redirect pages for old Squarespace URLs (plan Phase 2, section 7).
     Data: src/_data/redirects.json, filtered to entries with a target in
     redirects.11tydata.js (redirectPages); "to": null entries are deliberate
-    404s for scripts/check-redirects.mjs. Relative targets get site.url. -#}
-{%- set target = r.to if "://" in r.to else site.url + r.to -%}
+    404s for scripts/check-redirects.mjs. Relative targets stay relative
+    (Testreif P2), so an old URL on the test address lands on the test
+    address, not on the old live site. External targets stay absolute. -#}
+{%- set target = r.to -%}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Moved</title>
   <meta http-equiv="refresh" content="0; url={{ target }}">
-  <link rel="canonical" href="{{ target }}">
+  {%- if deploy.indexable %}
+  <link rel="canonical" href="{{ (deploy.origin + target) if target.startsWith("/") else target }}">
+  {%- endif %}
   <meta name="robots" content="noindex">
 </head>
 <body>

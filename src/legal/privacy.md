@@ -5,8 +5,13 @@ legal_status: "DRAFT (Phase 4, 2026-12-09; who is responsible filled 2026-12-11,
 ---
 {#- DRAFT, not legal advice. The service sections describe what the site does
     technically (checked in the build of 2026-12-09); they claim no legal basis.
-    Sections marked "only if enabled" belong to tags in src/_data/tracking.json:
-    delete or keep them in step with that file. -#}
+    Testreif (17.12.2026): the advertising sections are rendered from
+    src/_data/tracking.json (consent.types, consent.banner in
+    src/_data/consent.js): the Meta section only when a Meta Pixel is enabled,
+    the Google Ads section only when Google Ads is enabled, the whole block only
+    when any tag is enabled, and its wording follows the switch
+    "consentBanner" (banner on: tags only after Accept; off: tags on every
+    visit). The final wording comes with the reviewed legal texts. -#}
 
 [[TO FILL: date this policy takes effect]]
 
@@ -27,12 +32,6 @@ This site is a static website: it has no user accounts for visitors, no comments
 The site is hosted on GitHub Pages, a service of GitHub, Inc. (USA). When you open a page, your browser sends the usual technical data to GitHub's servers, including your IP address, the page requested, date and time, and your browser type. GitHub processes this data to deliver the site and keep it secure. See the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 [[TO FILL: legal basis, and what GitHub's statement says about how long these logs are kept]]
-
-## Cloudflare (sign-in for site editors only)
-
-The site's editing area at /admin/ uses a small sign-in helper run on Cloudflare (Cloudflare, Inc., USA). It is used only when an editor signs in with GitHub. Visitors of the public pages never contact Cloudflare through this site. The editing area also loads its software from unpkg.com.
-
-[[TO FILL: legal basis for editor sign-ins, or confirm that this section only concerns the site's own editors]]
 
 ## Fonts
 
@@ -60,37 +59,45 @@ The newsletter sign-up form sends the email address you enter to MailerLite [[TO
 
 The site links to Sari Schorr's pages on Bandcamp [[TO FILL: Bandcamp's legal entity and country]] for music and merchandise. Bandcamp receives data only when you follow such a link.
 
-[[TO FILL: if a Bandcamp player is embedded on the site later, describe what it loads and when, and the Bandcamp privacy policy link]]
+[[TO FILL: Bandcamp privacy policy link]]
+
+## Audio previews: Samply
+
+Some pages that are not listed on this site can contain an audio player from Samply [[TO FILL: Samply's legal entity and country]]. The player is loaded only when you click "Play"; before that, nothing is sent to Samply. After the click, Samply receives your IP address and browser information and plays the audio from its servers.
+
+[[TO FILL: Samply privacy policy link and legal basis for the player after a click]]
 
 ## Links to other websites
 
 The site links to streaming services, stores, ticket sellers, press articles and social networks (YouTube, Facebook, Instagram, Spotify and others). These are plain links: none of those services is contacted until you click. After the click, the other site's privacy policy applies.
 
-## Advertising cookies and your choice
+{%- if consent.types.length %}
+## Advertising cookies{% if consent.banner %} and your choice{% endif %}
 
-[[TO FILL: keep this section and the three below only if at least one advertising tag is switched on in the site's settings; otherwise remove them]]
-
-When one of the services below is switched on, the site asks for your permission in a banner before any of them loads. If you decline, none of them loads. You can change your choice at any time with "Cookie settings" at the bottom of every page.
+{% if consent.banner -%}
+Before any of the services below loads, the site asks for your permission in a bar at the bottom of the page. If you decline, none of them loads. You can change your choice at any time with "Cookie settings" at the bottom of every page.
 
 Your choice is saved in your browser's local storage under the name `sari-consent`, together with the date and a version number. It is not a cookie and is not sent to anyone. If the list of services changes, the site asks again.
+{%- else -%}
+The services below load on every visit, without asking first. [[TO FILL: wording for visits without a consent banner (switch "consentBanner": false in src/_data/tracking.json), including how visitors can object, for example with their browser's settings or Meta's ad settings]]
+{%- endif %}
+{%- if "meta-pixel" in consent.types %}
 
-### Meta Pixel (only if enabled)
+### Meta Pixel
 
-With your permission, the site loads the Meta Pixel of Meta Platforms Ireland Limited (Meta Platforms, Inc., USA). It records that you visited the site and sets cookies (for example `_fbp`), so that Meta can measure and target advertising on Facebook and Instagram. See the [Meta privacy policy](https://www.facebook.com/privacy/policy/).
-
-[[TO FILL: which pixel IDs are used and by whom (Sari, the label, or both), legal basis, retention, transfer to the USA]]
-
-### Google Ads (only if enabled)
-
-With your permission, the site loads the Google Ads tag (gtag.js) of Google Ireland Limited / Google LLC. It measures whether visits come from Google ads and sets cookies (for example `_gcl_au`). See the [Google privacy policy](https://policies.google.com/privacy).
+{% if consent.banner %}With your permission, the site{% else %}The site{% endif %} loads the Meta Pixel of Meta Platforms Ireland Limited (Meta Platforms, Inc., USA). It records that you visited the site and sets cookies (for example `_fbp`), so that Meta can measure and target advertising on Facebook and Instagram. See the [Meta privacy policy](https://www.facebook.com/privacy/policy/).
 
 [[TO FILL: legal basis, retention, transfer to the USA]]
+{%- endif %}
+{%- if "google-ads" in consent.types %}
 
-### Google AdSense (only if enabled)
+### Google Ads
 
-With your permission, the site loads the Google AdSense script of Google Ireland Limited / Google LLC, which can show ads and set advertising cookies. See the [Google privacy policy](https://policies.google.com/privacy).
+{% if consent.banner %}With your permission, the site{% else %}The site{% endif %} loads the Google Ads tag (gtag.js) of Google Ireland Limited / Google LLC. It measures whether visits come from Google ads and sets cookies (for example `_gcl_au`). See the [Google privacy policy](https://policies.google.com/privacy).
 
-[[TO FILL: whether AdSense is used at all, legal basis, retention, transfer to the USA]]
+[[TO FILL: legal basis, retention, transfer to the USA]]
+{%- endif %}
+{%- endif %}
 
 ## Your rights
 
